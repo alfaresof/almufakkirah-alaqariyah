@@ -340,6 +340,135 @@
       padding: 12px 14px 20px;
       scroll-behavior: smooth;
     }
+    .phone-body.map-full {
+      padding: 0;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Full-Screen Map Experience (Google Maps / Hudhud Style) */
+    .fs-map {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, rgba(17,18,20,0.032) 1px, transparent 1px) 0 0 / 30px 30px,
+        linear-gradient(0deg, rgba(17,18,20,0.032) 1px, transparent 1px) 0 0 / 30px 30px,
+        #ece9df;
+    }
+    .fs-map-top {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .fs-map-top > * { pointer-events: auto; }
+    .fs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .fs-pill {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 0.5px solid rgba(17, 18, 20, 0.12);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 6px 18px rgba(17, 18, 20, 0.1);
+      cursor: pointer;
+      transition: transform 130ms var(--ease), background 130ms var(--ease);
+    }
+    .fs-pill:active { transform: scale(0.96); }
+    .fs-pill.ink { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .fs-scroll-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .fs-scroll-chips::-webkit-scrollbar { display: none; }
+    .fs-chip {
+      border: 0.5px solid rgba(17, 18, 20, 0.12);
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      color: var(--ink-2);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(17, 18, 20, 0.08);
+    }
+    .fs-chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    /* Bottom Floating Dock over Full-Screen Map */
+    .fs-map-bottom {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .fs-map-bottom > * { pointer-events: auto; }
+    .fs-cards-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .fs-cards-strip::-webkit-scrollbar { display: none; }
+    .fs-mini-card {
+      flex: 0 0 222px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(16px);
+      border: 0.5px solid rgba(17, 18, 20, 0.12);
+      border-radius: 15px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: right;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(17, 18, 20, 0.14);
+      transition: transform 140ms var(--ease);
+    }
+    .fs-mini-card:active { transform: scale(0.97); }
+    .fs-mini-card img {
+      width: 54px;
+      height: 54px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .fs-confirm-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(18px);
+      border: 0.5px solid rgba(17, 18, 20, 0.12);
+      border-radius: 20px;
+      padding: 13px 14px;
+      box-shadow: 0 12px 30px rgba(17, 18, 20, 0.16);
+    }
 
     /* iOS Translucent Bottom Tab Bar + Home Indicator */
     .ios-tabbar-wrap {
@@ -743,6 +872,7 @@
     }
     .paste-fab:hover { background: var(--accent); transform: translateY(-2px); }
     .paste-fab:active { transform: scale(0.95); }
+    .paste-fab.above-strip { bottom: 164px; }
     .paste-fab.hidden { display: none; }
     .prop-card-foot {
       display: flex;
@@ -1378,7 +1508,9 @@
       notes: `<svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>`,
       table: `<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="10" y1="3" x2="10" y2="21"/></svg>`,
       clipboard: `<svg class="ic" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>`,
-      image: `<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`
+      image: `<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`,
+      map: `<svg class="ic ic-sm" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>`,
+      cards: `<svg class="ic ic-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/></svg>`
     };
 
     const PHOTO_POOL = ["assets/prop-building.jpg", "assets/prop-villa.jpg", "assets/prop-interior.jpg"];
@@ -1395,7 +1527,8 @@
       screen: "dashboard",
       regStep: 1,
       addStep: 1,
-      listingView: "cards",
+      listingView: "map",
+      listingFilter: "الكل",
       selectedPropId: null,
       propTab: "overview",
       crmFolder: "الكل",
@@ -1686,11 +1819,11 @@
           large: "إضافة عقار"
         },
         listings: {
-          top: `<span style="font-size:12px; color:var(--ink-muted); font-weight:600;">محفظة الوسيط</span>
-                <div style="display:flex; gap:6px;">
-                  <button class="ios-circle-btn" aria-label="إضافة عميل" onclick="startAddClientFlow('listings', null)">${I.userPlus}</button>
+          top: `<div style="display:flex; gap:6px; align-items:center;">
                   <button class="ios-circle-btn" aria-label="إضافة عقار" onclick="startAddFlow()">${I.plus}</button>
-                </div>`,
+                  <button class="ios-circle-btn" aria-label="إضافة عميل" onclick="startAddClientFlow('listings', null)">${I.userPlus}</button>
+                </div>
+                <button class="fs-pill" style="padding:5px 11px; box-shadow:none;" onclick="state.listingView='map'; renderPhone();">${I.map} خريطة</button>`,
           large: "المعروض"
         },
         propDetail: {
@@ -1788,9 +1921,9 @@
           rules: ["قوائم المرحلة 3 و4 متزامنة مع الأدمن", `تنبيه الحجز: ${state.flags.autoReserveAlert ? "قبل " + state.flags.reserveAlertHours + " ساعة" : "معطّل"}`]
         },
         listings: {
-          route: `/app/listings?view=${state.listingView}`, title: "المعروض + بوتوم شيت العمليات",
-          inputs: ["Segmented Control: البطاقات / الخريطة", "زر (•••) يفتح iOS Bottom Sheet لكل عقار"],
-          rules: ["زر + عميل يفتح المسار الموحّد (مجلد ← معلومات)", "الضغط على أي دبوس بالخريطة يفتح معاينة فورية"]
+          route: `/app/listings?view=${state.listingView}`, title: "المعروض (الأساس: خريطة ملء الشاشة)",
+          inputs: ["خريطة ملء الشاشة بأسلوب قوقل ماب وهدهد", "زر بسيط بالزاوية للتبديل إلى البطاقات (بدون Toggle)"],
+          rules: ["الضغط على أي دبوس أو بطاقة سفلية يفتح Bottom Sheet العقار", "زر + عميل يفتح المسار الموحّد (مجلد ← معلومات)"]
         },
         propDetail: {
           route: `/app/listings/${state.selectedPropId || ""}?tab=${state.propTab}`, title: "تفاصيل العقار + شيت التصدير",
@@ -1834,16 +1967,26 @@
       `;
     }
 
+    function isFullMapScreen() {
+      return (state.screen === "listings" && state.listingView === "map")
+        || (state.screen === "add" && state.addStep === 2);
+    }
+
     function renderPhone() {
       renderIosNavbar();
       renderJourneySidebar();
       renderBottomNav();
       renderTechInspector();
 
+      const fullMap = isFullMapScreen();
+      document.getElementById("iosNavbar").style.display = fullMap ? "none" : "block";
       document.getElementById("tabbarWrap").style.display = state.screen === "register" ? "none" : "block";
       const hidePasteFab = ["register", "add", "addClient"].includes(state.screen);
-      document.getElementById("pasteFab").classList.toggle("hidden", hidePasteFab);
+      const pasteFabEl = document.getElementById("pasteFab");
+      pasteFabEl.classList.toggle("hidden", hidePasteFab);
+      pasteFabEl.classList.toggle("above-strip", state.screen === "listings" && state.listingView === "map");
       const body = document.getElementById("phoneBody");
+      body.classList.toggle("map-full", fullMap);
       body.scrollTop = 0;
 
       if (state.screen === "register") body.innerHTML = viewRegister();
@@ -2059,31 +2202,42 @@
 
       if (state.addStep === 2) {
         const methods = getLocationMethods();
-        return bar + `
-          <div class="fade-in">
-            <div class="ios-sec-label"><span>طرق تحديد الموقع</span><span class="num">${methods.length} طرق</span></div>
-            <div class="row-wrap" style="margin-bottom:10px;">
-              ${methods.map((m, idx) => `<button class="chip-btn ${d.locMethod === m.name ? "active" : ""}" onclick="selectLocMethod(${idx})">${esc(m.name)}</button>`).join("")}
-            </div>
+        return `
+          <div class="fs-map fade-in" style="cursor:crosshair;" onclick="moveDraftPin(event)">
+            <div class="map-park" style="top:14%; left:8%; width:26%; height:18%;"></div>
+            <div class="map-park" style="bottom:28%; right:10%; width:22%; height:14%;"></div>
+            <div class="map-road main" style="top:44%; left:0; right:0; height:12px;"></div>
+            <div class="map-road main" style="left:36%; top:0; bottom:0; width:10px;"></div>
+            <div class="map-road" style="top:68%; left:0; right:0; height:7px;"></div>
+            <div class="map-road" style="left:72%; top:0; bottom:0; width:7px;"></div>
+            <div class="map-lbl" style="top:24%; right:14%;">حي النرجس</div>
+            <div class="map-lbl" style="top:50%; left:10%;">طريق عثمان بن عفان</div>
+            <div class="map-lbl" style="bottom:32%; left:42%;">حي الياسمين</div>
 
-            <div class="map-canvas" onclick="moveDraftPin(event)">
-              <div class="map-park" style="top:14%; left:10%; width:26%; height:24%;"></div>
-              <div class="map-road main" style="top:46%; left:0; right:0; height:11px;"></div>
-              <div class="map-road" style="left:42%; top:0; bottom:0; width:9px;"></div>
-              <div class="map-lbl" style="top:16%; right:12%;">حي النرجس</div>
-              <div class="map-lbl" style="bottom:14%; left:14%;">طريق عثمان بن عفان</div>
-              <div class="map-pin" style="left:${d.pin.x}%; top:${d.pin.y}%;">${I.pin} موقع العقار</div>
-            </div>
+            <div class="map-pin" style="left:${d.pin.x}%; top:${d.pin.y}%;" onclick="event.stopPropagation();">${I.pin} موقع العقار</div>
 
-            <div class="ios-group">
-              <div class="ios-row">
-                <span class="ios-row-lead"><span class="ios-squircle accent">${I.pin}</span><span class="ios-row-text"><strong>${esc(d.locMethod)}</strong><small>${esc(d.locLabel)}</small></span></span>
+            <!-- Floating Top Controls -->
+            <div class="fs-map-top" onclick="event.stopPropagation();">
+              <div class="fs-bar">
+                <button type="button" class="fs-pill" onclick="goAddStep(1)">${I.chevR} السابق</button>
+                <span class="fs-pill ink num">تحديد الموقع • 2 / 5</span>
+              </div>
+              <div class="fs-scroll-chips">
+                ${methods.map((m, idx) => `<button type="button" class="fs-chip ${d.locMethod === m.name ? "active" : ""}" onclick="selectLocMethod(${idx})">${esc(m.name)}</button>`).join("")}
               </div>
             </div>
 
-            <div class="row">
-              <button class="m-btn secondary sm" onclick="goAddStep(1)">السابق</button>
-              <button class="m-btn" style="flex:1;" onclick="goAddStep(3); showToast('تم جلب بيانات الموقع تلقائياً');">التالي: استعراض المعلومات</button>
+            <!-- Floating Bottom Confirm Sheet -->
+            <div class="fs-map-bottom" onclick="event.stopPropagation();">
+              <div class="fs-confirm-card">
+                <div class="row" style="margin-bottom:10px;">
+                  <span class="ios-row-lead">
+                    <span class="ios-squircle accent">${I.pin}</span>
+                    <span class="ios-row-text"><strong>${esc(d.locMethod)}</strong><small>${esc(d.locLabel)}</small></span>
+                  </span>
+                </div>
+                <button type="button" class="m-btn" onclick="goAddStep(3); showToast('تم جلب بيانات الموقع تلقائياً');">تأكيد الموقع ← استعراض المعلومات</button>
+              </div>
             </div>
           </div>`;
       }
@@ -2291,35 +2445,90 @@
       renderPhone();
     }
 
-    // ==================== 4. LISTINGS + iOS BOTTOM SHEETS ====================
+    // ==================== 4. LISTINGS (FULL-SCREEN MAP DEFAULT + SIMPLE CORNER SWITCH TO CARDS) ====================
+    function setListingFilter(idx) {
+      const filters = ["الكل", "متاح", "نشط", "محجوز"];
+      state.listingFilter = filters[idx] || "الكل";
+      renderPhone();
+    }
+
     function viewListings() {
+      const filters = ["الكل", "متاح", "نشط", "محجوز"];
+      const filtered = state.listingFilter === "الكل"
+        ? state.properties
+        : state.properties.filter(p => p.status === state.listingFilter);
+
+      // Default: Full-Screen Map (Google Maps / Hudhud style)
+      if (state.listingView === "map") {
+        return `
+          <div class="fs-map fade-in">
+            <div class="map-park" style="top:14%; right:8%; width:24%; height:16%;"></div>
+            <div class="map-park" style="bottom:28%; left:8%; width:20%; height:15%;"></div>
+            <div class="map-road main" style="top:38%; left:0; right:0; height:12px;"></div>
+            <div class="map-road main" style="left:54%; top:0; bottom:0; width:10px;"></div>
+            <div class="map-road" style="top:64%; left:0; right:0; height:7px;"></div>
+            <div class="map-road" style="left:24%; top:0; bottom:0; width:7px;"></div>
+            <div class="map-lbl" style="top:22%; left:14%;">شمال الرياض</div>
+            <div class="map-lbl" style="top:42%; right:10%;">طريق أنس بن مالك</div>
+            <div class="map-lbl" style="bottom:32%; right:14%;">حي الملقا</div>
+            <div class="map-lbl" style="top:26%; left:58%;">حي الياسمين</div>
+
+            <!-- Property Pins -->
+            ${filtered.map(p => `
+              <button type="button" class="map-pin ${p.units.some(u => u.status === "amber") ? "amber" : ""}" style="left:${p.pin.x}%; top:${p.pin.y}%;" onclick="openMapPinSheet(${p.id})">
+                ${I.pin} ${esc(p.nature)} • ${esc(p.district)}
+              </button>`).join("")}
+
+            <!-- Floating Top Controls (Simple Corner Switch Button to Cards) -->
+            <div class="fs-map-top">
+              <div class="fs-bar">
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <span class="fs-pill" style="cursor:default;">المعروض <span class="badge ink num">${filtered.length}</span></span>
+                  <button type="button" class="ios-circle-btn" style="box-shadow:0 4px 12px rgba(17,18,20,0.1);" aria-label="إضافة عقار" onclick="startAddFlow()">${I.plus}</button>
+                  <button type="button" class="ios-circle-btn" style="box-shadow:0 4px 12px rgba(17,18,20,0.1);" aria-label="إضافة عميل" onclick="startAddClientFlow('listings', null)">${I.userPlus}</button>
+                </div>
+                <button type="button" class="fs-pill ink" aria-label="عرض كبطاقات" onclick="state.listingView='cards'; renderPhone();">${I.cards} بطاقات</button>
+              </div>
+              <div class="fs-scroll-chips">
+                ${filters.map((fl, idx) => `<button type="button" class="fs-chip ${state.listingFilter === fl ? "active" : ""}" onclick="setListingFilter(${idx})">${fl}</button>`).join("")}
+              </div>
+            </div>
+
+            <!-- Floating Bottom Mini Property Carousel -->
+            <div class="fs-map-bottom">
+              ${filtered.length ? `
+                <div class="fs-cards-strip">
+                  ${filtered.map(p => `
+                    <button type="button" class="fs-mini-card" onclick="openMapPinSheet(${p.id})">
+                      <img src="${esc((p.photos && p.photos[0]) || PHOTO_POOL[0])}" alt="${esc(p.title)}" />
+                      <div style="min-width:0; flex:1;">
+                        <strong style="font-size:12px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--ink);">${esc(p.title)}</strong>
+                        <small style="font-size:11px; color:var(--ink-muted); display:block;"><span class="num">${esc(p.area)}</span> • ${esc(p.status)}</small>
+                      </div>
+                    </button>`).join("")}
+                </div>` : `
+                <div class="fs-confirm-card" style="text-align:center;">
+                  <strong style="font-size:13px; display:block; margin-bottom:6px;">لا توجد عقارات مطابقة</strong>
+                  <button type="button" class="m-btn sm" onclick="startAddFlow()">إضافة عقار جديد</button>
+                </div>`}
+            </div>
+          </div>`;
+      }
+
+      // Cards View (triggered by simple corner button)
       return `
         <div class="fade-in">
-          <div class="ios-seg">
-            <button class="ios-seg-btn ${state.listingView === "cards" ? "active" : ""}" onclick="state.listingView='cards'; renderPhone();">قائمة البطاقات</button>
-            <button class="ios-seg-btn ${state.listingView === "map" ? "active" : ""}" onclick="state.listingView='map'; renderPhone();">الخريطة</button>
+          <div class="row-wrap" style="margin-bottom:10px;">
+            ${filters.map((fl, idx) => `<button class="chip-btn ${state.listingFilter === fl ? "active" : ""}" onclick="setListingFilter(${idx})">${fl}</button>`).join("")}
           </div>
 
-          ${state.properties.length === 0 ? `
+          ${filtered.length === 0 ? `
             <div class="empty-state">
               <div class="ios-squircle" style="margin:0 auto;">${I.building}</div>
               <strong>لا توجد عقارات في المعروض</strong>
               <p>أضف أول عقار لبدء المتابعة والمشاركة وربط العملاء.</p>
               <button class="m-btn sm" onclick="startAddFlow()">إضافة عقار جديد</button>
-            </div>` : `
-            ${state.listingView === "map" ? `
-              <div class="map-canvas" style="height:260px;">
-                <div class="map-park" style="top:12%; right:10%; width:24%; height:22%;"></div>
-                <div class="map-road main" style="top:42%; left:0; right:0; height:11px;"></div>
-                <div class="map-road" style="left:54%; top:0; bottom:0; width:9px;"></div>
-                <div class="map-lbl" style="top:15%; left:14%;">شمال الرياض</div>
-                ${state.properties.map(p => `
-                  <button type="button" class="map-pin ${p.units.some(u => u.status === "amber") ? "amber" : ""}" style="left:${p.pin.x}%; top:${p.pin.y}%;" onclick="openMapPinSheet(${p.id})">
-                    ${I.pin} ${esc(p.district)}
-                  </button>`).join("")}
-              </div>` : ""}
-
-            ${state.properties.map(p => `
+            </div>` : filtered.map(p => `
               <div class="prop-card">
                 <div class="prop-cover" onclick="openProp(${p.id})" style="cursor:pointer;">
                   <img src="${esc((p.photos && p.photos[0]) || PHOTO_POOL[0])}" alt="${esc(p.title)}" />
@@ -2351,7 +2560,7 @@
                   </div>
                 </div>
               </div>
-            `).join("")}`}
+            `).join("")}
         </div>`;
     }
 
