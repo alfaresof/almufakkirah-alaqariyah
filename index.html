@@ -2759,6 +2759,7 @@
             { type: "القرار المساحي", fileName: "القرار_المساحي_101.pdf", size: "860 KB" }
           ],
           linkedClients: [{ clientId: 2, status: "معاينة مجدولة", reminder: "غداً 4:00 م" }],
+          sharedWith: [{ id: 1, name: "نورة الدوسري", phone: "0567782211", role: "عرض", avatar: CLIENT_AVATARS[1] }],
           logs: ["تحديث حالة الوحدة #2 إلى محجوز (3 أيام)", "مشاركة ملف PDF للعقار", "إضافة العقار للنظام"]
         },
         {
@@ -2781,6 +2782,7 @@
             { type: "المصور الجوي", fileName: "المصور_الجوي_الملقا.jpg", size: "1.6 MB" }
           ],
           linkedClients: [{ clientId: 1, status: "مهتم", reminder: "اليوم 5:00 م" }],
+          sharedWith: [],
           logs: ["ربط العميل سعد العتيبي مع تذكير", "إضافة العقار للنظام"]
         }
       ],
@@ -4451,6 +4453,7 @@
         units: formattedUnits,
         attachments: JSON.parse(JSON.stringify(d.attachments)),
         linkedClients: [],
+        sharedWith: [],
         logs: ["إضافة العقار للنظام"]
       };
       state.properties.unshift(newProp);
@@ -4746,18 +4749,19 @@
       `);
     }
 
-    // iOS Bottom Sheet: Property Quick Actions (•••)
+    // iOS Bottom Sheet: Property Settings (•••)
     function openPropActionsSheet(id) {
       const p = state.properties.find(x => x.id === id);
       if (!p) return;
-      openSheet("خيارات العقار", `
+      const sharedCount = (p.sharedWith && p.sharedWith.length) || 0;
+      openSheet("إعدادات العقار", `
         <div class="ios-group">
-          <button class="ios-row clickable" onclick="closeModal(); openProp(${p.id})">
-            <span class="ios-row-lead"><span class="ios-squircle ink">${I.building}</span><span class="ios-row-text"><strong>استعراض تفاصيل العقار</strong><small>${esc(p.title)}</small></span></span>
-            ${I.chevL}
+          <button class="ios-row clickable" onclick="openPropAccessSheet(${p.id})">
+            <span class="ios-row-lead"><span class="ios-squircle purple">${I.users}</span><span class="ios-row-text"><strong>مشاركة العقار</strong><small>تحديد صلاحية المشارك معه (تعديل أو عرض)</small></span></span>
+            ${sharedCount ? `<span class="badge purple num">${sharedCount}</span>` : I.chevL}
           </button>
           <button class="ios-row clickable" onclick="openShareSheet(${p.id})">
-            <span class="ios-row-lead"><span class="ios-squircle accent">${I.share}</span><span class="ios-row-text"><strong>مشاركة وتصدير ملف PDF</strong><small>مع هوية المطبوعات أو رابط الصفحة</small></span></span>
+            <span class="ios-row-lead"><span class="ios-squircle accent">${I.share}</span><span class="ios-row-text"><strong>تصدير ملف PDF أو رابط</strong><small>مع هوية المطبوعات عبر مشاركة الآيفون</small></span></span>
             ${I.chevL}
           </button>
           <button class="ios-row clickable" onclick="closeModal(); startAddClientFlow('propDetail', ${p.id})">
@@ -4775,6 +4779,89 @@
           </button>
         </div>
       `);
+    }
+
+    let _propShareRoleDraft = "عرض";
+
+    function openPropAccessSheet(propId) {
+      const p = state.properties.find(x => x.id === propId);
+      if (!p) return;
+      if (!p.sharedWith) p.sharedWith = [];
+      openSheet("مشاركة العقار والصلاحيات", `
+        <div class="ios-sec-label"><span>إضافة مشارك جديد</span></div>
+        <div class="ios-group">
+          <div class="ios-field"><label>اسم الوسيط أو رقم الجوال</label><input id="ps_target" placeholder="مثال: فهد القحطاني أو 05xxxxxxxx" /></div>
+          <div class="ios-field">
+            <label>صلاحية المشارك معه</label>
+            <div class="ios-seg" style="margin-bottom:0;">
+              <button type="button" class="ios-seg-btn ${_propShareRoleDraft === "عرض" ? "active" : ""}" onclick="_propShareRoleDraft='عرض'; openPropAccessSheet(${p.id});">عرض فقط</button>
+              <button type="button" class="ios-seg-btn ${_propShareRoleDraft === "تعديل" ? "active" : ""}" onclick="_propShareRoleDraft='تعديل'; openPropAccessSheet(${p.id});">تعديل</button>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="m-btn" style="margin-bottom:14px;" onclick="addPropSharedUser(${p.id})">+ مشاركة العقار (${esc(_propShareRoleDraft)})</button>
+
+        <div class="ios-sec-label"><span>الأشخاص المشارك معهم</span><span class="num">${p.sharedWith.length}</span></div>
+        ${p.sharedWith.length ? `
+          <div class="ios-group" style="margin-bottom:0;">
+            ${p.sharedWith.map((u, idx) => `
+              <div class="ios-row" style="flex-direction:column; align-items:stretch; gap:8px;">
+                <div class="row">
+                  <span class="ios-row-lead">
+                    ${clientAvatar(u, "sm")}
+                    <span class="ios-row-text"><strong>${esc(u.name)}</strong><small class="num">${esc(u.phone || "")}</small></span>
+                  </span>
+                  <button type="button" class="m-btn danger sm" onclick="removePropSharedUser(${p.id}, ${idx})">إزالة</button>
+                </div>
+                <div class="ios-seg" style="margin-bottom:0;">
+                  <button type="button" class="ios-seg-btn ${u.role === "عرض" ? "active" : ""}" onclick="setPropSharedRole(${p.id}, ${idx}, 'عرض')">عرض</button>
+                  <button type="button" class="ios-seg-btn ${u.role === "تعديل" ? "active" : ""}" onclick="setPropSharedRole(${p.id}, ${idx}, 'تعديل')">تعديل</button>
+                </div>
+              </div>`).join("")}
+          </div>` : `<div class="m-card" style="font-size:12px; color:var(--ink-muted); text-align:center; margin-bottom:0;">لم تتم مشاركة هذا العقار مع أحد بعد</div>`}
+      `);
+    }
+
+    function addPropSharedUser(propId) {
+      const p = state.properties.find(x => x.id === propId);
+      const inp = document.getElementById("ps_target");
+      const raw = inp ? inp.value.trim() : "";
+      if (!p || !raw) {
+        if (inp) inp.focus();
+        return showToast("أدخل اسم المشارك أو رقم جواله");
+      }
+      if (!p.sharedWith) p.sharedWith = [];
+      const phoneMatch = raw.match(/05\d{8}/);
+      const phone = phoneMatch ? phoneMatch[0] : "0550000000";
+      const name = raw.replace(phone, "").trim() || raw;
+      p.sharedWith.unshift({
+        id: Date.now(), name, phone, role: _propShareRoleDraft,
+        avatar: CLIENT_AVATARS[p.sharedWith.length % CLIENT_AVATARS.length]
+      });
+      p.logs.unshift(`مشاركة العقار مع ${name} بصلاحية «${_propShareRoleDraft}»`);
+      showToast(`تمت مشاركة العقار مع ${name} (${_propShareRoleDraft})`);
+      openPropAccessSheet(propId);
+      if (state.screen === "propDetail") renderPhone();
+    }
+
+    function setPropSharedRole(propId, idx, role) {
+      const p = state.properties.find(x => x.id === propId);
+      if (!p || !p.sharedWith || !p.sharedWith[idx]) return;
+      p.sharedWith[idx].role = role;
+      p.logs.unshift(`تغيير صلاحية ${p.sharedWith[idx].name} إلى «${role}»`);
+      showToast(`تم تحديث الصلاحية إلى «${role}»`);
+      openPropAccessSheet(propId);
+      if (state.screen === "propDetail") renderPhone();
+    }
+
+    function removePropSharedUser(propId, idx) {
+      const p = state.properties.find(x => x.id === propId);
+      if (!p || !p.sharedWith || !p.sharedWith[idx]) return;
+      const removed = p.sharedWith.splice(idx, 1)[0];
+      p.logs.unshift(`إلغاء مشاركة العقار مع ${removed.name}`);
+      showToast(`تمت إزالة ${removed.name}`);
+      openPropAccessSheet(propId);
+      if (state.screen === "propDetail") renderPhone();
     }
 
     // Native iOS Share Sheet for Property (PDF with branding / Web Page)
