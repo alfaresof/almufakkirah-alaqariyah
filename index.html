@@ -2148,9 +2148,16 @@
         folder: "مشترون", name: "", phone: "", status: "مهتم", notes: "", reminder: "",
         avatar: CLIENT_AVATARS[3]
       },
-      loginPhoneInput: "",
+      loginPhoneInput: "0551234567",
       regDraft: {
-        name: "", phone: "", email: "", region: "", city: "", entity: "", branding: "", fal: ""
+        name: "عبدالله السبيعي",
+        phone: "0551234567",
+        email: "a.alsubaie@aqar-office.sa",
+        region: "الرياض",
+        city: "الرياض",
+        entity: "مكتب آفاق النخبة العقاري",
+        branding: "ترويسة وشعار آفاق النخبة",
+        fal: "1200048921"
       },
 
       adminTab: "overview",
@@ -3118,7 +3125,7 @@
             <div class="ios-squircle accent" style="width:52px; height:52px; border-radius:16px; margin:0 auto 12px;">${I.phone}</div>
             <h4>التحقق من رقم الجوال</h4>
             <p style="font-size:12px; color:var(--ink-muted); margin-bottom:14px;">أدخل الرمز المرسل إلى <span class="num">${esc(state.loginPhoneInput || state.broker.phone)}</span></p>
-            <input class="m-input num" id="loginOtp" inputmode="numeric" maxlength="4" value="" placeholder="• • • •" style="text-align:center; font-size:22px; letter-spacing:10px; font-weight:700; margin-bottom:14px;" />
+            <input class="m-input num" id="loginOtp" inputmode="numeric" maxlength="4" value="4829" placeholder="• • • •" style="text-align:center; font-size:22px; letter-spacing:10px; font-weight:700; margin-bottom:14px;" />
             <button class="m-btn" onclick="state.loginStep=1; go('dashboard'); showToast('تم تسجيل الدخول بنجاح');">تأكيد والدخول</button>
             <button class="m-btn secondary" style="margin-top:8px;" onclick="state.loginStep=1; renderPhone();">تغيير رقم الجوال</button>
           </div>
@@ -3181,7 +3188,7 @@
               <div class="ios-squircle accent" style="width:52px; height:52px; border-radius:16px; margin:0 auto 12px;">${I.phone}</div>
               <h4>التحقق من رقم الجوال</h4>
               <p style="font-size:12px; color:var(--ink-muted); margin-bottom:14px;">أدخل الرمز المرسل إلى <span class="num">${esc(r.phone || b.phone)}</span></p>
-              <input class="m-input num" id="otpCode" inputmode="numeric" maxlength="4" value="" placeholder="• • • •" style="text-align:center; font-size:22px; letter-spacing:10px; font-weight:700; margin-bottom:14px;" />
+              <input class="m-input num" id="otpCode" inputmode="numeric" maxlength="4" value="4829" placeholder="• • • •" style="text-align:center; font-size:22px; letter-spacing:10px; font-weight:700; margin-bottom:14px;" />
               <button class="m-btn" onclick="state.regStep=3; renderPhone();">تأكيد الرمز</button>
               <button class="m-btn secondary" style="margin-top:8px;" onclick="state.regStep=1; renderPhone();">تعديل البيانات</button>
             </div>
