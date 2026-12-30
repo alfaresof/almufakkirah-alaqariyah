@@ -1530,7 +1530,7 @@
       listingView: "map",
       listingFilter: "الكل",
       selectedPropId: null,
-      propTab: "overview",
+      propTab: "board",
       crmFolder: "الكل",
       reportType: "العقارات",
 
@@ -1613,7 +1613,7 @@
           relation: "وسيط مباشر",
           region: "الرياض", city: "الرياض", district: "الياسمين", street: "طريق أنس بن مالك",
           streetsCount: 2, streetsWidth: "30م / 20م", area: "900 م²", facade: "شمالية غربية",
-          entryRole: "وسيط عقاري", deedType: "تجاري", ownershipDoc: "صك إلكتروني",
+          deedType: "تجاري", ownershipDoc: "صك إلكتروني",
           nature: "عمارة", purpose: "وساطة عقارية", status: "نشط",
           pin: { x: 64, y: 42 },
           hasUnits: true, totalUnits: 3, disposableUnits: 3,
@@ -1634,7 +1634,7 @@
           relation: "حصري",
           region: "الرياض", city: "الرياض", district: "الملقا", street: "شارع الدهناء",
           streetsCount: 1, streetsWidth: "20م", area: "420 م²", facade: "جنوبية",
-          entryRole: "وكيل تسويق", deedType: "سكني", ownershipDoc: "صك تسجيل عيني",
+          deedType: "سكني", ownershipDoc: "صك تسجيل عيني",
           nature: "فيلا", purpose: "وساطة عقارية", status: "متاح",
           pin: { x: 30, y: 66 },
           hasUnits: false, totalUnits: 0, disposableUnits: 0,
@@ -1664,7 +1664,6 @@
         photos: ["assets/prop-building.jpg", "assets/prop-interior.jpg"],
         region: "الرياض", city: "الرياض", district: "النرجس", street: "طريق عثمان بن عفان",
         streetsCount: 2, streetsWidth: "36م / 15م", area: "650 م²", facade: "شرقية جنوبية",
-        entryRole: "وسيط عقاري",
         deedType: state.config.deedTypes[0] || "سكني",
         ownershipDoc: state.config.ownershipDocs[0] || "صك إلكتروني",
         nature: state.config.natures[0] || "عمارة",
@@ -2154,7 +2153,6 @@
       d.streetsWidth = el("d_swidth").value;
       d.area = el("d_area").value;
       d.facade = el("d_facade").value;
-      d.entryRole = el("d_entryRole").value;
       d.deedType = el("d_deedType").value;
       d.ownershipDoc = el("d_ownershipDoc").value;
       d.nature = el("d_nature").value;
@@ -2277,7 +2275,6 @@
                 <div><label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);">عدد الشوارع</label><input class="num" id="d_scount" value="${esc(d.streetsCount)}" style="width:100%;border:none;background:none;font:500 13px inherit;outline:none;" /></div>
                 <div><label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);">عرض الشوارع</label><input class="num" id="d_swidth" value="${esc(d.streetsWidth)}" style="width:100%;border:none;background:none;font:500 13px inherit;outline:none;" /></div>
               </div>
-              <div class="ios-field"><label>صفة المُدخِل</label><input id="d_entryRole" value="${esc(d.entryRole)}" /></div>
               <div class="ios-field-2col" style="border-top:0.5px solid var(--line);">
                 <div><label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);">نوع الصك</label><select id="d_deedType" style="width:100%;border:none;background:none;font:500 13px inherit;outline:none;">${state.config.deedTypes.map(x => `<option ${d.deedType === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div>
                 <div><label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);">مستند الملكية</label><select id="d_ownershipDoc" style="width:100%;border:none;background:none;font:500 13px inherit;outline:none;">${state.config.ownershipDocs.map(x => `<option ${d.ownershipDoc === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div>
@@ -2427,7 +2424,7 @@
         relation: d.relation,
         region: d.region, city: d.city, district: d.district, street: d.street,
         streetsCount: d.streetsCount, streetsWidth: d.streetsWidth, area: d.area, facade: d.facade,
-        entryRole: d.entryRole, deedType: d.deedType, ownershipDoc: d.ownershipDoc,
+        deedType: d.deedType, ownershipDoc: d.ownershipDoc,
         nature: d.nature, purpose: d.purpose, status: "متاح",
         pin: { ...d.pin },
         hasUnits: d.hasUnits,
@@ -2671,7 +2668,7 @@
 
     function openProp(id) {
       state.selectedPropId = id;
-      state.propTab = "overview";
+      state.propTab = "board";
       go("propDetail");
     }
 
@@ -2692,9 +2689,9 @@
       }
 
       const tabs = [
+        { k: "board",    l: "المتابعة" },
         { k: "overview", l: "التفاصيل" },
         { k: "clients",  l: "العملاء" },
-        { k: "board",    l: "المتابعة" },
         { k: "status",   l: "الحالة" }
       ];
 
@@ -2708,7 +2705,7 @@
             <div class="ios-row"><span style="font-size:12.5px; color:var(--ink-muted);">المساحة والواجهة</span><strong class="num" style="font-size:12.5px;">${esc(p.area)} • ${esc(p.facade)}</strong></div>
             <div class="ios-row"><span style="font-size:12.5px; color:var(--ink-muted);">الشوارع</span><strong class="num" style="font-size:12.5px;">${esc(p.streetsCount)} (${esc(p.streetsWidth)})</strong></div>
             <div class="ios-row"><span style="font-size:12.5px; color:var(--ink-muted);">الصك والملكية</span><strong style="font-size:12.5px;">${esc(p.deedType)} • ${esc(p.ownershipDoc)}</strong></div>
-            <div class="ios-row"><span style="font-size:12.5px; color:var(--ink-muted);">صفة المُدخِل والغرض</span><strong style="font-size:12.5px;">${esc(p.entryRole)} • ${esc(p.purpose)}</strong></div>
+            <div class="ios-row"><span style="font-size:12.5px; color:var(--ink-muted);">الغرض من الإضافة</span><strong style="font-size:12.5px;">${esc(p.purpose)}</strong></div>
           </div>
 
           <div class="ios-sec-label"><span>مرفقات العقار</span><span class="num">${p.attachments.length}</span></div>
@@ -2744,14 +2741,30 @@
               }).join("")}
             </div>` : `<div class="empty-state">${I.users}<strong>لا يوجد عملاء مرتبطون</strong><p>اربط عميلاً قائماً أو أضف عميلاً جديداً.</p></div>`}`;
       } else if (state.propTab === "board") {
+        const g = p.units.filter(u => u.status === "green").length;
+        const a = p.units.filter(u => u.status === "amber").length;
+        const r = p.units.filter(u => u.status === "red").length;
         content = `
           <div class="ios-widgets">
-            <div class="ios-widget" style="cursor:default;"><strong class="num">${p.linkedClients.length}</strong><span>عملاء مرتبطون</span></div>
+            <button class="ios-widget" onclick="state.propTab='clients'; renderPhone();"><strong class="num">${p.linkedClients.length}</strong><span>عملاء مرتبطون</span></button>
             <div class="ios-widget" style="cursor:default;"><strong class="num">${p.logs.length}</strong><span>عمليات مسجلة</span></div>
           </div>
+          ${p.units.length ? `
+            <div class="m-card" style="padding:11px 13px;">
+              <div class="row" style="margin-bottom:6px;"><strong style="font-size:12.5px;">حالة الوحدات (<span class="num">${p.units.length}</span>)</strong><button class="ios-back-btn" style="font-size:11.5px;" onclick="state.propTab='status'; renderPhone();">تعديل</button></div>
+              <div class="row-wrap">
+                <span class="badge green num"><span class="dot"></span>متاح: ${g}</span>
+                <span class="badge amber num"><span class="dot"></span>محجوز: ${a}</span>
+                <span class="badge red num"><span class="dot"></span>مؤجر/مباع: ${r}</span>
+              </div>
+            </div>` : ""}
           <div class="ios-sec-label"><span>آخر العمليات على العقار</span></div>
           <div class="ios-group">
             ${p.logs.map(l => `<div class="ios-row"><span style="font-size:12.5px; color:var(--ink-2);">${esc(l)}</span></div>`).join("")}
+          </div>
+          <div class="row">
+            <button class="m-btn sm" style="flex:1;" onclick="openShareSheet(${p.id})">${I.share} مشاركة وتصدير</button>
+            <button class="m-btn secondary sm" onclick="state.propTab='status'; renderPhone();">تحديث الحالة</button>
           </div>`;
       } else if (state.propTab === "status") {
         const propStatuses = ["متاح", "نشط", "محجوز", "مغلق"];
