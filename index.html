@@ -2927,7 +2927,11 @@
 
     function completeNativeShare(channel) {
       const ctx = _shareCtx;
-      const fmtLabel = ctx.format === "web" ? "رابط صفحة العقار" : (ctx.format === "excel" ? "ملف Excel" : "ملف PDF بالمطبوعات");
+      const fmtLabel = ctx.kind === "client"
+        ? "بيانات العميل"
+        : (ctx.kind === "clientOffer"
+          ? "ملف المعروض للعميل"
+          : (ctx.format === "web" ? "رابط صفحة العقار" : (ctx.format === "excel" ? "ملف Excel" : "ملف PDF بالمطبوعات")));
       if (ctx.kind === "property" && ctx.propId) {
         const p = state.properties.find(x => x.id === ctx.propId);
         if (p) p.logs.unshift(`مشاركة (${fmtLabel}) عبر ${channel}`);
@@ -2949,6 +2953,7 @@
       let sub = ctx.subtitle;
       let thumbHtml = `<div class="ios-share-thumb">${I.file}</div>`;
       let formatSwitch = "";
+      let previewHtml = "";
 
       if (ctx.kind === "property" && p) {
         title = p.title;
@@ -2962,6 +2967,65 @@
               <button type="button" class="ios-seg-btn ${ctx.format === "pdf" ? "active" : ""}" onclick="setShareFormat('pdf')">ملف PDF بالمطبوعات</button>
               <button type="button" class="ios-seg-btn ${ctx.format === "web" ? "active" : ""}" onclick="setShareFormat('web')">رابط صفحة العقار</button>
             </div>`;
+        }
+        previewHtml = ctx.format === "web" ? `
+          <div style="background:#fff; border-radius:13px; overflow:hidden; border:0.5px solid rgba(60,60,67,0.14); margin-bottom:12px;">
+            <div style="position:relative; height:96px;">
+              <img src="${esc((p.photos && p.photos[0]) || PHOTO_POOL[0])}" alt="${esc(p.title)}" style="width:100%; height:100%; object-fit:cover; display:block;" />
+              <span class="glass-pill" style="position:absolute; top:8px; right:8px; font-size:10px;">معاينة الرابط قبل الإرسال</span>
+            </div>
+            <div style="padding:9px 11px;">
+              <strong style="font-size:12.5px; display:block; color:#1c1c1e;">${esc(p.title)}</strong>
+              <small style="font-size:11px; color:#636366; display:block;">${esc(p.city)} — حي ${esc(p.district)} • <span class="num">${esc(p.area)}</span> • ${esc(p.deedType)}</small>
+              <small class="num" style="font-size:10.5px; color:#007aff; display:block; margin-top:2px;">mufakkirah.sa/b/${esc(state.broker.fal)}/p/${p.id}</small>
+            </div>
+          </div>` : `
+          <div style="background:#fff; border-radius:13px; padding:10px 11px; border:0.5px solid rgba(60,60,67,0.14); margin-bottom:12px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:0.5px solid var(--line); padding-bottom:7px; margin-bottom:8px;">
+              <div>
+                <strong style="font-size:11.5px; display:block; color:#1c1c1e;">${esc(state.broker.entity)}</strong>
+                <span style="font-size:10px; color:#636366;">${esc(state.broker.branding)} • فال <span class="num">${esc(state.broker.fal)}</span></span>
+              </div>
+              <img src="assets/logo.png" alt="المفكرة العقارية" style="height:19px; width:auto;" />
+            </div>
+            <div style="display:flex; gap:9px; align-items:center;">
+              <img src="${esc((p.photos && p.photos[0]) || PHOTO_POOL[0])}" alt="${esc(p.title)}" style="width:66px; height:50px; border-radius:8px; object-fit:cover; flex-shrink:0;" />
+              <div style="min-width:0; flex:1;">
+                <span class="badge accent" style="font-size:9.5px; margin-bottom:3px;">معاينة PDF قبل الإرسال</span>
+                <strong style="font-size:12px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#1c1c1e;">${esc(p.title)}</strong>
+                <small style="font-size:10.5px; color:#636366; display:block;">${esc(p.city)} — ${esc(p.district)} • <span class="num">${esc(p.area)}</span>${p.units.length ? ` • <span class="num">${p.units.length} وحدات</span>` : ""}</small>
+              </div>
+            </div>
+          </div>`;
+      } else if (ctx.kind === "clientOffer") {
+        const cl = state.clients.find(x => x.id === ctx.clientId);
+        const linked = state.properties.filter(pr => pr.linkedClients.some(lc => lc.clientId === ctx.clientId));
+        const items = linked.length ? linked : state.properties;
+        title = cl ? `ملف المعروض للعميل: ${cl.name}` : "ملف المعروض العقاري";
+        sub = `${items.length} عقارات • PDF بالمطبوعات • ${state.broker.entity}`;
+        thumbHtml = `<div class="ios-share-thumb" style="background:var(--ink); color:#fff;">${I.building}</div>`;
+        previewHtml = `
+          <div style="background:#fff; border-radius:13px; padding:10px 11px; border:0.5px solid rgba(60,60,67,0.14); margin-bottom:12px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:0.5px solid var(--line); padding-bottom:6px; margin-bottom:7px;">
+              <span class="badge accent" style="font-size:9.5px;">معاينة المعروض قبل الإرسال</span>
+              <img src="assets/logo.png" alt="المفكرة العقارية" style="height:18px; width:auto;" />
+            </div>
+            ${items.slice(0, 3).map(pr => `
+              <div style="display:flex; align-items:center; gap:8px; padding:4px 0;">
+                <img src="${esc((pr.photos && pr.photos[0]) || PHOTO_POOL[0])}" alt="${esc(pr.title)}" style="width:38px; height:30px; border-radius:6px; object-fit:cover; flex-shrink:0;" />
+                <div style="min-width:0; flex:1;">
+                  <strong style="font-size:11.5px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(pr.title)}</strong>
+                  <small style="font-size:10px; color:#636366;">${esc(pr.city)} — ${esc(pr.district)} • <span class="num">${esc(pr.area)}</span></small>
+                </div>
+                <span class="badge ink" style="font-size:9.5px;">${esc(pr.status)}</span>
+              </div>`).join("")}
+          </div>`;
+      } else if (ctx.kind === "client") {
+        const cl = state.clients.find(x => x.id === ctx.clientId);
+        if (cl) {
+          title = cl.name;
+          sub = `بطاقة عميل • ${cl.phone} • مجلد ${cl.folder}`;
+          thumbHtml = `<img class="ios-share-thumb" style="border-radius:999px;" src="${esc(cl.avatar || CLIENT_AVATARS[0])}" alt="${esc(cl.name)}" />`;
         }
       } else if (ctx.kind === "report") {
         title = `تقرير ${state.reportType} — ${state.broker.entity}`;
@@ -2986,6 +3050,7 @@
         </div>
 
         ${formatSwitch}
+        ${previewHtml}
 
         <!-- Row 1: iOS AirDrop + Suggested Contacts -->
         <div class="ios-share-strip">
@@ -4957,7 +5022,7 @@
                 return `
                   <div class="ios-row" style="flex-direction:column; align-items:stretch; gap:8px;">
                     <div class="row">
-                      <span class="ios-row-lead">${clientAvatar(c, "sm")}<strong style="font-size:13px;">${esc(c ? c.name : "عميل")}</strong></span>
+                      <button type="button" class="ios-row-lead" style="border:none; background:none; padding:0; text-align:right; cursor:pointer; font-family:inherit;" onclick="${c ? `openClientDetailSheet(${c.id})` : ""}">${clientAvatar(c, "sm")}<strong style="font-size:13px; color:var(--ink);">${esc(c ? c.name : "عميل")}</strong></button>
                       <span class="badge amber">${I.clock} ${esc(lc.reminder)}</span>
                     </div>
                     <div class="row">
@@ -5661,15 +5726,157 @@
           ${filtered.length ? `
             <div class="ios-group">
               ${filtered.map(c => `
-                <div class="ios-row">
+                <button type="button" class="ios-row clickable" onclick="openClientDetailSheet(${c.id})">
                   <span class="ios-row-lead">
                     ${clientAvatar(c)}
                     <span class="ios-row-text"><strong>${esc(c.name)}</strong><small class="num">${esc(c.phone)} • ${esc(c.status)}</small></span>
                   </span>
-                  <span class="badge ink">${esc(c.folder)}</span>
-                </div>`).join("")}
+                  <span style="display:inline-flex; align-items:center; gap:6px;">
+                    <span class="badge ink">${esc(c.folder)}</span>
+                    ${I.chevL}
+                  </span>
+                </button>`).join("")}
             </div>` : `<div class="empty-state">${I.users}<strong>لا يوجد عملاء في هذا المجلد</strong><p>اضغط (+) لإضافة أو استيراد عملاء.</p><button class="m-btn sm" onclick="openCrmAddSheet()">إضافة عميل</button></div>`}
         </div>`;
+    }
+
+    function openClientDetailSheet(clientId) {
+      const c = state.clients.find(x => x.id === clientId);
+      if (!c) return;
+      const linkedProps = state.properties.filter(p => p.linkedClients.some(lc => lc.clientId === c.id));
+      openSheet("ملف العميل", `
+        <div class="m-card" style="display:flex; align-items:center; gap:12px; padding:12px;">
+          ${clientAvatar(c, "lg")}
+          <div style="min-width:0; flex:1;">
+            <strong style="font-size:15px; display:block; margin-bottom:2px;">${esc(c.name)}</strong>
+            <div class="num" style="font-size:12.5px; color:var(--ink-muted); margin-bottom:6px;">${esc(c.phone)}</div>
+            <div class="row-wrap">
+              <span class="badge ink">${I.folder} ${esc(c.folder)}</span>
+              <span class="badge accent">${esc(c.status)}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="row" style="margin-bottom:14px;">
+          <button type="button" class="m-btn sm" style="flex:1; background:#16a34a;" onclick="messageClientWhatsApp(${c.id})">${IOS_APP_ICONS.wa} واتساب</button>
+          <button type="button" class="m-btn secondary sm" style="flex:1;" onclick="openClientShareSheet(${c.id})">${I.share} مشاركة</button>
+          <button type="button" class="m-btn secondary sm" style="flex:1;" onclick="openEditClientSheet(${c.id})">${I.sliders} تعديل</button>
+        </div>
+
+        <div class="ios-sec-label"><span>العقارات المرتبطة</span><span class="num">${linkedProps.length}</span></div>
+        ${linkedProps.length ? `
+          <div class="ios-group" style="margin-bottom:10px;">
+            ${linkedProps.map(p => {
+              const link = p.linkedClients.find(lc => lc.clientId === c.id);
+              return `
+              <div class="ios-row" style="gap:8px;">
+                <button type="button" class="ios-row-lead" style="border:none; background:none; padding:0; text-align:right; cursor:pointer; font-family:inherit;" onclick="closeModal(); openProp(${p.id})">
+                  <img src="${esc((p.photos && p.photos[0]) || PHOTO_POOL[0])}" alt="${esc(p.title)}" style="width:42px; height:34px; border-radius:7px; object-fit:cover;" />
+                  <span class="ios-row-text">
+                    <strong>${esc(p.title)}</strong>
+                    <small>${esc(p.city)} — ${esc(p.district)}${link && link.reminder ? ` • ${esc(link.reminder)}` : ""}</small>
+                  </span>
+                </button>
+                <button type="button" class="m-btn secondary sm" onclick="openShareSheet(${p.id})">${I.share} تصدير</button>
+              </div>`;
+            }).join("")}
+          </div>` : `<div class="m-card" style="font-size:12px; color:var(--ink-muted); text-align:center; margin-bottom:10px;">لا توجد عقارات مرتبطة بهذا العميل حالياً</div>`}
+
+        <button type="button" class="m-btn" onclick="openClientOfferExportSheet(${c.id})">${I.share} تصدير المعروض للعميل (${linkedProps.length ? linkedProps.length + " مرتبط" : state.properties.length + " متاح"})</button>
+      `);
+    }
+
+    function openClientOfferExportSheet(clientId) {
+      _shareCtx = { kind: "clientOffer", clientId, propId: null, format: "pdf" };
+      renderNativeIosShareSheet();
+    }
+
+    function messageClientWhatsApp(clientId) {
+      const c = state.clients.find(x => x.id === clientId);
+      if (!c) return;
+      const digits = String(c.phone || "").replace(/\D/g, "").replace(/^0/, "966");
+      const url = `https://wa.me/${digits || "966500000000"}?text=${encodeURIComponent(`مرحباً ${c.name}، أتواصل معك من ${state.broker.entity} عبر المفكرة العقارية.`)}`;
+      if (typeof window !== "undefined" && window.open) window.open(url, "_blank", "noopener");
+      closeModal();
+      showToast(`جاري فتح محادثة واتساب مع ${c.name}`);
+    }
+
+    function openClientShareSheet(clientId) {
+      const c = state.clients.find(x => x.id === clientId);
+      if (!c) return;
+      _shareCtx = { kind: "client", clientId: c.id, propId: null, format: "contact" };
+      renderNativeIosShareSheet();
+    }
+
+    let _editClientAvatar = null;
+
+    function openEditClientSheet(clientId) {
+      const c = state.clients.find(x => x.id === clientId);
+      if (!c) return;
+      _editClientAvatar = c.avatar || CLIENT_AVATARS[0];
+      const selectable = state.folders.filter(f => f !== "الكل");
+      openSheet("تعديل بيانات العميل", `
+        <div class="ios-group">
+          <div class="ios-field">
+            <label>صورة العميل</label>
+            <div class="avatar-picker">
+              ${CLIENT_AVATARS.map((src, idx) => `<button type="button" class="avatar-opt ${_editClientAvatar === src ? "active" : ""}" onclick="selectEditClientAvatar(${c.id}, ${idx})"><img class="client-avatar" src="${esc(src)}" alt="صورة ${idx + 1}" /></button>`).join("")}
+            </div>
+          </div>
+          <div class="ios-field"><label>اسم العميل</label><input id="ec_name" value="${esc(c.name)}" placeholder="اسم العميل" /></div>
+          <div class="ios-field"><label>رقم الجوال</label><input class="num" type="tel" id="ec_phone" value="${esc(c.phone)}" placeholder="05xxxxxxxx" /></div>
+          <div class="ios-field"><label>المجلد</label><select id="ec_folder">${selectable.map(fl => `<option ${c.folder === fl ? "selected" : ""}>${esc(fl)}</option>`).join("")}</select></div>
+          <div class="ios-field"><label>الحالة</label><select id="ec_status">${["جديد", "مهتم", "معاينة مجدولة", "تفاوض", "تم الحجز", "تم الإغلاق"].map(st => `<option ${c.status === st ? "selected" : ""}>${st}</option>`).join("")}</select></div>
+        </div>
+        <div class="row">
+          <button type="button" class="m-btn danger sm" onclick="confirmDeleteClient(${c.id})">حذف</button>
+          <button type="button" class="m-btn" style="flex:1;" onclick="saveEditedClient(${c.id})">حفظ التعديلات</button>
+        </div>
+      `);
+    }
+
+    function selectEditClientAvatar(clientId, idx) {
+      const c = state.clients.find(x => x.id === clientId);
+      if (!c || !CLIENT_AVATARS[idx]) return;
+      c.avatar = CLIENT_AVATARS[idx];
+      openEditClientSheet(clientId);
+      renderPhone();
+    }
+
+    function saveEditedClient(clientId) {
+      const c = state.clients.find(x => x.id === clientId);
+      if (!c) return;
+      const name = (document.getElementById("ec_name") && document.getElementById("ec_name").value.trim()) || c.name;
+      const phone = (document.getElementById("ec_phone") && document.getElementById("ec_phone").value.trim()) || c.phone;
+      const folder = (document.getElementById("ec_folder") && document.getElementById("ec_folder").value) || c.folder;
+      const status = (document.getElementById("ec_status") && document.getElementById("ec_status").value) || c.status;
+      c.name = name;
+      c.phone = phone;
+      c.folder = folder;
+      c.status = status;
+      if (_editClientAvatar) c.avatar = _editClientAvatar;
+      showToast("تم تحديث بيانات العميل");
+      renderPhone();
+      openClientDetailSheet(clientId);
+    }
+
+    function confirmDeleteClient(clientId) {
+      const c = state.clients.find(x => x.id === clientId);
+      if (!c) return;
+      openIosAlert({
+        title: "حذف العميل؟",
+        message: `سيتم حذف «${c.name}» من قائمة العملاء نهائياً.`,
+        confirmLabel: "حذف",
+        cancelLabel: "إلغاء",
+        destructive: true,
+        onConfirm: () => {
+          state.clients = state.clients.filter(x => x.id !== clientId);
+          state.properties.forEach(p => { p.linkedClients = p.linkedClients.filter(lc => lc.clientId !== clientId); });
+          closeModal();
+          showToast("تم حذف العميل");
+          renderPhone();
+        }
+      });
     }
 
     function importFromNotes() {
@@ -5922,7 +6129,7 @@
       } else if (state.reportType === "العملاء") {
         const list = state.clients.filter(c => (rf.folder === "الكل" || c.folder === rf.folder) && matchQ(`${c.name} ${c.phone} ${c.folder} ${c.status}`));
         count = list.length;
-        rows = list.map(c => `<div class="ios-row"><span class="ios-row-lead">${clientAvatar(c, "sm")}<span class="ios-row-text"><strong>${esc(c.name)}</strong><small class="num">${esc(c.phone)} • ${esc(c.status)}</small></span></span><span class="badge ink">${esc(c.folder)}</span></div>`).join("");
+        rows = list.map(c => `<button type="button" class="ios-row clickable" onclick="openClientDetailSheet(${c.id})"><span class="ios-row-lead">${clientAvatar(c, "sm")}<span class="ios-row-text"><strong>${esc(c.name)}</strong><small class="num">${esc(c.phone)} • ${esc(c.status)}</small></span></span><span class="badge ink">${esc(c.folder)}</span></button>`).join("");
       } else if (state.reportType === "المرفقات") {
         const list = state.properties.filter(p => matchProp(p) && matchQ(`${p.title} ${p.attachments.map(a => `${attLabel(a)} ${attFile(a)}`).join(" ")}`));
         count = list.length;
