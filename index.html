@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>خصائص تطبيق المفكرة العقارية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #0f4c5c;
+      --primary-dark: #09323d;
+      --primary-soft: #e6f4f7;
+      --accent: #c9862b;
+      --accent-soft: #fef5e7;
+      --text: #13202a;
+      --text-2: #475569;
+      --muted: #64748b;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --green-bd: #86efac;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --amber-bd: #fcd34d;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --red-bd: #fca5a5;
+      --purple: #6d28d9;
+      --purple-bg: #f3e8ff;
+      --purple-bd: #d8b4fe;
+      --teal: #0f766e;
+      --teal-bg: #ccfbf1;
+      --radius: 16px;
+      --sidebar-w: 264px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 14.5px;
+    }
+
+    .app-shell { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex-shrink: 0;
+      z-index: 40;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary), #176b7c);
+      color: #fff; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .brand h1 { font-size: 15.5px; color: var(--primary-dark); line-height: 1.25; }
+    .brand span { font-size: 11.5px; color: var(--muted); }
+
+    .nav-list { list-style: none; display: flex; flex-direction: column; gap: 3px; }
+    .nav-link {
+      display: flex; align-items: center; gap: 9px;
+      padding: 8px 10px; border-radius: 10px; text-decoration: none;
+      color: var(--text-2); font-size: 13px; font-weight: 500; transition: 0.16s;
+    }
+    .nav-link:hover { background: var(--bg); color: var(--primary); }
+    .nav-link.active { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+    .nav-num {
+      width: 21px; height: 21px; border-radius: 6px; background: var(--bg);
+      color: var(--muted); font-size: 11px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .nav-link.active .nav-num { background: var(--primary); color: #fff; }
+
+    .sidebar-actions {
+      margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      border-radius: 10px; padding: 10px 14px; font-family: inherit;
+      font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none;
+      transition: 0.18s; border: 1px solid transparent;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: #b17320; }
+    .btn-outline { background: #fff; color: var(--primary-dark); border-color: var(--border-strong); }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* Mobile topbar */
+    .mobile-bar {
+      display: none; align-items: center; justify-content: space-between;
+      background: #fff; border-bottom: 1px solid var(--border);
+      padding: 10px 14px; position: sticky; top: 0; z-index: 50;
+    }
+
+    /* Main */
+    .main {
+      flex: 1; min-width: 0; max-width: 1100px; margin: 0 auto;
+      padding: 28px 34px 64px;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0c3d4a 0%, #145f70 65%, #1d7989 100%);
+      color: #fff; border-radius: 20px; padding: 28px 30px; margin-bottom: 22px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px;
+      box-shadow: 0 12px 30px rgba(12, 61, 74, 0.16);
+    }
+    .hero-left { max-width: 600px; }
+    .hero-badge {
+      display: inline-block; background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.22); border-radius: 999px;
+      padding: 4px 12px; font-size: 12px; font-weight: 600; margin-bottom: 10px;
+    }
+    .hero h2 { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+    .hero p { font-size: 14px; color: rgba(255,255,255,0.88); }
+    .hero-kpis { display: flex; gap: 10px; flex-wrap: wrap; }
+    .kpi {
+      background: rgba(255,255,255,0.11); border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 12px; padding: 10px 14px; min-width: 118px; text-align: center;
+    }
+    .kpi strong { display: block; font-size: 18px; color: #fde68a; line-height: 1.2; }
+    .kpi span { font-size: 11.5px; color: rgba(255,255,255,0.86); }
+
+    /* Sections */
+    .section { margin-bottom: 28px; scroll-margin-top: 20px; }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .sec-head h3 { font-size: 18.5px; font-weight: 700; color: var(--primary-dark); }
+    .sec-tag {
+      font-size: 11.5px; font-weight: 600; padding: 4px 11px; border-radius: 999px;
+      background: #fff; border: 1px solid var(--border); color: var(--text-2);
+    }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; box-shadow: 0 1px 3px rgba(15,23,42,0.03);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+
+    .role-card {
+      border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px;
+      background: var(--surface-soft); display: flex; flex-direction: column; gap: 8px;
+    }
+    .role-top { display: flex; align-items: center; justify-content: space-between; }
+    .role-top h4 { font-size: 15.5px; color: var(--primary-dark); }
+    .pill-tag {
+      font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary);
+    }
+    .pill-tag.amber { background: var(--accent-soft); color: var(--accent); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #fff; border: 1px solid var(--border); border-radius: 999px;
+      padding: 5px 12px; font-size: 12.5px; font-weight: 500; color: var(--text);
+    }
+    .chip.dashed { border-style: dashed; border-color: #94a3b8; color: var(--text-2); }
+    .chip.purple { background: var(--purple-bg); border-color: var(--purple-bd); color: var(--purple); font-weight: 600; }
+    .chip.primary { background: var(--primary-soft); border-color: #b7dde4; color: var(--primary-dark); font-weight: 600; }
+    .chip.teal { background: var(--teal-bg); border-color: #5eead4; color: var(--teal); font-weight: 600; }
+
+    /* Horizontal Mini Flow */
+    .mini-flow {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .mf-step {
+      background: var(--accent-soft); border: 1px solid #f0d3a5; border-radius: 10px;
+      padding: 7px 13px; font-size: 13px; font-weight: 700; color: #7c4a0d;
+    }
+    .mf-arrow { color: var(--accent); font-weight: 700; }
+
+    /* ======================================================
+       INTERACTIVE 5-STAGE ADD PROPERTY STEPPER
+    ====================================================== */
+    .stepper-bar {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px; margin-bottom: 18px;
+    }
+    .stage-btn {
+      border: 1.5px solid var(--border); background: var(--surface-soft);
+      border-radius: 12px; padding: 11px 10px; cursor: pointer;
+      font-family: inherit; text-align: right; transition: all 0.22s ease;
+      position: relative; overflow: hidden;
+    }
+    .stage-btn:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .stage-btn.active {
+      background: linear-gradient(135deg, var(--primary), #156272);
+      border-color: var(--primary); color: #fff;
+      box-shadow: 0 8px 18px rgba(15, 76, 92, 0.22);
+    }
+    .stage-btn .s-num {
+      font-size: 11px; font-weight: 700; color: var(--accent); display: block; margin-bottom: 2px;
+    }
+    .stage-btn.active .s-num { color: #fde68a; }
+    .stage-btn .s-title { font-size: 13px; font-weight: 700; display: block; }
+
+    .stage-panel {
+      display: none;
+      animation: stageFade 0.28s ease;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .stage-panel.active { display: block; }
+    @keyframes stageFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stage-panel-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+      flex-wrap: wrap; gap: 8px;
+    }
+    .stage-panel-head h4 { font-size: 15.5px; color: var(--primary-dark); }
+    .stage-nav-btns { display: flex; gap: 6px; }
+    .s-nav {
+      border: 1px solid var(--border-strong); background: #fff; color: var(--text);
+      border-radius: 8px; padding: 5px 11px; font-family: inherit; font-size: 12px;
+      font-weight: 600; cursor: pointer; transition: 0.15s;
+    }
+    .s-nav:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+    .s-nav:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .field-box {
+      background: #fff; border: 1px solid var(--border); border-radius: 11px;
+      padding: 11px 13px;
+    }
+    .field-box h5 { font-size: 13px; color: var(--primary-dark); margin-bottom: 7px; }
+
+    /* Interactive Unit Branch inside Stage 4 */
+    .toggle-row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .toggle-btn {
+      border: 1.5px solid var(--border-strong); background: #fff; color: var(--text-2);
+      border-radius: 10px; padding: 7px 14px; font-family: inherit; font-size: 13px;
+      font-weight: 600; cursor: pointer; transition: 0.18s;
+    }
+    .toggle-btn.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+    .unit-status-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+    .u-card {
+      border-radius: 12px; padding: 13px; border: 1.5px solid;
+      background: #fff;
+    }
+    .u-card.red { border-color: var(--red-bd); background: #fff9f9; }
+    .u-card.amber { border-color: var(--amber-bd); background: #fffdf5; }
+    .u-card.green { border-color: var(--green-bd); background: #f6fef9; }
+    .u-badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px;
+      border-radius: 999px; font-size: 11.5px; font-weight: 700; margin-bottom: 8px;
+    }
+    .u-card.red .u-badge { background: var(--red-bg); color: var(--red); }
+    .u-card.amber .u-badge { background: var(--amber-bg); color: var(--amber); }
+    .u-card.green .u-badge { background: var(--green-bg); color: var(--green); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .u-list { list-style: none; font-size: 12.5px; color: var(--text-2); display: flex; flex-direction: column; gap: 4px; }
+    .u-list li::before { content: "• "; font-weight: 700; }
+
+    /* ======================================================
+       INTERACTIVE MODULE EXPLORERS (المعروض، CRM، المتابعة، الإشعارات، الملف)
+    ====================================================== */
+    .explorer {
+      border: 1px solid var(--border); border-radius: 16px;
+      background: var(--surface); overflow: hidden;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+    .exp-tabs {
+      display: flex; gap: 6px; padding: 12px 14px; background: var(--surface-soft);
+      border-bottom: 1px solid var(--border); flex-wrap: wrap;
+    }
+    .exp-tab {
+      border: 1px solid var(--border); background: #fff; color: var(--text-2);
+      border-radius: 10px; padding: 7px 13px; font-family: inherit; font-size: 13px;
+      font-weight: 600; cursor: pointer; transition: 0.16s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .exp-tab:hover { border-color: var(--primary); color: var(--primary); }
+    .exp-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .exp-body { padding: 18px; }
+    .exp-pane { display: none; animation: stageFade 0.22s ease; }
+    .exp-pane.active { display: block; }
+
+    .opt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .opt-tile {
+      border: 1px solid var(--border); border-radius: 12px; padding: 13px 14px;
+      background: var(--surface-soft); transition: 0.18s;
+    }
+    .opt-tile:hover { border-color: var(--primary); background: #fff; }
+    .opt-tile h5 { font-size: 13.5px; color: var(--primary-dark); margin-bottom: 5px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .opt-tile p { font-size: 12.5px; color: var(--text-2); }
+
+    /* Interactive Mini UI Mock inside Explorer */
+    .mini-mock {
+      border: 1px solid var(--border); border-radius: 12px; background: #fff;
+      padding: 14px; margin-top: 12px;
+    }
+    .mock-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 10px; border-bottom: 1px solid var(--border); gap: 10px; font-size: 13px;
+    }
+    .mock-row:last-child { border-bottom: none; }
+    .badge-sm {
+      font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px;
+      background: var(--bg); color: var(--text-2);
+    }
+    .badge-sm.green { background: var(--green-bg); color: var(--green); }
+    .badge-sm.amber { background: var(--amber-bg); color: var(--amber); }
+    .badge-sm.red { background: var(--red-bg); color: var(--red); }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .sidebar {
+        position: fixed; inset-inline-start: 0; top: 0;
+        transform: translateX(100%); transition: 0.25s;
+        box-shadow: -8px 0 28px rgba(0,0,0,0.14);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-bar { display: flex; }
+      .main { padding: 18px 14px 50px; }
+      .stepper-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2, .grid-3, .unit-status-grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .sidebar, .mobile-bar, .no-print, .stage-nav-btns { display: none !important; }
+      .main { max-width: 100%; padding: 0; }
+      .stage-panel, .exp-pane { display: block !important; margin-bottom: 10px; }
+      .card, .explorer, .stage-panel, .opt-tile { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="mobile-bar no-print">
+    <strong>المفكرة العقارية — الخصائص</strong>
+    <div style="display:flex; gap:6px;">
+      <a class="btn btn-accent" style="padding:6px 10px; font-size:12px;" href="prototype.html">البروتوتايب ▶</a>
+      <button class="btn btn-outline" style="padding:6px 10px; font-size:12px;" onclick="document.getElementById('sidebar').classList.toggle('open')">الفهرس ☰</button>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar no-print" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>المفكرة العقارية</h1>
+          <span>تطبيق الوسيط + لوحة التحكم</span>
+        </div>
+      </div>
+
+      <ul class="nav-list">
+        <li><a class="nav-link active" href="#actors"><span class="nav-num">1</span>الأدوار والمنظومة</a></li>
+        <li><a class="nav-link" href="#register"><span class="nav-num">2</span>التسجيل</a></li>
+        <li><a class="nav-link" href="#add-property"><span class="nav-num">3</span>إضافة العقار (5 مراحل)</a></li>
+        <li><a class="nav-link" href="#listings"><span class="nav-num">4</span>المعروض وإدارة العمليات</a></li>
+        <li><a class="nav-link" href="#crm"><span class="nav-num">5</span>العملاء (CRM)</a></li>
+        <li><a class="nav-link" href="#hub"><span class="nav-num">6</span>المتابعة، التقارير، الإشعارات، الملف</a></li>
+        <li><a class="nav-link" href="#admin-panel"><span class="nav-num">7</span>لوحة تحكم الأدمن (الإدارة)</a></li>
+      </ul>
+
+      <div class="sidebar-actions">
+        <a class="btn btn-accent" href="prototype.html">
+          تجربة البروتوتايب التفاعلي ▶
+        </a>
+        <button class="btn btn-outline" onclick="window.print()">طباعة / حفظ PDF</button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <!-- Hero -->
+      <header class="hero">
+        <div class="hero-left">
+          <span class="hero-badge">تطبيق الوسيط العقاري + لوحة تحكم الأدمن</span>
+          <h2>خصائص «المفكرة العقارية»</h2>
+          <p>ملخص تفاعلي مباشر لجميع مسارات وخصائص التطبيق ولوحة التحكم.</p>
+        </div>
+        <div class="hero-kpis">
+          <div class="kpi"><strong>2</strong><span>وسيط + أدمن</span></div>
+          <div class="kpi"><strong>5 مراحل</strong><span>لإضافة العقار</span></div>
+          <div class="kpi"><strong>7 أقسام</strong><span>التجربة الرئيسية</span></div>
+        </div>
+      </header>
+
+      <!-- 1. Actors -->
+      <section class="section" id="actors">
+        <div class="sec-head">
+          <h3>1. المنظومة والمستهدفون</h3>
+          <span class="sec-tag">تطبيق + لوحة تحكم</span>
+        </div>
+        <div class="card">
+          <div class="grid-2">
+            <div class="role-card">
+              <div class="role-top">
+                <h4>الوسيط العقاري</h4>
+                <span class="pill-tag">التطبيق (Mobile App)</span>
+              </div>
+              <div class="chips">
+                <span class="chip">التسجيل ورخصة فال</span>
+                <span class="chip">إضافة العقار والوحدات</span>
+                <span class="chip">إدارة المعروض</span>
+                <span class="chip">العملاء (CRM)</span>
+                <span class="chip">الإشعارات والملف الشخصي</span>
+                <span class="chip">لوحة المتابعة والتقارير</span>
+              </div>
+            </div>
+            <div class="role-card">
+              <div class="role-top">
+                <h4>الأدمن</h4>
+                <span class="pill-tag amber">لوحة التحكم (Admin Panel)</span>
+              </div>
+              <div class="chips">
+                <span class="chip">إدارة الوسطاء ورخصة فال</span>
+                <span class="chip">إدارة قوائم ومدخلات العقار</span>
+                <span class="chip">مراقبة العقارات والوحدات</span>
+                <span class="chip">إدارة CRM والإشعارات الآلية</span>
+                <span class="chip">التقارير والتحكم بالميزات</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Registration -->
+      <section class="section" id="register">
+        <div class="sec-head">
+          <h3>2. مسار التسجيل</h3>
+          <span class="sec-tag">تطبيق الوسيط</span>
+        </div>
+        <div class="card">
+          <div class="mini-flow">
+            <span class="mf-step">التسجيل</span>
+            <span class="mf-arrow">←</span>
+            <span class="mf-step">ملء المعلومات الأساسية</span>
+            <span class="mf-arrow">←</span>
+            <span class="mf-step">تحقق من رقم الجوال</span>
+            <span class="mf-arrow">←</span>
+            <span class="mf-step">تم التسجيل</span>
+          </div>
+          <div class="chips">
+            <span class="chip primary">الاسم</span>
+            <span class="chip primary">رقم الجوال</span>
+            <span class="chip primary">البريد الإلكتروني</span>
+            <span class="chip primary">المنطقة</span>
+            <span class="chip primary">المدينة</span>
+            <span class="chip primary">اسم الكيان العقاري</span>
+            <span class="chip primary">المطبوعات (الشعار / الترويسة)</span>
+            <span class="chip primary">رخصة فال</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Add Property (Interactive 5 Stages) -->
+      <section class="section" id="add-property">
+        <div class="sec-head">
+          <h3>3. إضافة العقار (5 مراحل تفاعلية)</h3>
+          <span class="sec-tag">اضغط على أي مرحلة لعرض تفاصيلها</span>
+        </div>
+
+        <div class="card">
+          <!-- 5 Stage Buttons -->
+          <div class="stepper-bar no-print" role="tablist">
+            <button class="stage-btn active" data-stage="1" onclick="setStage(1)">
+              <span class="s-num">المرحلة 1</span>
+              <span class="s-title">إضافة العقار</span>
+            </button>
+            <button class="stage-btn" data-stage="2" onclick="setStage(2)">
+              <span class="s-num">المرحلة 2</span>
+              <span class="s-title">الموقع</span>
+            </button>
+            <button class="stage-btn" data-stage="3" onclick="setStage(3)">
+              <span class="s-num">المرحلة 3</span>
+              <span class="s-title">استعراض المعلومات</span>
+            </button>
+            <button class="stage-btn" data-stage="4" onclick="setStage(4)">
+              <span class="s-num">المرحلة 4</span>
+              <span class="s-title">ملء بقية المعلومات</span>
+            </button>
+            <button class="stage-btn" data-stage="5" onclick="setStage(5)">
+              <span class="s-num">المرحلة 5</span>
+              <span class="s-title">تم إضافة العقار</span>
+            </button>
+          </div>
+
+          <!-- Stage 1 -->
+          <div class="stage-panel active" id="stage-1">
+            <div class="stage-panel-head">
+              <h4>المرحلة 1: بدء إضافة العقار</h4>
+              <div class="stage-nav-btns">
+                <button class="s-nav" disabled>السابق</button>
+                <button class="s-nav" onclick="setStage(2)">التالي: الموقع ←</button>
+              </div>
+            </div>
+            <div class="opt-grid">
+              <div class="opt-tile">
+                <h5>نقطة الدخول</h5>
+                <p>من زر «إضافة العقار» في التجربة الرئيسية للتطبيق.</p>
+              </div>
+              <div class="opt-tile">
+                <h5>تهيئة السجل</h5>
+                <p>فتح مسار تسجيل عقار جديد والانتقال مباشرة لتحديد الموقع.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stage 2 -->
+          <div class="stage-panel" id="stage-2">
+            <div class="stage-panel-head">
+              <h4>المرحلة 2: تحديد الموقع (6 خيارات)</h4>
+              <div class="stage-nav-btns">
+                <button class="s-nav" onclick="setStage(1)">→ السابق</button>
+                <button class="s-nav" onclick="setStage(3)">التالي: استعراض المعلومات ←</button>
+              </div>
+            </div>
+            <div class="opt-grid">
+              <div class="opt-tile"><h5>دبوس على الخريطة</h5><p>تحديد الموقع مباشرة من الخريطة.</p></div>
+              <div class="opt-tile"><h5>العنوان المختصر</h5><p>إدخال رمز العنوان المختصر.</p></div>
+              <div class="opt-tile"><h5>لصق الرابط من قوقل ماب</h5><p>استخراج الموقع تلقائياً من الرابط.</p></div>
+              <div class="opt-tile"><h5>لصق من الواتساب</h5><p>لصق موقع مُرسل عبر WhatsApp.</p></div>
+              <div class="opt-tile"><h5>المحفوظات</h5><p>الاختيار من المواقع المحفوظة.</p></div>
+              <div class="opt-tile"><h5>سجل البحث</h5><p>الاختيار من آخر عمليات البحث.</p></div>
+            </div>
+          </div>
+
+          <!-- Stage 3 -->
+          <div class="stage-panel" id="stage-3">
+            <div class="stage-panel-head">
+              <h4>المرحلة 3: استعراض المعلومات (جلب تلقائي + استكمال)</h4>
+              <div class="stage-nav-btns">
+                <button class="s-nav" onclick="setStage(2)">→ السابق</button>
+                <button class="s-nav" onclick="setStage(4)">التالي: ملء بقية المعلومات ←</button>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field-box">
+                <h5>البيانات الأساسية والموقع</h5>
+                <div class="chips">
+                  <span class="chip primary">تحديد صفة العقار بالنسبة للمستخدم</span>
+                  <span class="chip primary">صور العقار</span>
+                  <span class="chip">المنطقة</span>
+                  <span class="chip">المدينة</span>
+                  <span class="chip">الحي</span>
+                  <span class="chip">الشارع</span>
+                </div>
+              </div>
+              <div class="field-box">
+                <h5>المواصفات الهندسية</h5>
+                <div class="chips">
+                  <span class="chip">عدد الشوارع</span>
+                  <span class="chip">عرض الشوارع</span>
+                  <span class="chip">المساحة</span>
+                  <span class="chip">واجهة العقار</span>
+                  <span class="chip">صفة المُدخِل</span>
+                </div>
+              </div>
+              <div class="field-box">
+                <h5>نوع صك العقار</h5>
+                <div class="chips">
+                  <span class="chip dashed">سكني</span>
+                  <span class="chip dashed">تجاري</span>
+                  <span class="chip dashed">زراعي</span>
+                  <span class="chip dashed">صناعي</span>
+                  <span class="chip dashed">إلخ...</span>
+                </div>
+              </div>
+              <div class="field-box">
+                <h5>مستند ملكية العقار</h5>
+                <div class="chips">
+                  <span class="chip dashed">صك إلكتروني</span>
+                  <span class="chip dashed">صك تسجيل عيني</span>
+                  <span class="chip dashed">صك ورقي</span>
+                  <span class="chip dashed">مبايعة</span>
+                  <span class="chip dashed">حجة استحكام</span>
+                  <span class="chip dashed">إلخ...</span>
+                </div>
+              </div>
+              <div class="field-box">
+                <h5>طبيعة العقار</h5>
+                <div class="chips">
+                  <span class="chip dashed">عمارة</span>
+                  <span class="chip dashed">أرض فضاء</span>
+                  <span class="chip dashed">مستودع</span>
+                  <span class="chip dashed">محل</span>
+                  <span class="chip dashed">فيلا</span>
+                  <span class="chip dashed">إلخ...</span>
+                </div>
+              </div>
+              <div class="field-box">
+                <h5>الغرض من إضافة العقار</h5>
+                <div class="chips">
+                  <span class="chip dashed">وساطة عقارية</span>
+                  <span class="chip dashed">ملكية شخصية</span>
+                  <span class="chip dashed">إدارة أملاك</span>
+                  <span class="chip dashed">تطوير عقاري</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stage 4 -->
+          <div class="stage-panel" id="stage-4">
+            <div class="stage-panel-head">
+              <h4>المرحلة 4: ملء بقية المعلومات (الوحدات + المرفقات)</h4>
+              <div class="stage-nav-btns">
+                <button class="s-nav" onclick="setStage(3)">→ السابق</button>
+                <button class="s-nav" onclick="setStage(5)">التالي: تم إضافة العقار ←</button>
+              </div>
+            </div>
+
+            <div class="field-box" style="margin-bottom:12px;">
+              <h5>هل للعقار وحدات؟</h5>
+              <div class="toggle-row no-print">
+                <button class="toggle-btn active" id="btnHasUnitsYes" onclick="toggleUnitsBranch(true)">نعم (يوجد وحدات)</button>
+                <button class="toggle-btn" id="btnHasUnitsNo" onclick="toggleUnitsBranch(false)">لا (انتقال مباشر للمرفقات)</button>
+              </div>
+
+              <div id="unitsYesView">
+                <div class="mini-flow" style="margin-bottom:10px;">
+                  <span class="mf-step" style="background:var(--teal-bg); border-color:#5eead4; color:var(--teal);">عدد وحدات العقار</span>
+                  <span class="mf-arrow" style="color:var(--teal);">←</span>
+                  <span class="mf-step" style="background:var(--teal-bg); border-color:#5eead4; color:var(--teal);">القابلة للتصرف (لا يوجد / تحديد العدد)</span>
+                  <span class="mf-arrow" style="color:var(--teal);">←</span>
+                  <span class="mf-step" style="background:var(--teal-bg); border-color:#5eead4; color:var(--teal);">نوع التصرف (بيع / تأجير)</span>
+                  <span class="mf-arrow" style="color:var(--teal);">←</span>
+                  <span class="mf-step" style="background:var(--teal-bg); border-color:#5eead4; color:var(--teal);">خانة لكل وحدة</span>
+                </div>
+
+                <div class="unit-status-grid">
+                  <div class="u-card red">
+                    <span class="u-badge"><span class="dot"></span>أحمر: مؤجر / مباع</span>
+                    <ul class="u-list">
+                      <li>بيانات المستأجر أو المشتري</li>
+                      <li>المعلومات الشخصية</li>
+                      <li>المعلومات المالية</li>
+                      <li>مرفقات الوحدة</li>
+                    </ul>
+                  </div>
+                  <div class="u-card amber">
+                    <span class="u-badge"><span class="dot"></span>أصفر: محجوز</span>
+                    <ul class="u-list">
+                      <li>معلومات الشخص الحاجز</li>
+                      <li>مدة الحجز الممنوحة (+ تنبيه)</li>
+                      <li>مرفقات مستندات الوحدة</li>
+                    </ul>
+                  </div>
+                  <div class="u-card green">
+                    <span class="u-badge"><span class="dot"></span>أخضر: متاح</span>
+                    <ul class="u-list">
+                      <li>إرفاق مستندات الوحدة</li>
+                      <li>حفظ مباشر كوحدة متاحة</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <div id="unitsNoView" style="display:none; padding:10px; background:var(--purple-bg); border-radius:10px; color:var(--purple); font-weight:600; font-size:13px;">
+                عند اختيار «لا» (أو «لا يوجد» وحدات قابلة للتصرف) ← الانتقال مباشرة إلى مرفقات العقار.
+              </div>
+            </div>
+
+            <div class="field-box">
+              <h5>مرفقات العقار</h5>
+              <div class="chips">
+                <span class="chip purple">مستند ملكية العقار</span>
+                <span class="chip purple">المخطط المعتمد</span>
+                <span class="chip purple">القرار المساحي</span>
+                <span class="chip purple">الكروكي</span>
+                <span class="chip purple">المصور الجوي</span>
+                <span class="chip purple">مرفقات أخرى</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stage 5 -->
+          <div class="stage-panel" id="stage-5">
+            <div class="stage-panel-head">
+              <h4>المرحلة 5: تم إضافة العقار</h4>
+              <div class="stage-nav-btns">
+                <button class="s-nav" onclick="setStage(4)">→ السابق</button>
+                <button class="s-nav" onclick="setStage(1)">إعادة من البداية ↺</button>
+              </div>
+            </div>
+            <div class="opt-grid">
+              <div class="opt-tile"><h5>حفظ نهائي</h5><p>إدراج العقار فوراً في «المعروض» (خريطة + بطاقات).</p></div>
+              <div class="opt-tile"><h5>جاهز للعمليات</h5><p>إتاحة المشاركة، التصدير، ربط العملاء، وتحديث الحالة.</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Interactive Explorer: المعروض وإدارة العقارات والعمليات -->
+      <section class="section" id="listings">
+        <div class="sec-head">
+          <h3>4. المعروض وإدارة العقارات والعمليات</h3>
+          <span class="sec-tag">واجهة تفاعلية للخيارات المتاحة</span>
+        </div>
+
+        <div class="explorer" data-explorer="listings">
+          <div class="exp-tabs no-print">
+            <button class="exp-tab active" data-pane="l-views">طرق العرض</button>
+            <button class="exp-tab" data-pane="l-actions">التعديل والحذف</button>
+            <button class="exp-tab" data-pane="l-share">المشاركة والتصدير</button>
+            <button class="exp-tab" data-pane="l-clients">العملاء والتذكير</button>
+            <button class="exp-tab" data-pane="l-board">لوحة متابعة العقار</button>
+            <button class="exp-tab" data-pane="l-status">تحديث الحالة</button>
+          </div>
+
+          <div class="exp-body">
+            <div class="exp-pane active" id="l-views">
+              <div class="opt-grid">
+                <div class="opt-tile">
+                  <h5>عرض الخريطة</h5>
+                  <p>استعراض المعروض جغرافياً بدبابيس تفاعلية لكل عقار.</p>
+                </div>
+                <div class="opt-tile">
+                  <h5>قائمة بطاقات</h5>
+                  <p>استعراض العقارات كبطاقات منظمة بالصورة، الموقع، والحالة.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="exp-pane" id="l-actions">
+              <div class="opt-grid">
+                <div class="opt-tile"><h5>تعديل العقار</h5><p>تحرير البيانات، الوحدات، أو المرفقات في أي وقت.</p></div>
+                <div class="opt-tile"><h5>حذف العقار</h5><p>إزالة العقار من المعروض بعد تأكيد المستخدم.</p></div>
+                <div class="opt-tile"><h5>الاستعراض</h5><p>فتح صفحة العقار الكاملة لإدارة جميع العمليات.</p></div>
+              </div>
+            </div>
+
+            <div class="exp-pane" id="l-share">
+              <div class="opt-grid">
+                <div class="opt-tile">
+                  <h5>تصدير ملف (PDF)</h5>
+                  <p>تصدير ملف عرض للعقار بهوية «المطبوعات» (الشعار والترويسة).</p>
+                </div>
+                <div class="opt-tile">
+                  <h5>صفحة العقار أو الوسيط <span class="badge-sm">مشاركة رقمية</span></h5>
+                  <p>رابط صفحة عرض للعقار أو للوسيط العقاري.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="exp-pane" id="l-clients">
+              <div class="opt-grid">
+                <div class="opt-tile">
+                  <h5>إضافة عميل جديد</h5>
+                  <p>نفس المسار الموحد: تحديد مجلد ← ملء المعلومات ← تم الإضافة.</p>
+                </div>
+                <div class="opt-tile">
+                  <h5>ربط عميل ← تذكير</h5>
+                  <p>ربط عميل بالعقار مع ضبط موعد تذكير في الإشعارات.</p>
+                </div>
+                <div class="opt-tile">
+                  <h5>تحديث حالة العميل ← تحديث الحالة</h5>
+                  <p>تحديث مرحلة العميل مع العقار وربطها مباشرة بتحديث حالة العقار.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="exp-pane" id="l-board">
+              <div class="mini-mock" style="margin-top:0;">
+                <div class="mock-row"><strong>إحصائيات العقار</strong><span class="badge-sm green">متابعة لحظية</span></div>
+                <div class="mock-row"><span>آخر العمليات التي تمت على العقار</span><span class="badge-sm">مشاركة • ربط عميل • تحديث حالة</span></div>
+              </div>
+            </div>
+
+            <div class="exp-pane" id="l-status">
+              <div class="opt-grid">
+                <div class="opt-tile"><h5>تحديث مباشر</h5><p>تغيير حالة العقار أو وحداته (متاح / محجوز / مؤجر أو مباع).</p></div>
+                <div class="opt-tile"><h5>تحديث عبر العميل</h5><p>تحديث متزامن عند تغيير حالة العميل المرتبط بالعقار.</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Interactive Explorer: العملاء CRM -->
+      <section class="section" id="crm">
+        <div class="sec-head">
+          <h3>5. إدارة العملاء (CRM)</h3>
+          <span class="sec-tag">واجهة تفاعلية للخيارات المتاحة</span>
+        </div>
+
+        <div class="explorer" data-explorer="crm">
+          <div class="exp-tabs no-print">
+            <button class="exp-tab active" data-pane="c-manual">إضافة عادية</button>
+            <button class="exp-tab" data-pane="c-notes">استيراد ← ملاحظات</button>
+            <button class="exp-tab" data-pane="c-excel">استيراد ← إكسل</button>
+            <button class="exp-tab" data-pane="c-folders">تقسيم إلى مجلدات</button>
+          </div>
+          <div class="exp-body">
+            <div class="exp-pane active" id="c-manual">
+              <div class="mini-flow" style="margin-bottom:10px;">
+                <span class="mf-step">إضافة عميل (من العملاء أو المعروض)</span>
+                <span class="mf-arrow">←</span>
+                <span class="mf-step">تحديد مجلد</span>
+                <span class="mf-arrow">←</span>
+                <span class="mf-step">ملء المعلومات</span>
+                <span class="mf-arrow">←</span>
+                <span class="mf-step">تم الإضافة</span>
+              </div>
+              <div class="opt-tile">
+                <h5>مسار إضافة موحّد</h5>
+                <p>متاح من قسم «العملاء» ومن «المعروض»، يبدأ باختيار أو إنشاء المجلد ثم ملء بيانات العميل وإضافته مباشرة.</p>
+              </div>
+            </div>
+            <div class="exp-pane" id="c-notes">
+              <div class="opt-tile">
+                <h5>استيراد من الملاحظات (نص حر)</h5>
+                <p>لصق قائمة أسماء وأرقام من ملاحظات الجوال لاستخراجها وتحويلها لعملاء تلقائياً.</p>
+              </div>
+            </div>
+            <div class="exp-pane" id="c-excel">
+              <div class="opt-tile">
+                <h5>استيراد من ملف إكسل (Excel)</h5>
+                <p>رفع جدول بيانات لاستيراد قوائم العملاء دفعة واحدة.</p>
+              </div>
+            </div>
+            <div class="exp-pane" id="c-folders">
+              <div class="opt-grid">
+                <div class="opt-tile"><h5>إنشاء مجلدات مخصصة</h5><p>تصنيف العملاء (مشترون، مستأجرون، مستثمرون، VIP...).</p></div>
+                <div class="opt-tile"><h5>ربط مباشر بالمعروض</h5><p>ربط أي عميل بعقار وتعيين تذكير وتحديث حالته.</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Interactive Explorer: لوحة المتابعة + التقارير + الإشعارات + الملف الشخصي -->
+      <section class="section" id="hub">
+        <div class="sec-head">
+          <h3>6. لوحة المتابعة، التقارير، الإشعارات، والملف الشخصي</h3>
+          <span class="sec-tag">واجهة تفاعلية شاملة</span>
+        </div>
+
+        <div class="explorer" data-explorer="hub">
+          <div class="exp-tabs no-print">
+            <button class="exp-tab active" data-pane="h-dashboard">لوحة المتابعة</button>
+            <button class="exp-tab" data-pane="h-reports">التقارير</button>
+            <button class="exp-tab" data-pane="h-notifs">الإشعارات</button>
+            <button class="exp-tab" data-pane="h-profile">الملف الشخصي</button>
+          </div>
+          <div class="exp-body">
+            <div class="exp-pane active" id="h-dashboard">
+              <div class="opt-grid">
+                <div class="opt-tile"><h5>أرقام ومؤشرات</h5><p>ملخص العقارات، الوحدات حسب اللون، العملاء، والحجوزات.</p></div>
+                <div class="opt-tile"><h5>عرض سريع للتقارير</h5><p>مؤشرات لحظية لأداء الوسيط والعمليات النشطة.</p></div>
+              </div>
+            </div>
+
+            <div class="exp-pane" id="h-reports">
+              <div class="chips" style="margin-bottom:10px;">
+                <span class="chip teal">العقارات</span>
+                <span class="chip teal">الوحدات وحالاتها</span>
+                <span class="chip teal">الحجوزات</span>
+                <span class="chip teal">المستأجرون والمشترون</span>
+                <span class="chip teal">العملاء</span>
+                <span class="chip teal">المعروض</span>
+                <span class="chip teal">المرفقات</span>
+              </div>
+              <div class="opt-tile">
+                <h5>تقارير لكل التفاصيل دون استثناء</h5>
+                <p>تغطية كاملة لكل عناصر التطبيق مع الفلترة والتصدير.</p>
+              </div>
+            </div>
+
+            <div class="exp-pane" id="h-notifs">
+              <div class="mini-mock" style="margin-top:0;">
+                <div class="mock-row"><span>تذكير متابعة عميل مرتبط بعقار</span><span class="badge-sm green">تذكير</span></div>
+                <div class="mock-row"><span>قرب انتهاء مدة الحجز لوحدة محجوزة</span><span class="badge-sm amber">مدة الحجز</span></div>
+                <div class="mock-row"><span>إشعارات التحديثات والإدارة</span><span class="badge-sm">النظام</span></div>
+              </div>
+            </div>
+
+            <div class="exp-pane" id="h-profile">
+              <div class="opt-grid">
+                <div class="opt-tile"><h5>تعديل المعلومات</h5><p>الاسم، الجوال، البريد، المنطقة، المدينة، والكيان العقاري.</p></div>
+                <div class="opt-tile"><h5>إضافة / تحديث</h5><p>تحديث المطبوعات (الشعار/الترويسة) ورقم رخصة فال.</p></div>
+                <div class="opt-tile"><h5>حذف عناصر</h5><p>إزالة أو استبدال بيانات أو ملفات من الملف الشخصي.</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Interactive Explorer: لوحة تحكم الأدمن -->
+      <section class="section" id="admin-panel">
+        <div class="sec-head">
+          <h3>7. لوحة تحكم الأدمن (إدارة خصائص التطبيق)</h3>
+          <span class="sec-tag">واجهة تفاعلية لإدارة المنظومة بالكامل</span>
+        </div>
+
+        <div class="explorer" data-explorer="admin">
+          <div class="exp-tabs no-print">
+            <button class="exp-tab active" data-pane="a-brokers">الوسطاء ورخصة فال</button>
+            <button class="exp-tab" data-pane="a-lists">قوائم ومدخلات العقار</button>
+            <button class="exp-tab" data-pane="a-props">العقارات والوحدات</button>
+            <button class="exp-tab" data-pane="a-crm">إدارة العملاء والمجلدات</button>
+            <button class="exp-tab" data-pane="a-notifs">الإشعارات والتنبيهات الآلية</button>
+            <button class="exp-tab" data-pane="a-reports">التقارير والميزات</button>
+          </div>
+          <div class="exp-body">
+            <div class="exp-pane active" id="a-brokers">
+              <div class="opt-grid">
+                <div class="opt-tile"><h5>حسابات الوسطاء</h5><p>إضافة، تعديل، تفعيل، إيقاف، أو حذف حسابات الوسطاء العقاريين.</p></div>
+                <div class="opt-tile"><h5>توثيق رخصة فال</h5><p>مراجعة واعتماد أو رفض أرقام رخصة فال وبيانات الكيان العقاري.</p></div>
+                <div class="opt-tile"><h5>مراجعة المطبوعات</h5><p>اعتماد وضبط قوالب الشعار والترويسة المستخدمة في ملفات PDF.</p></div>
+              </div>
+            </div>
+
+            <div class="exp-pane" id="a-lists">
+              <div class="chips" style="margin-bottom:10px;">
+                <span class="chip primary">أنواع صكوك العقار</span>
+                <span class="chip primary">مستندات الملكية</span>
+                <span class="chip primary">طبيعة العقار</span>
+                <span class="chip primary">الغرض من الإضافة</span>
+                <span class="chip purple">أنواع مرفقات العقار</span>
+                <span class="chip">المناطق والمدن</span>
+              </div>
+              <div class="opt-tile">
+                <h5>إدارة القوائم الديناميكية للتطبيق</h5>
+                <p>إضافة، تعديل، أو إخفاء أي خيار داخل نماذج «إضافة العقار» وتحديثه فوراً في التطبيق.</p>
+              </div>
+            </div>
+
+            <div class="exp-pane" id="a-props">
+              <div class="opt-grid">
+                <div class="opt-tile"><h5>مراقبة المعروض</h5><p>استعراض، فلترة، تعديل، أو حذف أي عقار مضاف من الوسطاء.</p></div>
+                <div class="opt-tile"><h5>الوحدات والحجوزات</h5><p>متابعة حالات الوحدات (أحمر/أصفر/أخضر) ومراقبة مدد الحجز.</p></div>
+                <div class="opt-tile"><h5>خيارات المشاركة</h5><p>تفعيل/تعطيل «صفحة العقار أو الوسيط» وإدارة قالب تصدير الملفات.</p></div>
+              </div>
+            </div>
+
+            <div class="exp-pane" id="a-crm">
+              <div class="opt-grid">
+                <div class="opt-tile"><h5>المجلدات الافتراضية</h5><p>إدارة مجلدات تصنيف العملاء الافتراضية للوسطاء الجدد.</p></div>
+                <div class="opt-tile"><h5>أدوات الاستيراد</h5><p>تفعيل/تعطيل وضبط قوالب الاستيراد من «إكسل» و«الملاحظات».</p></div>
+              </div>
+            </div>
+
+            <div class="exp-pane" id="a-notifs">
+              <div class="opt-grid">
+                <div class="opt-tile"><h5>إشعارات عامة ومستهدفة</h5><p>إرسال تنبيهات فورية لجميع الوسطاء أو حسب المدينة/الحالة.</p></div>
+                <div class="opt-tile"><h5>قواعد التنبيه التلقائي</h5><p>تحديد موعد التنبيه قبل انتهاء «مدة الحجز الممنوحة» وتذكيرات العملاء.</p></div>
+              </div>
+            </div>
+
+            <div class="exp-pane" id="a-reports">
+              <div class="opt-grid">
+                <div class="opt-tile"><h5>تقارير النظام الشاملة</h5><p>تقارير وتصدير لكل العناصر: الوسطاء، العقارات، الوحدات، الحجوزات، العملاء، المرفقات.</p></div>
+                <div class="opt-tile"><h5>مفاتيح الميزات (Feature Flags)</h5><p>تفعيل أو تعطيل خصائص التطبيق عن بُعد (طرق الموقع، المشاركة، الاستيراد، OTP).</p></div>
+                <div class="opt-tile"><h5>المشرفون وسجل العمليات</h5><p>إدارة صلاحيات فريق الأدمن وتتبع سجل التعديلات (Audit Log).</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Call to Prototype -->
+      <div class="card no-print" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; background:linear-gradient(135deg,#fff,#f0f9fa);">
+        <div>
+          <h4 style="color:var(--primary-dark); font-size:16px;">البروتوتايب التفاعلي الكامل (التطبيق + لوحة التحكم)</h4>
+          <p style="font-size:13px; color:var(--text-2);">جرّب جميع المسارات فعلياً خطوة بخطوة (التسجيل، إضافة عقار بـ 5 مراحل، المعروض، CRM، الإشعارات، التقارير، ولوحة الأدمن).</p>
+        </div>
+        <a class="btn btn-accent" href="prototype.html" style="padding:12px 20px;">فتح البروتوتايب التفاعلي ▶</a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // 5-stage interactive stepper
+    function setStage(n) {
+      document.querySelectorAll('.stage-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.stage) === n));
+      document.querySelectorAll('.stage-panel').forEach(p => p.classList.toggle('active', p.id === 'stage-' + n));
+    }
+
+    // Units yes/no branch toggle in stage 4
+    function toggleUnitsBranch(hasUnits) {
+      document.getElementById('btnHasUnitsYes').classList.toggle('active', hasUnits);
+      document.getElementById('btnHasUnitsNo').classList.toggle('active', !hasUnits);
+      document.getElementById('unitsYesView').style.display = hasUnits ? 'block' : 'none';
+      document.getElementById('unitsNoView').style.display = hasUnits ? 'none' : 'block';
+    }
+
+    // Interactive Explorers (tabs per explorer container)
+    document.querySelectorAll('.explorer').forEach(exp => {
+      const tabs = exp.querySelectorAll('.exp-tab');
+      const panes = exp.querySelectorAll('.exp-pane');
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          tabs.forEach(t => t.classList.remove('active'));
+          panes.forEach(p => p.classList.remove('active'));
+          tab.classList.add('active');
+          const target = exp.querySelector('#' + tab.dataset.pane);
+          if (target) target.classList.add('active');
+        });
+      });
+    });
+
+    // Active sidebar nav on scroll
+    const secs = Array.from(document.querySelectorAll('.section'));
+    const links = Array.from(document.querySelectorAll('.nav-link'));
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id));
+        }
+      });
+    }, { rootMargin: '-20% 0px -65% 0px' });
+    secs.forEach(s => io.observe(s));
+    links.forEach(l => l.addEventListener('click', () => document.getElementById('sidebar').classList.remove('open')));
+  </script>
+</body>
+</html>

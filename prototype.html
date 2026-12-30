@@ -1,0 +1,2260 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بروتوتايب تطبيق المفكرة العقارية + لوحة التحكم</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --soft: #f8fafc;
+      --border: #e2e8f0;
+      --primary: #0f4c5c;
+      --primary-dark: #09323d;
+      --primary-soft: #e6f4f7;
+      --accent: #c9862b;
+      --accent-soft: #fef5e7;
+      --text: #13202a;
+      --text-2: #475569;
+      --muted: #64748b;
+      --green: #15803d; --green-bg: #dcfce7; --green-bd: #86efac;
+      --amber: #b45309; --amber-bg: #fef3c7; --amber-bd: #fcd34d;
+      --red: #b91c1c;   --red-bg: #fee2e2;   --red-bd: #fca5a5;
+      --purple: #6d28d9; --purple-bg: #f3e8ff;
+      --teal: #0f766e;  --teal-bg: #ccfbf1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Switcher Bar */
+    .topbar {
+      background: #0b2d37;
+      color: #fff;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    }
+    .tb-brand { display: flex; align-items: center; gap: 10px; }
+    .tb-logo {
+      width: 34px; height: 34px; border-radius: 9px; background: var(--accent);
+      display: grid; place-items: center; font-weight: 700; color: #fff;
+    }
+    .tb-brand h1 { font-size: 15px; font-weight: 700; }
+    .tb-brand span { font-size: 11.5px; color: #b6d0d6; display: block; }
+
+    .mode-switch {
+      display: flex; background: rgba(255,255,255,0.1);
+      padding: 4px; border-radius: 11px; gap: 4px;
+    }
+    .mode-btn {
+      border: none; background: transparent; color: #d4e6ea;
+      padding: 7px 15px; border-radius: 8px; font-family: inherit;
+      font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.18s;
+    }
+    .mode-btn.active { background: #fff; color: var(--primary-dark); }
+
+    .tb-link {
+      color: #fde68a; text-decoration: none; font-size: 12.5px; font-weight: 600;
+      border: 1px solid rgba(253,230,138,0.35); padding: 6px 12px; border-radius: 8px;
+    }
+    .tb-link:hover { background: rgba(253,230,138,0.12); }
+
+    /* Workspace Containers */
+    .workspace { flex: 1; padding: 24px; max-width: 1280px; width: 100%; margin: 0 auto; }
+
+    /* ==================== BROKER APP WORKSPACE ==================== */
+    .app-demo-grid {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 26px;
+      align-items: start;
+    }
+
+    /* Journey Navigator Panel */
+    .journey-panel {
+      background: #fff; border: 1px solid var(--border); border-radius: 18px;
+      padding: 18px; position: sticky; top: 76px;
+      box-shadow: 0 4px 16px rgba(15,23,42,0.04);
+    }
+    .journey-panel h2 { font-size: 15px; color: var(--primary-dark); margin-bottom: 4px; }
+    .journey-panel p { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+    .j-list { display: flex; flex-direction: column; gap: 6px; }
+    .j-btn {
+      width: 100%; border: 1px solid var(--border); background: var(--soft);
+      border-radius: 11px; padding: 9px 12px; text-align: right; cursor: pointer;
+      font-family: inherit; transition: 0.16s;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .j-btn:hover { border-color: var(--primary); background: #fff; }
+    .j-btn.active { background: var(--primary-soft); border-color: var(--primary); }
+    .j-btn strong { font-size: 13px; color: var(--primary-dark); display: block; }
+    .j-btn small { font-size: 11px; color: var(--muted); }
+    .j-num {
+      width: 24px; height: 24px; border-radius: 7px; background: #fff;
+      border: 1px solid var(--border); font-size: 11.5px; font-weight: 700;
+      display: grid; place-items: center; color: var(--primary); flex-shrink: 0;
+    }
+    .j-btn.active .j-num { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Phone Frame */
+    .phone-stage { display: flex; justify-content: center; }
+    .phone {
+      width: 396px;
+      max-width: 100%;
+      height: 790px;
+      background: #f6f8fa;
+      border: 10px solid #15222b;
+      border-radius: 40px;
+      box-shadow: 0 24px 60px rgba(15, 38, 56, 0.22);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+    .phone-notch {
+      background: #15222b; color: #fff; font-size: 11px;
+      padding: 6px 20px 8px; display: flex; justify-content: space-between; align-items: center;
+      flex-shrink: 0;
+    }
+    .phone-header {
+      background: #fff; border-bottom: 1px solid var(--border);
+      padding: 11px 14px; display: flex; align-items: center; justify-content: space-between;
+      flex-shrink: 0; gap: 8px;
+    }
+    .ph-title { font-size: 14.5px; font-weight: 700; color: var(--primary-dark); }
+    .ph-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--soft); cursor: pointer; display: grid; place-items: center;
+      position: relative; font-size: 15px; transition: 0.15s;
+    }
+    .icon-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .notif-dot {
+      position: absolute; top: -3px; left: -3px; background: var(--red); color: #fff;
+      font-size: 9.5px; font-weight: 700; min-width: 16px; height: 16px;
+      border-radius: 999px; display: grid; place-items: center; padding: 0 4px;
+    }
+
+    .phone-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      scroll-behavior: smooth;
+    }
+
+    .phone-nav {
+      background: #fff; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 10px; flex-shrink: 0;
+    }
+    .pnav-btn {
+      border: none; background: transparent; cursor: pointer; font-family: inherit;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      color: var(--muted); font-size: 10.5px; font-weight: 600; padding: 4px 2px;
+    }
+    .pnav-btn.active { color: var(--primary); }
+    .pnav-btn.add-fab span.ic {
+      width: 34px; height: 34px; border-radius: 12px; background: var(--primary);
+      color: #fff; display: grid; place-items: center; font-size: 18px;
+      margin-top: -10px; box-shadow: 0 6px 14px rgba(15,76,92,0.3);
+    }
+
+    /* Mobile UI Elements */
+    .m-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; margin-bottom: 10px;
+    }
+    .m-card h4 { font-size: 13.5px; color: var(--primary-dark); margin-bottom: 6px; }
+    .m-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+    .m-kpi {
+      background: #fff; border: 1px solid var(--border); border-radius: 13px; padding: 11px;
+    }
+    .m-kpi strong { font-size: 20px; color: var(--primary); display: block; line-height: 1.2; }
+    .m-kpi span { font-size: 11.5px; color: var(--muted); }
+
+    .m-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-2); margin: 8px 0 4px; }
+    .m-input, .m-select, .m-textarea {
+      width: 100%; border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 10px; font-family: inherit; font-size: 12.5px; background: var(--soft);
+      color: var(--text); outline: none;
+    }
+    .m-input:focus, .m-select:focus, .m-textarea:focus { border-color: var(--primary); background: #fff; }
+    .m-btn {
+      width: 100%; border: none; border-radius: 10px; padding: 10px;
+      background: var(--primary); color: #fff; font-family: inherit;
+      font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.15s;
+    }
+    .m-btn:hover { background: var(--primary-dark); }
+    .m-btn.secondary { background: var(--soft); color: var(--primary-dark); border: 1px solid var(--border); }
+    .m-btn.accent { background: var(--accent); color: #fff; }
+    .m-btn.danger { background: var(--red-bg); color: var(--red); }
+    .m-btn.sm { padding: 6px 10px; font-size: 11.5px; width: auto; }
+
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .row-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .chip-btn {
+      border: 1px solid var(--border); background: #fff; color: var(--text-2);
+      border-radius: 999px; padding: 5px 10px; font-family: inherit; font-size: 11.5px;
+      font-weight: 600; cursor: pointer; transition: 0.14s;
+    }
+    .chip-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .chip-btn.purple.active { background: var(--purple); border-color: var(--purple); color: #fff; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+      border-radius: 999px; font-size: 10.5px; font-weight: 700;
+    }
+    .badge.green { background: var(--green-bg); color: var(--green); }
+    .badge.amber { background: var(--amber-bg); color: var(--amber); }
+    .badge.red { background: var(--red-bg); color: var(--red); }
+    .badge.teal { background: var(--teal-bg); color: var(--teal); }
+    .badge.purple { background: var(--purple-bg); color: var(--purple); }
+    .badge.gray { background: #e2e8f0; color: #334155; }
+
+    /* Stepper inside Phone */
+    .p-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 12px; }
+    .p-step {
+      text-align: center; padding: 5px 2px; border-radius: 8px;
+      background: #e2e8f0; color: var(--muted); font-size: 10px; font-weight: 700;
+      cursor: pointer; transition: 0.16s;
+    }
+    .p-step.done { background: var(--teal-bg); color: var(--teal); }
+    .p-step.active { background: var(--primary); color: #fff; }
+
+    /* Fake Interactive Map */
+    .map-canvas {
+      height: 170px; border-radius: 12px; position: relative; overflow: hidden;
+      background:
+        linear-gradient(90deg, rgba(15,76,92,0.06) 1px, transparent 1px) 0 0 / 26px 26px,
+        linear-gradient(0deg, rgba(15,76,92,0.06) 1px, transparent 1px) 0 0 / 26px 26px,
+        linear-gradient(135deg, #dff3ee, #eaf2f8);
+      border: 1px solid #cbd5e1;
+      margin-bottom: 10px;
+      cursor: crosshair;
+    }
+    .map-road {
+      position: absolute; background: rgba(255,255,255,0.8);
+    }
+    .map-pin {
+      position: absolute; transform: translate(-50%, -100%);
+      background: var(--primary); color: #fff; border: 2px solid #fff;
+      border-radius: 999px; padding: 3px 8px; font-size: 10.5px; font-weight: 700;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2); cursor: pointer; white-space: nowrap;
+      transition: transform 0.15s;
+    }
+    .map-pin:hover { transform: translate(-50%, -108%) scale(1.06); }
+    .map-pin.amber { background: var(--accent); }
+
+    /* Unit Box inside Phone */
+    .unit-box {
+      border-radius: 12px; padding: 10px; margin-bottom: 8px; border: 1.5px solid var(--border);
+      background: #fff; transition: 0.2s;
+    }
+    .unit-box.green { border-color: var(--green-bd); background: #f6fef9; }
+    .unit-box.amber { border-color: var(--amber-bd); background: #fffdf5; }
+    .unit-box.red   { border-color: var(--red-bd);   background: #fff9f9; }
+
+    /* Modal inside Phone */
+    .phone-modal {
+      position: absolute; inset: 0; background: rgba(15,23,42,0.52);
+      display: none; align-items: flex-end; justify-content: center; z-index: 30;
+      padding: 12px;
+    }
+    .phone-modal.open { display: flex; }
+    .pm-sheet {
+      width: 100%; max-height: 85%; overflow-y: auto; background: #fff;
+      border-radius: 18px; padding: 16px; animation: slideUp 0.22s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    /* Toast */
+    .toast {
+      position: absolute; top: 88px; left: 16px; right: 16px;
+      background: #0f3e4b; color: #fff; padding: 9px 12px; border-radius: 10px;
+      font-size: 12px; font-weight: 600; text-align: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2); z-index: 40;
+      opacity: 0; pointer-events: none; transform: translateY(-8px); transition: 0.22s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* ==================== ADMIN PANEL WORKSPACE ==================== */
+    .admin-shell { display: none; }
+    .admin-shell.active { display: block; }
+    .broker-shell { display: block; }
+    .broker-shell.hidden { display: none; }
+
+    .admin-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .admin-side {
+      background: #fff; border: 1px solid var(--border); border-radius: 18px;
+      padding: 16px; position: sticky; top: 76px;
+      box-shadow: 0 4px 16px rgba(15,23,42,0.04);
+    }
+    .admin-side h2 { font-size: 14.5px; color: var(--primary-dark); margin-bottom: 4px; }
+    .admin-side p { font-size: 11.5px; color: var(--muted); margin-bottom: 12px; }
+    .a-nav { display: flex; flex-direction: column; gap: 5px; }
+    .a-nav-btn {
+      width: 100%; border: 1px solid transparent; background: transparent;
+      border-radius: 10px; padding: 9px 11px; text-align: right; cursor: pointer;
+      font-family: inherit; font-size: 13px; font-weight: 600; color: var(--text-2);
+      display: flex; align-items: center; justify-content: space-between; transition: 0.15s;
+    }
+    .a-nav-btn:hover { background: var(--soft); color: var(--primary); }
+    .a-nav-btn.active { background: var(--primary-soft); color: var(--primary-dark); border-color: #b7dde4; }
+
+    .admin-main { min-width: 0; position: relative; }
+    .admin-banner {
+      background: linear-gradient(135deg,#0f4c5c,#16697a); color: #fff;
+      border-radius: 16px; padding: 18px 22px; margin-bottom: 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .admin-banner h2 { font-size: 18px; }
+    .admin-banner span { font-size: 12px; opacity: 0.88; }
+
+    .admin-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .a-kpi {
+      background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 15px;
+    }
+    .a-kpi strong { font-size: 22px; color: var(--primary); display: block; line-height: 1.2; }
+    .a-kpi span { font-size: 12px; color: var(--muted); }
+
+    .a-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; margin-bottom: 16px;
+    }
+    .a-card h3 { font-size: 15.5px; color: var(--primary-dark); margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .a-table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: right; }
+    .a-table th { background: var(--soft); color: var(--text-2); padding: 9px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    .a-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .a-table tr:last-child td { border-bottom: none; }
+
+    .flag-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 11px 12px; border: 1px solid var(--border); border-radius: 12px;
+      background: var(--soft); margin-bottom: 8px;
+    }
+    .flag-row strong { font-size: 13px; color: var(--primary-dark); display: block; }
+    .flag-row small { font-size: 11.5px; color: var(--muted); }
+    .switch-btn {
+      min-width: 68px; border: none; border-radius: 999px; padding: 6px 12px;
+      font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; transition: 0.16s;
+    }
+    .switch-btn.on { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-bd); }
+    .switch-btn.off { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bd); }
+
+    .admin-toast {
+      position: fixed; bottom: 22px; left: 22px; background: #0b2d37; color: #fff;
+      padding: 10px 16px; border-radius: 11px; font-size: 12.5px; font-weight: 600;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.22); z-index: 80;
+      opacity: 0; pointer-events: none; transform: translateY(10px); transition: 0.22s;
+    }
+    .admin-toast.show { opacity: 1; transform: translateY(0); }
+
+    .fade-in { animation: fadeIn 0.22s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 920px) {
+      .app-demo-grid, .admin-layout { grid-template-columns: 1fr; }
+      .journey-panel, .admin-side { position: static; }
+      .admin-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="tb-brand">
+      <div class="tb-logo">م</div>
+      <div>
+        <h1>بروتوتايب «المفكرة العقارية»</h1>
+        <span>نموذج تفاعلي كامل للمسارات والخصائص</span>
+      </div>
+    </div>
+
+    <div class="mode-switch" role="tablist">
+      <button class="mode-btn active" id="modeBrokerBtn" onclick="switchMode('broker')">تطبيق الوسيط العقاري</button>
+      <button class="mode-btn" id="modeAdminBtn" onclick="switchMode('admin')">لوحة تحكم الأدمن</button>
+    </div>
+
+    <a class="tb-link" href="index.html">العودة لملف الخصائص ↩</a>
+  </header>
+
+  <div class="workspace">
+    <!-- ==================== BROKER APP PROTOTYPE ==================== -->
+    <div class="broker-shell" id="brokerShell">
+      <div class="app-demo-grid">
+        <!-- Interactive Journey Map -->
+        <aside class="journey-panel">
+          <h2>مسارات الوسيط العقاري</h2>
+          <p>اضغط على أي مسار للانتقال الفوري داخل شاشة التطبيق:</p>
+          <div class="j-list" id="journeyList">
+            <button class="j-btn" data-screen="register" onclick="go('register')">
+              <div><strong>التسجيل وتوثيق الجوال</strong><small>البيانات، المطبوعات، رخصة فال ← OTP</small></div>
+              <span class="j-num">1</span>
+            </button>
+            <button class="j-btn active" data-screen="dashboard" onclick="go('dashboard')">
+              <div><strong>لوحة المتابعة الرئيسية</strong><small>الأرقام والمؤشرات السريعة</small></div>
+              <span class="j-num">2</span>
+            </button>
+            <button class="j-btn" data-screen="add" onclick="startAddFlow()">
+              <div><strong>إضافة عقار (5 مراحل)</strong><small>الموقع، المعلومات، الوحدات، المرفقات</small></div>
+              <span class="j-num">3</span>
+            </button>
+            <button class="j-btn" data-screen="listings" onclick="go('listings')">
+              <div><strong>المعروض والعمليات</strong><small>خريطة/بطاقات، مشاركة، عملاء، متابعة</small></div>
+              <span class="j-num">4</span>
+            </button>
+            <button class="j-btn" data-screen="crm" onclick="go('crm')">
+              <div><strong>العملاء (CRM)</strong><small>إضافة، استيراد ملاحظات/إكسل، مجلدات</small></div>
+              <span class="j-num">5</span>
+            </button>
+            <button class="j-btn" data-screen="notifications" onclick="go('notifications')">
+              <div><strong>الإشعارات</strong><small>التذكيرات وتنبيهات مدة الحجز</small></div>
+              <span class="j-num">6</span>
+            </button>
+            <button class="j-btn" data-screen="profile" onclick="go('profile')">
+              <div><strong>الملف الشخصي</strong><small>تعديل / إضافة / حذف والمطبوعات</small></div>
+              <span class="j-num">7</span>
+            </button>
+            <button class="j-btn" data-screen="reports" onclick="go('reports')">
+              <div><strong>التقارير الشاملة</strong><small>كل التفاصيل دون استثناء</small></div>
+              <span class="j-num">8</span>
+            </button>
+          </div>
+        </aside>
+
+        <!-- Phone Frame -->
+        <div class="phone-stage">
+          <div class="phone">
+            <div class="phone-notch">
+              <span>9:41</span>
+              <span>المفكرة العقارية</span>
+              <span>5G • 100%</span>
+            </div>
+
+            <div class="phone-header" id="phoneHeader">
+              <div class="ph-title" id="headerTitle">لوحة المتابعة</div>
+              <div class="ph-actions" id="headerActions">
+                <button class="icon-btn" title="الإشعارات" onclick="go('notifications')">
+                  🔔 <span class="notif-dot" id="notifCount">2</span>
+                </button>
+                <button class="icon-btn" title="الملف الشخصي" onclick="go('profile')">👤</button>
+              </div>
+            </div>
+
+            <div class="toast" id="toast"></div>
+            <div class="phone-body" id="phoneBody"></div>
+
+            <nav class="phone-nav" id="phoneNav">
+              <button class="pnav-btn active" data-nav="dashboard" onclick="go('dashboard')"><span>📊</span><span>المتابعة</span></button>
+              <button class="pnav-btn" data-nav="listings" onclick="go('listings')"><span>🏢</span><span>المعروض</span></button>
+              <button class="pnav-btn add-fab" data-nav="add" onclick="startAddFlow()"><span class="ic">+</span><span>إضافة</span></button>
+              <button class="pnav-btn" data-nav="crm" onclick="go('crm')"><span>👥</span><span>العملاء</span></button>
+              <button class="pnav-btn" data-nav="reports" onclick="go('reports')"><span>📑</span><span>التقارير</span></button>
+            </nav>
+
+            <!-- Reusable Bottom Sheet Modal -->
+            <div class="phone-modal" id="phoneModal" onclick="if(event.target===this) closeModal()">
+              <div class="pm-sheet" id="phoneModalBody"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ADMIN CONTROL PANEL PROTOTYPE ==================== -->
+    <div class="admin-shell" id="adminShell">
+      <div class="admin-layout">
+        <aside class="admin-side">
+          <h2>لوحة تحكم الأدمن</h2>
+          <p>إدارة حية لجميع خصائص تطبيق الوسيط العقاري</p>
+          <div class="a-nav" id="adminNav">
+            <button class="a-nav-btn active" data-atab="overview" onclick="setAdminTab('overview')"><span>📊 نظرة عامة</span><span class="badge teal">النظام</span></button>
+            <button class="a-nav-btn" data-atab="brokers" onclick="setAdminTab('brokers')"><span>🪪 الوسطاء ورخصة فال</span><span class="badge gray" id="aCntBrokers">3</span></button>
+            <button class="a-nav-btn" data-atab="properties" onclick="setAdminTab('properties')"><span>🏢 العقارات والوحدات</span><span class="badge gray" id="aCntProps">2</span></button>
+            <button class="a-nav-btn" data-atab="lists" onclick="setAdminTab('lists')"><span>🧩 قوائم ومدخلات العقار</span><span class="badge purple">ديناميكي</span></button>
+            <button class="a-nav-btn" data-atab="crm" onclick="setAdminTab('crm')"><span>👥 العملاء والمجلدات</span><span class="badge gray" id="aCntClients">3</span></button>
+            <button class="a-nav-btn" data-atab="notifications" onclick="setAdminTab('notifications')"><span>🔔 الإشعارات والآلية</span><span class="badge amber">ربط حي</span></button>
+            <button class="a-nav-btn" data-atab="reports" onclick="setAdminTab('reports')"><span>📑 التقارير والميزات</span><span class="badge green">Flags</span></button>
+          </div>
+          <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); font-size:11.5px; color:var(--muted);">
+            أي تعديل تجريه هنا (قوائم، ميزات، إشعارات، حالات) ينعكس فوراً عند التبديل إلى <strong>تطبيق الوسيط العقاري</strong>.
+          </div>
+        </aside>
+
+        <section class="admin-main" id="adminMain"></section>
+      </div>
+    </div>
+  </div>
+  <div class="admin-toast" id="adminToast"></div>
+
+  <script>
+    // ==================== APP STATE ====================
+    const state = {
+      screen: "dashboard",
+      regStep: 1,
+      addStep: 1,
+      listingView: "cards", // cards | map
+      selectedPropId: null,
+      propTab: "overview", // overview | share | clients | board | status
+      crmFolder: "الكل",
+      crmAddMode: "none", // none | notes | excel
+      addClientFlow: {
+        step: 1, // 1: تحديد مجلد | 2: ملء المعلومات | 3: تم الإضافة
+        source: "crm", // crm | listings | propDetail
+        propId: null,
+        folder: "مشترون",
+        name: "",
+        phone: "",
+        status: "مهتم",
+        notes: "",
+        reminder: "غداً الساعة 4:00 م"
+      },
+      reportType: "العقارات",
+
+      // Admin state & live-synced configuration
+      adminTab: "overview",
+      adminListKey: "deedTypes",
+      adminReportType: "الوسطاء",
+      adminPropFilter: "الكل",
+
+      config: {
+        deedTypes: ["سكني", "تجاري", "زراعي", "صناعي"],
+        ownershipDocs: ["صك إلكتروني", "صك تسجيل عيني", "صك ورقي", "مبايعة", "حجة استحكام"],
+        natures: ["عمارة", "أرض فضاء", "مستودع", "محل", "فيلا"],
+        purposes: ["وساطة عقارية", "ملكية شخصية", "إدارة أملاك", "تطوير عقاري"],
+        attachmentTypes: ["مستند ملكية العقار", "المخطط المعتمد", "القرار المساحي", "الكروكي", "المصور الجوي", "مرفقات أخرى"]
+      },
+
+      flags: {
+        webSharePage: true,
+        notesImport: true,
+        excelImport: true,
+        whatsappLoc: true,
+        autoReserveAlert: true,
+        otpVerify: true,
+        reserveAlertHours: 24
+      },
+
+      admins: [
+        { name: "سلمان الدوسري", role: "مدير النظام (Super Admin)", status: "نشط" },
+        { name: "مها الحربي", role: "مراجعة رخص فال والعقارات", status: "نشط" }
+      ],
+
+      auditLog: [
+        { time: "الآن", actor: "سلمان الدوسري", action: "اعتماد رخصة فال للوسيط عبدالله السبيعي" },
+        { time: "منذ 20 د", actor: "مها الحربي", action: "تحديث قوائم مستندات ملكية العقار" },
+        { time: "منذ ساعة", actor: "سلمان الدوسري", action: "ضبط تنبيه انتهاء الحجز قبل 24 ساعة" }
+      ],
+
+      broker: {
+        name: "عبدالله السبيعي",
+        phone: "0551234567",
+        email: "a.alsubaie@aqar-office.sa",
+        region: "الرياض",
+        city: "الرياض",
+        entity: "مكتب آفاق النخبة العقاري",
+        branding: "ترويسة وشعار آفاق النخبة (ذهبي + أخضر داكن)",
+        fal: "1200048921",
+        falStatus: "موثّق"
+      },
+
+      brokersAdmin: [
+        { id: 1, name: "عبدالله السبيعي", entity: "مكتب آفاق النخبة العقاري", city: "الرياض", fal: "1200048921", branding: "ترويسة وشعار آفاق النخبة", props: 2, status: "موثّق" },
+        { id: 2, name: "فهد القحطاني", entity: "دار المسار للوساطة", city: "جدة", fal: "1200077410", branding: "قيد المراجعة", props: 5, status: "بانتظار المراجعة" },
+        { id: 3, name: "نورة الدوسري", entity: "ركائز العقارية", city: "الخبر", fal: "1200093105", branding: "ترويسة ركائز المعتمدة", props: 4, status: "موثّق" }
+      ],
+
+      folders: ["الكل", "مشترون", "مستأجرون", "VIP"],
+      clients: [
+        { id: 1, name: "سعد العتيبي", phone: "0508812341", folder: "مشترون", status: "مهتم" },
+        { id: 2, name: "منى الشمري", phone: "0559921044", folder: "مستأجرون", status: "معاينة مجدولة" },
+        { id: 3, name: "خالد الزهراني", phone: "0543219988", folder: "VIP", status: "تفاوض" }
+      ],
+
+      notifications: [
+        { id: 1, type: "مدة الحجز", title: "قرب انتهاء حجز الوحدة #2 — عمارة الياسمين", time: "منذ 15 دقيقة", unread: true },
+        { id: 2, type: "تذكير", title: "تذكير متابعة العميل سعد العتيبي بخصوص فيلا الملقا", time: "اليوم 5:00 م", unread: true }
+      ],
+
+      properties: [
+        {
+          id: 101,
+          title: "عمارة تجارية سكنية — حي الياسمين",
+          relation: "وسيط مباشر",
+          region: "الرياض", city: "الرياض", district: "الياسمين", street: "طريق أنس بن مالك",
+          streetsCount: 2, streetsWidth: "30م / 20م", area: "900 م²", facade: "شمالية غربية",
+          entryRole: "وسيط عقاري", deedType: "تجاري", ownershipDoc: "صك إلكتروني",
+          nature: "عمارة", purpose: "وساطة عقارية",
+          status: "نشط",
+          pin: { x: 64, y: 42 },
+          hasUnits: true,
+          totalUnits: 3,
+          disposableUnits: 3,
+          units: [
+            { num: 1, deal: "تأجير", status: "red", person: "شركة نمو التقنية", finance: "140,000 ر.س / سنوي", reserveDuration: "", docs: "عقد إيجار موثق" },
+            { num: 2, deal: "تأجير", status: "amber", person: "راشد المالكي", finance: "عربون 5,000 ر.س", reserveDuration: "3 أيام", docs: "إيصال حجز" },
+            { num: 3, deal: "بيع", status: "green", person: "", finance: "", reserveDuration: "", docs: "مخطط الوحدة" }
+          ],
+          attachments: ["مستند ملكية العقار", "المخطط المعتمد", "القرار المساحي"],
+          linkedClients: [{ clientId: 2, status: "معاينة مجدولة", reminder: "غداً 4:00 م" }],
+          logs: ["تحديث حالة الوحدة #2 إلى محجوز (3 أيام)", "مشاركة ملف PDF للعقار", "إضافة العقار للنظام"]
+        },
+        {
+          id: 102,
+          title: "فيلا مودرن — حي الملقا",
+          relation: "حصري",
+          region: "الرياض", city: "الرياض", district: "الملقا", street: "شارع الدهناء",
+          streetsCount: 1, streetsWidth: "20م", area: "420 م²", facade: "جنوبية",
+          entryRole: "وكيل تسويق", deedType: "سكني", ownershipDoc: "صك تسجيل عيني",
+          nature: "فيلا", purpose: "وساطة عقارية",
+          status: "متاح",
+          pin: { x: 30, y: 66 },
+          hasUnits: false,
+          totalUnits: 0,
+          disposableUnits: 0,
+          units: [],
+          attachments: ["مستند ملكية العقار", "الكروكي", "المصور الجوي"],
+          linkedClients: [{ clientId: 1, status: "مهتم", reminder: "اليوم 5:00 م" }],
+          logs: ["ربط العميل سعد العتيبي مع تذكير", "إضافة العقار للنظام"]
+        }
+      ],
+
+      // Draft for 5-stage Add Property wizard
+      draft: null
+    };
+
+    function resetDraft() {
+      state.draft = {
+        locMethod: "دبوس على الخريطة",
+        locLabel: "الرياض — حي النرجس، طريق عثمان بن عفان",
+        pin: { x: 48, y: 34 },
+        relation: "وسيط مباشر",
+        photosCount: 4,
+        region: "الرياض", city: "الرياض", district: "النرجس", street: "طريق عثمان بن عفان",
+        streetsCount: 2, streetsWidth: "36م / 15م", area: "650 م²", facade: "شرقية جنوبية",
+        entryRole: "وسيط عقاري", deedType: "سكني", ownershipDoc: "صك إلكتروني",
+        nature: "عمارة", purpose: "وساطة عقارية",
+        hasUnits: true,
+        totalUnits: 3,
+        disposableMode: "count", // none | count
+        disposableUnits: 2,
+        units: [
+          { num: 1, deal: "تأجير", status: "green", person: "", finance: "", reserveDuration: "", docs: "مخطط الوحدة" },
+          { num: 2, deal: "بيع", status: "amber", person: "أحمد العسيري", finance: "عربون 10,000 ر.س", reserveDuration: "48 ساعة", docs: "نموذج الحجز" }
+        ],
+        attachments: ["مستند ملكية العقار", "المخطط المعتمد", "الكروكي"]
+      };
+    }
+    resetDraft();
+
+    // ==================== HELPERS ====================
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove("show"), 2300);
+    }
+
+    function openModal(html) {
+      document.getElementById("phoneModalBody").innerHTML = html;
+      document.getElementById("phoneModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("phoneModal").classList.remove("open");
+    }
+
+    function statusMeta(st) {
+      if (st === "red") return { label: "أحمر: مؤجر / مباع", cls: "red" };
+      if (st === "amber") return { label: "أصفر: محجوز", cls: "amber" };
+      return { label: "أخضر: متاح", cls: "green" };
+    }
+
+    function countAllUnits() {
+      let green = 0, amber = 0, red = 0;
+      state.properties.forEach(p => p.units.forEach(u => {
+        if (u.status === "green") green++;
+        else if (u.status === "amber") amber++;
+        else red++;
+      }));
+      return { total: green + amber + red, green, amber, red };
+    }
+
+    function updateNotifBadge() {
+      const unread = state.notifications.filter(n => n.unread).length;
+      const el = document.getElementById("notifCount");
+      el.textContent = unread;
+      el.style.display = unread > 0 ? "grid" : "none";
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchMode(mode) {
+      document.getElementById("modeBrokerBtn").classList.toggle("active", mode === "broker");
+      document.getElementById("modeAdminBtn").classList.toggle("active", mode === "admin");
+      document.getElementById("brokerShell").classList.toggle("hidden", mode !== "broker");
+      document.getElementById("adminShell").classList.toggle("active", mode === "admin");
+      if (mode === "admin") renderAdmin();
+    }
+
+    function go(screen) {
+      state.screen = screen;
+      closeModal();
+      renderPhone();
+    }
+
+    function startAddFlow() {
+      resetDraft();
+      state.addStep = 1;
+      go("add");
+    }
+
+    function renderPhone() {
+      updateNotifBadge();
+
+      // Highlight journey sidebar
+      document.querySelectorAll(".j-btn").forEach(b => {
+        const sc = b.dataset.screen;
+        const active = (sc === state.screen)
+          || (sc === "listings" && (state.screen === "propDetail" || (state.screen === "addClient" && state.addClientFlow.source !== "crm")))
+          || (sc === "crm" && state.screen === "addClient" && state.addClientFlow.source === "crm");
+        b.classList.toggle("active", active);
+      });
+
+      // Highlight bottom nav
+      const hideNav = state.screen === "register";
+      document.getElementById("phoneNav").style.display = hideNav ? "none" : "grid";
+      document.getElementById("headerActions").style.display = hideNav ? "none" : "flex";
+      document.querySelectorAll(".pnav-btn").forEach(b => {
+        const active = (b.dataset.nav === state.screen)
+          || (b.dataset.nav === "listings" && (state.screen === "propDetail" || (state.screen === "addClient" && state.addClientFlow.source !== "crm")))
+          || (b.dataset.nav === "crm" && state.screen === "addClient" && state.addClientFlow.source === "crm");
+        b.classList.toggle("active", active);
+      });
+
+      const titles = {
+        register: "التسجيل في المفكرة العقارية",
+        dashboard: "لوحة المتابعة",
+        add: `إضافة عقار — المرحلة ${state.addStep} من 5`,
+        listings: "المعروض",
+        propDetail: "استعراض العقار",
+        crm: "العملاء (CRM)",
+        addClient: `إضافة عميل — الخطوة ${state.addClientFlow.step} من 3`,
+        notifications: "الإشعارات",
+        profile: "الملف الشخصي",
+        reports: "التقارير الشاملة"
+      };
+      document.getElementById("headerTitle").textContent = titles[state.screen] || "المفكرة العقارية";
+
+      const body = document.getElementById("phoneBody");
+      body.scrollTop = 0;
+
+      if (state.screen === "register") body.innerHTML = viewRegister();
+      else if (state.screen === "dashboard") body.innerHTML = viewDashboard();
+      else if (state.screen === "add") body.innerHTML = viewAddProperty();
+      else if (state.screen === "listings") body.innerHTML = viewListings();
+      else if (state.screen === "propDetail") body.innerHTML = viewPropDetail();
+      else if (state.screen === "crm") body.innerHTML = viewCRM();
+      else if (state.screen === "addClient") body.innerHTML = viewAddClientFlow();
+      else if (state.screen === "notifications") body.innerHTML = viewNotifications();
+      else if (state.screen === "profile") body.innerHTML = viewProfile();
+      else if (state.screen === "reports") body.innerHTML = viewReports();
+    }
+
+    // ==================== 1. REGISTER FLOW ====================
+    function viewRegister() {
+      const b = state.broker;
+      if (state.regStep === 1) {
+        return `
+          <div class="fade-in">
+            <div class="m-card" style="background:var(--primary-soft); border-color:#b7dde4;">
+              <div class="row"><strong>ملء المعلومات الأساسية</strong><span class="badge teal">الخطوة 1 / 3</span></div>
+            </div>
+            <div class="m-card">
+              <label class="m-label">الاسم</label>
+              <input class="m-input" id="r_name" value="${b.name}" />
+              <label class="m-label">رقم الجوال</label>
+              <input class="m-input" id="r_phone" value="${b.phone}" />
+              <label class="m-label">البريد الإلكتروني</label>
+              <input class="m-input" id="r_email" value="${b.email}" />
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <div><label class="m-label">المنطقة</label><input class="m-input" id="r_region" value="${b.region}" /></div>
+                <div><label class="m-label">المدينة</label><input class="m-input" id="r_city" value="${b.city}" /></div>
+              </div>
+              <label class="m-label">اسم الكيان العقاري</label>
+              <input class="m-input" id="r_entity" value="${b.entity}" />
+              <label class="m-label">المطبوعات (الشعار / الترويسة لتصدير الملفات)</label>
+              <input class="m-input" id="r_branding" value="${b.branding}" />
+              <label class="m-label">رخصة فال</label>
+              <input class="m-input" id="r_fal" value="${b.fal}" />
+              <button class="m-btn" style="margin-top:12px;" onclick="submitRegStep1()">التالي: التحقق من رقم الجوال ←</button>
+            </div>
+          </div>`;
+      }
+      if (state.regStep === 2) {
+        return `
+          <div class="fade-in">
+            <div class="m-card" style="text-align:center; padding:24px 16px;">
+              <div style="font-size:32px; margin-bottom:8px;">📱</div>
+              <h4>التحقق من رقم الجوال</h4>
+              <p style="font-size:12px; color:var(--muted); margin-bottom:14px;">تم إرسال رمز تحقق إلى ${b.phone}</p>
+              <input class="m-input" id="otpCode" value="4829" style="text-align:center; font-size:20px; letter-spacing:8px; font-weight:700; margin-bottom:14px;" />
+              <button class="m-btn" onclick="state.regStep=3; renderPhone();">تأكيد الرمز</button>
+              <button class="m-btn secondary" style="margin-top:8px;" onclick="state.regStep=1; renderPhone();">تعديل البيانات</button>
+            </div>
+          </div>`;
+      }
+      return `
+        <div class="fade-in">
+          <div class="m-card" style="text-align:center; padding:28px 16px;">
+            <div style="font-size:42px; margin-bottom:8px;">✅</div>
+            <h4 style="font-size:16px;">تم التسجيل بنجاح!</h4>
+            <p style="font-size:12.5px; color:var(--text-2); margin:6px 0 16px;">مرحباً <strong>${b.name}</strong> — حساب ${b.entity} جاهز الآن.</p>
+            <button class="m-btn" onclick="state.regStep=1; go('dashboard'); showToast('أهلاً بك في المفكرة العقارية');">الدخول للتجربة الرئيسية ←</button>
+          </div>
+        </div>`;
+    }
+
+    function submitRegStep1() {
+      state.broker.name = document.getElementById("r_name").value;
+      state.broker.phone = document.getElementById("r_phone").value;
+      state.broker.email = document.getElementById("r_email").value;
+      state.broker.region = document.getElementById("r_region").value;
+      state.broker.city = document.getElementById("r_city").value;
+      state.broker.entity = document.getElementById("r_entity").value;
+      state.broker.branding = document.getElementById("r_branding").value;
+      state.broker.fal = document.getElementById("r_fal").value;
+      state.regStep = 2;
+      renderPhone();
+    }
+
+    // ==================== 2. DASHBOARD ====================
+    function viewDashboard() {
+      const u = countAllUnits();
+      return `
+        <div class="fade-in">
+          <div class="m-card" style="background:linear-gradient(135deg,#0f4c5c,#176b7c); color:#fff; border:none;">
+            <div class="row">
+              <div>
+                <div style="font-size:11.5px; opacity:0.85;">${state.broker.entity}</div>
+                <strong style="font-size:15px;">أهلاً، ${state.broker.name}</strong>
+              </div>
+              <span class="badge" style="background:rgba(255,255,255,0.18); color:#fde68a;">فال: ${state.broker.fal}</span>
+            </div>
+          </div>
+
+          <div class="m-kpis">
+            <div class="m-kpi" onclick="go('listings')" style="cursor:pointer;">
+              <strong>${state.properties.length}</strong><span>العقارات المعروضة</span>
+            </div>
+            <div class="m-kpi" onclick="go('crm')" style="cursor:pointer;">
+              <strong>${state.clients.length}</strong><span>إجمالي العملاء</span>
+            </div>
+            <div class="m-kpi" onclick="go('reports')" style="cursor:pointer;">
+              <strong>${u.total}</strong><span>إجمالي الوحدات</span>
+            </div>
+            <div class="m-kpi" onclick="go('notifications')" style="cursor:pointer;">
+              <strong>${state.notifications.length}</strong><span>التنبيهات والتذكيرات</span>
+            </div>
+          </div>
+
+          <div class="m-card">
+            <h4>توزيع حالات الوحدات</h4>
+            <div class="row-wrap">
+              <span class="badge green">متاح (أخضر): ${u.green}</span>
+              <span class="badge amber">محجوز (أصفر): ${u.amber}</span>
+              <span class="badge red">مؤجر/مباع (أحمر): ${u.red}</span>
+            </div>
+          </div>
+
+          <div class="m-card">
+            <h4>اختصارات سريعة</h4>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <button class="m-btn" onclick="startAddFlow()">+ إضافة عقار</button>
+              <button class="m-btn secondary" onclick="go('listings')">استعراض المعروض</button>
+              <button class="m-btn secondary" onclick="go('crm')">إدارة العملاء</button>
+              <button class="m-btn accent" onclick="go('reports')">التقارير الشاملة</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // ==================== 3. ADD PROPERTY (5 STAGES) ====================
+    function viewAddProperty() {
+      const d = state.draft;
+      const stepLabels = ["1. بدء", "2. الموقع", "3. المعلومات", "4. الوحدات", "5. تم"];
+      const bar = `
+        <div class="p-steps">
+          ${stepLabels.map((l, i) => {
+            const idx = i + 1;
+            const cls = idx === state.addStep ? "active" : (idx < state.addStep ? "done" : "");
+            return `<div class="p-step ${cls}" onclick="if(${idx}<5){state.addStep=${idx}; renderPhone();}">${l}</div>`;
+          }).join("")}
+        </div>`;
+
+      // Stage 1
+      if (state.addStep === 1) {
+        return bar + `
+          <div class="m-card fade-in" style="text-align:center; padding:24px 14px;">
+            <div style="font-size:36px; margin-bottom:8px;">🏗️</div>
+            <h4 style="font-size:15.5px;">المرحلة 1: إضافة عقار جديد</h4>
+            <p style="font-size:12px; color:var(--muted); margin:6px 0 16px;">ابدأ بتحديد الموقع ليتم جلب المعلومات المتاحة تلقائياً ثم استكمل الوحدات والمرفقات.</p>
+            <button class="m-btn" onclick="state.addStep=2; renderPhone();">ابدأ بتحديد الموقع ←</button>
+          </div>`;
+      }
+
+      // Stage 2: Location (6 methods)
+      if (state.addStep === 2) {
+        const methods = [
+          { name: "دبوس على الخريطة", loc: "الرياض — حي النرجس، طريق عثمان بن عفان" },
+          { name: "العنوان المختصر", loc: "RHMA4512 — الرياض، حي حطين" },
+          { name: "لصق الرابط من قوقل ماب", loc: "maps.app.goo.gl — الرياض، حي العقيق" },
+          ...(state.flags.whatsappLoc ? [{ name: "لصق من الواتساب", loc: "موقع واتساب — الرياض، حي الصحافة" }] : []),
+          { name: "المحفوظات", loc: "موقع محفوظ — الرياض، حي الملقا" },
+          { name: "سجل البحث", loc: "بحث سابق — الرياض، حي القيروان" }
+        ];
+        return bar + `
+          <div class="fade-in">
+            <div class="m-card">
+              <h4>المرحلة 2: تحديد الموقع (6 طرق)</h4>
+              <div class="row-wrap" style="margin-bottom:10px;">
+                ${methods.map(m => `
+                  <button class="chip-btn ${d.locMethod === m.name ? 'active' : ''}" onclick="selectLocMethod('${m.name}','${m.loc}')">${m.name}</button>
+                `).join("")}
+              </div>
+
+              <div class="map-canvas" onclick="moveDraftPin(event)">
+                <div class="map-road" style="top:45%; left:0; right:0; height:10px;"></div>
+                <div class="map-road" style="left:40%; top:0; bottom:0; width:10px;"></div>
+                <div class="map-pin" style="left:${d.pin.x}%; top:${d.pin.y}%;">📍 موقع العقار</div>
+              </div>
+
+              <div style="font-size:11.5px; color:var(--primary); background:var(--primary-soft); padding:8px 10px; border-radius:9px; margin-bottom:10px;">
+                <strong>الطريقة المختارة:</strong> ${d.locMethod}<br/>
+                <strong>الموقع:</strong> ${d.locLabel}
+              </div>
+
+              <div class="row">
+                <button class="m-btn secondary sm" onclick="state.addStep=1; renderPhone();">→ السابق</button>
+                <button class="m-btn sm" style="flex:1;" onclick="state.addStep=3; renderPhone(); showToast('تم جلب بيانات الموقع تلقائياً');">التالي: استعراض المعلومات ←</button>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      // Stage 3: Review & Fill Info
+      if (state.addStep === 3) {
+        return bar + `
+          <div class="fade-in">
+            <div class="m-card">
+              <div class="row"><h4>المرحلة 3: استعراض المعلومات</h4><span class="badge teal">تعبئة تلقائية</span></div>
+              <label class="m-label">تحديد صفة العقار بالنسبة للمستخدم</label>
+              <input class="m-input" id="d_relation" value="${d.relation}" />
+
+              <label class="m-label">صور العقار</label>
+              <div class="row" style="background:var(--soft); padding:7px 10px; border-radius:9px; border:1px dashed var(--border);">
+                <span style="font-size:12px;">📷 تم إرفاق ${d.photosCount} صور</span>
+                <button class="m-btn secondary sm" onclick="state.draft.photosCount++; renderPhone();">+ إضافة صورة</button>
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                <div><label class="m-label">المنطقة</label><input class="m-input" id="d_region" value="${d.region}" /></div>
+                <div><label class="m-label">المدينة</label><input class="m-input" id="d_city" value="${d.city}" /></div>
+                <div><label class="m-label">الحي</label><input class="m-input" id="d_district" value="${d.district}" /></div>
+                <div><label class="m-label">الشارع</label><input class="m-input" id="d_street" value="${d.street}" /></div>
+                <div><label class="m-label">عدد الشوارع</label><input class="m-input" id="d_scount" value="${d.streetsCount}" /></div>
+                <div><label class="m-label">عرض الشوارع</label><input class="m-input" id="d_swidth" value="${d.streetsWidth}" /></div>
+                <div><label class="m-label">المساحة</label><input class="m-input" id="d_area" value="${d.area}" /></div>
+                <div><label class="m-label">واجهة العقار</label><input class="m-input" id="d_facade" value="${d.facade}" /></div>
+              </div>
+
+              <label class="m-label">صفة المُدخِل</label>
+              <input class="m-input" id="d_entryRole" value="${d.entryRole}" />
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                <div>
+                  <label class="m-label">نوع صك العقار</label>
+                  <select class="m-select" id="d_deedType">
+                    ${state.config.deedTypes.map(x => `<option ${d.deedType===x?"selected":""}>${x}</option>`).join("")}
+                  </select>
+                </div>
+                <div>
+                  <label class="m-label">مستند ملكية العقار</label>
+                  <select class="m-select" id="d_ownershipDoc">
+                    ${state.config.ownershipDocs.map(x => `<option ${d.ownershipDoc===x?"selected":""}>${x}</option>`).join("")}
+                  </select>
+                </div>
+                <div>
+                  <label class="m-label">طبيعة العقار</label>
+                  <select class="m-select" id="d_nature">
+                    ${state.config.natures.map(x => `<option ${d.nature===x?"selected":""}>${x}</option>`).join("")}
+                  </select>
+                </div>
+                <div>
+                  <label class="m-label">الغرض من الإضافة</label>
+                  <select class="m-select" id="d_purpose">
+                    ${state.config.purposes.map(x => `<option ${d.purpose===x?"selected":""}>${x}</option>`).join("")}
+                  </select>
+                </div>
+              </div>
+
+              <div class="row" style="margin-top:12px;">
+                <button class="m-btn secondary sm" onclick="state.addStep=2; renderPhone();">→ السابق</button>
+                <button class="m-btn sm" style="flex:1;" onclick="saveDraftStep3()">التالي: الوحدات والمرفقات ←</button>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      // Stage 4: Units & Attachments
+      if (state.addStep === 4) {
+        const allAttachments = state.config.attachmentTypes;
+        return bar + `
+          <div class="fade-in">
+            <div class="m-card">
+              <h4>المرحلة 4: هل للعقار وحدات؟</h4>
+              <div class="row-wrap" style="margin-bottom:10px;">
+                <button class="chip-btn ${d.hasUnits ? 'active' : ''}" onclick="state.draft.hasUnits=true; renderPhone();">نعم</button>
+                <button class="chip-btn ${!d.hasUnits ? 'active' : ''}" onclick="state.draft.hasUnits=false; renderPhone();">لا (انتقال للمرفقات)</button>
+              </div>
+
+              ${d.hasUnits ? `
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+                  <div>
+                    <label class="m-label">عدد وحدات العقار</label>
+                    <input class="m-input" type="number" min="1" max="10" value="${d.totalUnits}" onchange="state.draft.totalUnits=Number(this.value)||1; renderPhone();" />
+                  </div>
+                  <div>
+                    <label class="m-label">القابلة للتصرف</label>
+                    <select class="m-select" onchange="setDisposableUnits(this.value)">
+                      <option value="0" ${d.disposableMode==='none'?'selected':''}>لا يوجد (للمرفقات)</option>
+                      ${[1,2,3,4].map(n => `<option value="${n}" ${d.disposableMode==='count' && d.disposableUnits===n ? 'selected':''}>${n} وحدات</option>`).join("")}
+                    </select>
+                  </div>
+                </div>
+
+                ${d.disposableMode === 'count' ? d.units.map((u, idx) => `
+                  <div class="unit-box ${u.status}">
+                    <div class="row" style="margin-bottom:6px;">
+                      <strong style="font-size:12.5px;">الوحدة #${u.num}</strong>
+                      <span class="badge ${statusMeta(u.status).cls}">${statusMeta(u.status).label}</span>
+                    </div>
+                    <div class="row-wrap" style="margin-bottom:6px;">
+                      <button class="chip-btn ${u.deal==='تأجير'?'active':''}" onclick="state.draft.units[${idx}].deal='تأجير'; renderPhone();">تأجير</button>
+                      <button class="chip-btn ${u.deal==='بيع'?'active':''}" onclick="state.draft.units[${idx}].deal='بيع'; renderPhone();">بيع</button>
+                      <span style="width:1px; background:var(--border); margin:0 2px;"></span>
+                      <button class="chip-btn ${u.status==='green'?'active':''}" onclick="state.draft.units[${idx}].status='green'; renderPhone();">متاح</button>
+                      <button class="chip-btn ${u.status==='amber'?'active':''}" onclick="state.draft.units[${idx}].status='amber'; renderPhone();">محجوز</button>
+                      <button class="chip-btn ${u.status==='red'?'active':''}" onclick="state.draft.units[${idx}].status='red'; renderPhone();">${u.deal==='بيع'?'مباع':'مؤجر'}</button>
+                    </div>
+                    ${u.status === 'red' ? `
+                      <input class="m-input" style="margin-bottom:5px;" placeholder="بيانات المستأجر / المشتري (الشخصية)" value="${u.person}" onchange="state.draft.units[${idx}].person=this.value" />
+                      <input class="m-input" placeholder="المعلومات المالية" value="${u.finance}" onchange="state.draft.units[${idx}].finance=this.value" />
+                    ` : u.status === 'amber' ? `
+                      <input class="m-input" style="margin-bottom:5px;" placeholder="معلومات الشخص الحاجز" value="${u.person}" onchange="state.draft.units[${idx}].person=this.value" />
+                      <input class="m-input" placeholder="مدة الحجز الممنوحة (مثال: 48 ساعة)" value="${u.reserveDuration}" onchange="state.draft.units[${idx}].reserveDuration=this.value" />
+                    ` : `<div style="font-size:11.5px; color:var(--green);">✓ مرفقات ومستندات الوحدة جاهزة للحفظ</div>`}
+                  </div>
+                `).join("") : `<div class="badge purple">لا توجد وحدات قابلة للتصرف ← الانتقال للمرفقات</div>`}
+              ` : `<div class="badge purple">الانتقال المباشر إلى مرفقات العقار</div>`}
+            </div>
+
+            <div class="m-card">
+              <h4>مرفقات العقار</h4>
+              <div class="row-wrap">
+                ${allAttachments.map(a => `
+                  <button class="chip-btn purple ${d.attachments.includes(a)?'active':''}" onclick="toggleDraftAttachment('${a}')">${d.attachments.includes(a)?'✓ ':''}${a}</button>
+                `).join("")}
+              </div>
+              <div class="row" style="margin-top:12px;">
+                <button class="m-btn secondary sm" onclick="state.addStep=3; renderPhone();">→ السابق</button>
+                <button class="m-btn sm" style="flex:1;" onclick="finishAddProperty()">حفظ وإتمام إضافة العقار ✓</button>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      // Stage 5: Done
+      return bar + `
+        <div class="m-card fade-in" style="text-align:center; padding:26px 14px;">
+          <div style="font-size:44px; margin-bottom:8px;">🎉</div>
+          <h4 style="font-size:16px;">المرحلة 5: تم إضافة العقار بنجاح</h4>
+          <p style="font-size:12px; color:var(--muted); margin:6px 0 16px;">تم حفظ العقار بجميع وحداته ومرفقاته وإدراجه في المعروض.</p>
+          <button class="m-btn" onclick="go('listings')">الانتقال إلى المعروض ←</button>
+          <button class="m-btn secondary" style="margin-top:8px;" onclick="startAddFlow()">إضافة عقار آخر</button>
+        </div>`;
+    }
+
+    function selectLocMethod(name, loc) {
+      state.draft.locMethod = name;
+      state.draft.locLabel = loc;
+      const parts = loc.split("—");
+      if (parts[1]) state.draft.district = parts[1].trim().split("،")[0].replace("حي ","");
+      renderPhone();
+    }
+
+    function moveDraftPin(e) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      state.draft.pin = {
+        x: Math.max(12, Math.min(88, Math.round(((e.clientX - rect.left) / rect.width) * 100))),
+        y: Math.max(20, Math.min(90, Math.round(((e.clientY - rect.top) / rect.height) * 100)))
+      };
+      state.draft.locMethod = "دبوس على الخريطة";
+      renderPhone();
+    }
+
+    function saveDraftStep3() {
+      const d = state.draft;
+      d.relation = document.getElementById("d_relation").value;
+      d.region = document.getElementById("d_region").value;
+      d.city = document.getElementById("d_city").value;
+      d.district = document.getElementById("d_district").value;
+      d.street = document.getElementById("d_street").value;
+      d.streetsCount = document.getElementById("d_scount").value;
+      d.streetsWidth = document.getElementById("d_swidth").value;
+      d.area = document.getElementById("d_area").value;
+      d.facade = document.getElementById("d_facade").value;
+      d.entryRole = document.getElementById("d_entryRole").value;
+      d.deedType = document.getElementById("d_deedType").value;
+      d.ownershipDoc = document.getElementById("d_ownershipDoc").value;
+      d.nature = document.getElementById("d_nature").value;
+      d.purpose = document.getElementById("d_purpose").value;
+      state.addStep = 4;
+      renderPhone();
+    }
+
+    function setDisposableUnits(val) {
+      const n = Number(val);
+      if (n === 0) {
+        state.draft.disposableMode = "none";
+        state.draft.disposableUnits = 0;
+        state.draft.units = [];
+      } else {
+        state.draft.disposableMode = "count";
+        state.draft.disposableUnits = n;
+        const arr = [];
+        for (let i = 1; i <= n; i++) {
+          arr.push(state.draft.units[i - 1] || { num: i, deal: "تأجير", status: "green", person: "", finance: "", reserveDuration: "", docs: "مستندات الوحدة" });
+        }
+        state.draft.units = arr;
+      }
+      renderPhone();
+    }
+
+    function toggleDraftAttachment(a) {
+      const list = state.draft.attachments;
+      const idx = list.indexOf(a);
+      if (idx >= 0) list.splice(idx, 1); else list.push(a);
+      renderPhone();
+    }
+
+    function finishAddProperty() {
+      const d = state.draft;
+      const newProp = {
+        id: Date.now(),
+        title: `${d.nature} ${d.deedType} — حي ${d.district}`,
+        relation: d.relation,
+        region: d.region, city: d.city, district: d.district, street: d.street,
+        streetsCount: d.streetsCount, streetsWidth: d.streetsWidth, area: d.area, facade: d.facade,
+        entryRole: d.entryRole, deedType: d.deedType, ownershipDoc: d.ownershipDoc,
+        nature: d.nature, purpose: d.purpose, status: "متاح",
+        pin: { ...d.pin },
+        hasUnits: d.hasUnits,
+        totalUnits: d.hasUnits ? d.totalUnits : 0,
+        disposableUnits: d.hasUnits && d.disposableMode === "count" ? d.units.length : 0,
+        units: d.hasUnits && d.disposableMode === "count" ? JSON.parse(JSON.stringify(d.units)) : [],
+        attachments: [...d.attachments],
+        linkedClients: [],
+        logs: ["إضافة العقار للنظام"]
+      };
+      state.properties.unshift(newProp);
+      // Auto notification if any unit is reserved (amber)
+      newProp.units.forEach(u => {
+        if (u.status === "amber") {
+          state.notifications.unshift({
+            id: Date.now() + u.num,
+            type: "مدة الحجز",
+            title: `تم ضبط تنبيه حجز (${u.reserveDuration || "48 ساعة"}) للوحدة #${u.num} — ${newProp.title}`,
+            time: "الآن",
+            unread: true
+          });
+        }
+      });
+      state.addStep = 5;
+      showToast("تم إضافة العقار بنجاح!");
+      renderPhone();
+    }
+
+    // ==================== 4. LISTINGS & PROPERTY DETAIL ====================
+    function viewListings() {
+      return `
+        <div class="fade-in">
+          <div class="row" style="margin-bottom:10px;">
+            <div class="row-wrap">
+              <button class="chip-btn ${state.listingView==='cards'?'active':''}" onclick="state.listingView='cards'; renderPhone();">قائمة بطاقات</button>
+              <button class="chip-btn ${state.listingView==='map'?'active':''}" onclick="state.listingView='map'; renderPhone();">خريطة</button>
+            </div>
+            <div class="row-wrap">
+              <button class="m-btn accent sm" onclick="startAddClientFlow('listings', null)">+ عميل</button>
+              <button class="m-btn sm" onclick="startAddFlow()">+ عقار</button>
+            </div>
+          </div>
+
+          ${state.listingView === "map" ? `
+            <div class="map-canvas" style="height:260px;">
+              <div class="map-road" style="top:38%; left:0; right:0; height:10px;"></div>
+              <div class="map-road" style="left:55%; top:0; bottom:0; width:10px;"></div>
+              ${state.properties.map(p => `
+                <div class="map-pin ${p.units.some(u=>u.status==='amber')?'amber':''}" style="left:${p.pin.x}%; top:${p.pin.y}%;" onclick="openProp(${p.id})">
+                  🏢 ${p.district} (${p.nature})
+                </div>
+              `).join("")}
+            </div>
+            <div style="font-size:11.5px; color:var(--muted); text-align:center; margin-bottom:10px;">اضغط على أي دبوس لاستعراض العقار</div>
+          ` : ""}
+
+          ${state.properties.map(p => `
+            <div class="m-card">
+              <div class="row" style="margin-bottom:6px;">
+                <strong style="font-size:13px; color:var(--primary-dark);">${p.title}</strong>
+                <span class="badge teal">${p.status}</span>
+              </div>
+              <div style="font-size:11.5px; color:var(--muted); margin-bottom:8px;">
+                ${p.city} • ${p.area} • ${p.ownershipDoc} • ${p.hasUnits ? p.units.length + " وحدات" : "بدون وحدات"}
+              </div>
+              ${p.units.length ? `
+                <div class="row-wrap" style="margin-bottom:8px;">
+                  ${p.units.map(u => `<span class="badge ${statusMeta(u.status).cls}">#${u.num} ${u.deal}</span>`).join("")}
+                </div>` : ""}
+              <div class="row">
+                <button class="m-btn sm" style="flex:1;" onclick="openProp(${p.id})">الاستعراض والعمليات</button>
+                <button class="m-btn secondary sm" onclick="editPropStatusQuick(${p.id})">تعديل</button>
+                <button class="m-btn danger sm" onclick="deleteProp(${p.id})">حذف</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>`;
+    }
+
+    function openProp(id) {
+      state.selectedPropId = id;
+      state.propTab = "overview";
+      go("propDetail");
+    }
+
+    function deleteProp(id) {
+      state.properties = state.properties.filter(p => p.id !== id);
+      showToast("تم حذف العقار");
+      renderPhone();
+    }
+
+    function editPropStatusQuick(id) {
+      openProp(id);
+      state.propTab = "status";
+      renderPhone();
+    }
+
+    function viewPropDetail() {
+      const p = state.properties.find(x => x.id === state.selectedPropId) || state.properties[0];
+      if (!p) { go("listings"); return ""; }
+
+      const tabs = [
+        { k: "overview", l: "التفاصيل" },
+        { k: "share", l: "مشاركة" },
+        { k: "clients", l: "العملاء" },
+        { k: "board", l: "لوحة متابعة" },
+        { k: "status", l: "تحديث الحالة" }
+      ];
+
+      let content = "";
+      if (state.propTab === "overview") {
+        content = `
+          <div class="m-card">
+            <div style="font-size:12px; color:var(--text-2); line-height:1.8;">
+              <strong>الموقع:</strong> ${p.region}، ${p.city}، ${p.district}، ${p.street}<br/>
+              <strong>المساحة:</strong> ${p.area} | <strong>الواجهة:</strong> ${p.facade}<br/>
+              <strong>الشوارع:</strong> ${p.streetsCount} (${p.streetsWidth})<br/>
+              <strong>الصك:</strong> ${p.deedType} — ${p.ownershipDoc}<br/>
+              <strong>صفة المُدخِل:</strong> ${p.entryRole} | <strong>الغرض:</strong> ${p.purpose}
+            </div>
+          </div>
+          <div class="m-card">
+            <h4>مرفقات العقار</h4>
+            <div class="row-wrap">${p.attachments.map(a => `<span class="badge purple">${a}</span>`).join("")}</div>
+          </div>`;
+      } else if (state.propTab === "share") {
+        content = `
+          <div class="m-card">
+            <h4>مشاركة العقار أو المعروض</h4>
+            <button class="m-btn" style="margin-bottom:8px;" onclick="previewExportPDF(${p.id})">📄 تصدير ملف (PDF بالمطبوعات)</button>
+            ${state.flags.webSharePage
+              ? `<button class="m-btn secondary" onclick="previewWebPage(${p.id})">🌐 صفحة العقار أو الوسيط</button>`
+              : `<div style="font-size:11.5px; color:var(--muted); padding:8px; background:var(--soft); border-radius:8px;">ميزة «صفحة العقار أو الوسيط» معطلة حالياً من لوحة تحكم الأدمن</div>`}
+          </div>`;
+      } else if (state.propTab === "clients") {
+        content = `
+          <div class="m-card">
+            <div class="row" style="margin-bottom:8px;">
+              <h4>ربط عميل + تذكير</h4>
+              <button class="m-btn accent sm" onclick="startAddClientFlow('propDetail', ${p.id})">+ إضافة عميل جديد</button>
+            </div>
+            <select class="m-select" id="linkClientSel" style="margin-bottom:6px;">
+              ${state.clients.map(c => `<option value="${c.id}">${c.name} (${c.folder})</option>`).join("")}
+            </select>
+            <input class="m-input" id="linkReminderInput" value="غداً الساعة 4:00 م" style="margin-bottom:8px;" />
+            <button class="m-btn" onclick="linkClientToProp(${p.id})">ربط العميل وضبط التذكير</button>
+          </div>
+          <div class="m-card">
+            <h4>العملاء المرتبطون وتحديث حالتهم</h4>
+            ${p.linkedClients.length ? p.linkedClients.map((lc, i) => {
+              const c = state.clients.find(x => x.id === lc.clientId);
+              return `
+                <div style="border-bottom:1px solid var(--border); padding:8px 0;">
+                  <div class="row"><strong style="font-size:12.5px;">${c ? c.name : "عميل"}</strong><span class="badge amber">⏰ ${lc.reminder}</span></div>
+                  <div class="row" style="margin-top:6px;">
+                    <select class="m-select" style="width:auto; flex:1;" onchange="updateLinkedClientStatus(${p.id}, ${i}, this.value)">
+                      ${["مهتم","معاينة مجدولة","تفاوض","تم الحجز","تم الإغلاق"].map(st => `<option ${lc.status===st?'selected':''}>${st}</option>`).join("")}
+                    </select>
+                    <button class="m-btn sm" onclick="state.propTab='status'; renderPhone();">تحديث الحالة ←</button>
+                  </div>
+                </div>`;
+            }).join("") : `<div style="font-size:12px; color:var(--muted);">لا يوجد عملاء مرتبطون بعد</div>`}
+          </div>`;
+      } else if (state.propTab === "board") {
+        content = `
+          <div class="m-kpis">
+            <div class="m-kpi"><strong>${p.linkedClients.length}</strong><span>عملاء مرتبطون</span></div>
+            <div class="m-kpi"><strong>${p.logs.length}</strong><span>عمليات مسجلة</span></div>
+          </div>
+          <div class="m-card">
+            <h4>آخر العمليات على العقار</h4>
+            ${p.logs.map(l => `<div style="font-size:12px; padding:6px 0; border-bottom:1px solid var(--border);">• ${l}</div>`).join("")}
+          </div>`;
+      } else if (state.propTab === "status") {
+        content = `
+          <div class="m-card">
+            <h4>تحديث حالة العقار</h4>
+            <div class="row-wrap" style="margin-bottom:10px;">
+              ${["متاح","نشط","محجوز","مغلق"].map(st => `
+                <button class="chip-btn ${p.status===st?'active':''}" onclick="setPropOverallStatus(${p.id},'${st}')">${st}</button>
+              `).join("")}
+            </div>
+            ${p.units.length ? `
+              <h4>تحديث حالة الوحدات (بالألوان)</h4>
+              ${p.units.map((u, i) => `
+                <div class="unit-box ${u.status}">
+                  <div class="row" style="margin-bottom:6px;">
+                    <strong style="font-size:12px;">الوحدة #${u.num} (${u.deal})</strong>
+                    <span class="badge ${statusMeta(u.status).cls}">${statusMeta(u.status).label}</span>
+                  </div>
+                  <div class="row-wrap">
+                    <button class="chip-btn ${u.status==='green'?'active':''}" onclick="changeUnitStatus(${p.id},${i},'green')">أخضر (متاح)</button>
+                    <button class="chip-btn ${u.status==='amber'?'active':''}" onclick="changeUnitStatus(${p.id},${i},'amber')">أصفر (محجوز)</button>
+                    <button class="chip-btn ${u.status==='red'?'active':''}" onclick="changeUnitStatus(${p.id},${i},'red')">أحمر (${u.deal==='بيع'?'مباع':'مؤجر'})</button>
+                  </div>
+                </div>`).join("")}
+            ` : ""}
+          </div>`;
+      }
+
+      return `
+        <div class="fade-in">
+          <div class="row" style="margin-bottom:8px;">
+            <button class="m-btn secondary sm" onclick="go('listings')">→ المعروض</button>
+            <span class="badge teal">${p.status}</span>
+          </div>
+          <div class="m-card" style="padding:10px 12px;">
+            <strong style="font-size:13.5px; color:var(--primary-dark);">${p.title}</strong>
+          </div>
+          <div class="row-wrap" style="margin-bottom:10px;">
+            ${tabs.map(t => `<button class="chip-btn ${state.propTab===t.k?'active':''}" onclick="state.propTab='${t.k}'; renderPhone();">${t.l}</button>`).join("")}
+          </div>
+          ${content}
+        </div>`;
+    }
+
+    function previewExportPDF(id) {
+      const p = state.properties.find(x => x.id === id);
+      p.logs.unshift("تصدير ملف PDF للعقار");
+      openModal(`
+        <div style="border:2px solid var(--primary); border-radius:12px; padding:14px;">
+          <div style="background:var(--primary); color:#fff; padding:10px; border-radius:8px; margin-bottom:10px;">
+            <div style="font-size:13px; font-weight:700;">${state.broker.entity}</div>
+            <div style="font-size:10.5px; opacity:0.85;">${state.broker.branding} | رخصة فال: ${state.broker.fal}</div>
+          </div>
+          <h4 style="font-size:14px; color:var(--primary-dark); margin-bottom:6px;">${p.title}</h4>
+          <p style="font-size:12px; color:var(--text-2); line-height:1.7;">
+            المدينة: ${p.city} — الحي: ${p.district}<br/>
+            المساحة: ${p.area} | الواجهة: ${p.facade} | الصك: ${p.deedType}<br/>
+            للتواصل: ${state.broker.name} (${state.broker.phone})
+          </p>
+        </div>
+        <button class="m-btn" style="margin-top:12px;" onclick="closeModal(); showToast('تم تصدير ومشاركة الملف بنجاح');">مشاركة الملف الآن</button>
+      `);
+    }
+
+    function previewWebPage(id) {
+      const p = state.properties.find(x => x.id === id);
+      p.logs.unshift("مشاركة رابط صفحة العقار والوسيط");
+      openModal(`
+        <h4>رابط صفحة العقار أو الوسيط</h4>
+        <div style="background:var(--soft); border:1px solid var(--border); padding:10px; border-radius:10px; font-size:12px; margin:10px 0; direction:ltr; text-align:left;">
+          https://mufakkirah.sa/b/${state.broker.fal}/p/${p.id}
+        </div>
+        <button class="m-btn" onclick="closeModal(); showToast('تم نسخ رابط الصفحة');">نسخ الرابط</button>
+      `);
+    }
+
+    function linkClientToProp(propId) {
+      const p = state.properties.find(x => x.id === propId);
+      const cid = Number(document.getElementById("linkClientSel").value);
+      const rem = document.getElementById("linkReminderInput").value || "غداً";
+      const c = state.clients.find(x => x.id === cid);
+      p.linkedClients.push({ clientId: cid, status: "مهتم", reminder: rem });
+      p.logs.unshift(`ربط العميل ${c.name} مع تذكير (${rem})`);
+      state.notifications.unshift({
+        id: Date.now(), type: "تذكير",
+        title: `تذكير متابعة ${c.name} — ${p.title} (${rem})`,
+        time: "الآن", unread: true
+      });
+      showToast("تم ربط العميل وإضافة التذكير للإشعارات");
+      renderPhone();
+    }
+
+    function updateLinkedClientStatus(propId, idx, val) {
+      const p = state.properties.find(x => x.id === propId);
+      p.linkedClients[idx].status = val;
+      p.logs.unshift(`تحديث حالة العميل إلى «${val}»`);
+      showToast("تم تحديث حالة العميل — يمكنك الآن تحديث حالة العقار");
+    }
+
+    function setPropOverallStatus(propId, st) {
+      const p = state.properties.find(x => x.id === propId);
+      p.status = st;
+      p.logs.unshift(`تحديث حالة العقار إلى «${st}»`);
+      showToast(`حالة العقار: ${st}`);
+      renderPhone();
+    }
+
+    function changeUnitStatus(propId, idx, st) {
+      const p = state.properties.find(x => x.id === propId);
+      p.units[idx].status = st;
+      p.logs.unshift(`تحديث الوحدة #${p.units[idx].num} إلى ${statusMeta(st).label}`);
+      if (st === "amber") {
+        state.notifications.unshift({
+          id: Date.now(), type: "مدة الحجز",
+          title: `تنبيه حجز جديد للوحدة #${p.units[idx].num} — ${p.title}`,
+          time: "الآن", unread: true
+        });
+      }
+      showToast("تم تحديث حالة الوحدة");
+      renderPhone();
+    }
+
+    // ==================== 5. CRM (CLIENTS) + UNIFIED ADD CLIENT FLOW ====================
+    function startAddClientFlow(source, propId) {
+      const defaultFolder = state.folders.find(f => f !== "الكل") || "مشترون";
+      state.addClientFlow = {
+        step: 1,
+        source: source || "crm",
+        propId: propId || null,
+        folder: defaultFolder,
+        name: "",
+        phone: "",
+        status: "مهتم",
+        notes: "",
+        reminder: "غداً الساعة 4:00 م"
+      };
+      go("addClient");
+    }
+
+    function viewAddClientFlow() {
+      const f = state.addClientFlow;
+      const prop = f.propId ? state.properties.find(x => x.id === f.propId) : null;
+      const steps = ["1. تحديد مجلد", "2. ملء المعلومات", "3. تم الإضافة"];
+      const bar = `
+        <div class="p-steps" style="grid-template-columns:repeat(3,1fr);">
+          ${steps.map((l, i) => {
+            const idx = i + 1;
+            const cls = idx === f.step ? "active" : (idx < f.step ? "done" : "");
+            return `<div class="p-step ${cls}" onclick="if(${idx}<3){state.addClientFlow.step=${idx}; renderPhone();}">${l}</div>`;
+          }).join("")}
+        </div>`;
+
+      const backTarget = f.source === "propDetail" ? "propDetail" : (f.source === "listings" ? "listings" : "crm");
+      const sourceLabel = f.source === "crm" ? "من قسم العملاء" : (prop ? `من المعروض (${prop.district})` : "من قسم المعروض");
+
+      // Step 1: تحديد مجلد
+      if (f.step === 1) {
+        const selectableFolders = state.folders.filter(x => x !== "الكل");
+        return bar + `
+          <div class="m-card fade-in">
+            <div class="row" style="margin-bottom:8px;">
+              <h4>1. تحديد مجلد العميل</h4>
+              <span class="badge teal">${sourceLabel}</span>
+            </div>
+            <div class="row-wrap" style="margin-bottom:12px;">
+              ${selectableFolders.map(fl => `
+                <button class="chip-btn ${f.folder===fl?'active':''}" onclick="state.addClientFlow.folder='${fl}'; renderPhone();">📁 ${fl}</button>
+              `).join("")}
+            </div>
+            <div class="row" style="margin-bottom:12px;">
+              <input class="m-input" id="acf_newFolder" placeholder="أو أنشئ مجلداً جديداً..." />
+              <button class="m-btn secondary sm" onclick="addFolderInClientFlow()">+ إنشاء</button>
+            </div>
+            <div class="row">
+              <button class="m-btn secondary sm" onclick="go('${backTarget}')">إلغاء</button>
+              <button class="m-btn sm" style="flex:1;" onclick="state.addClientFlow.step=2; renderPhone();">التالي: ملء المعلومات ←</button>
+            </div>
+          </div>`;
+      }
+
+      // Step 2: ملء المعلومات
+      if (f.step === 2) {
+        return bar + `
+          <div class="m-card fade-in">
+            <div class="row" style="margin-bottom:6px;">
+              <h4>2. ملء معلومات العميل</h4>
+              <span class="badge purple">📁 ${f.folder}</span>
+            </div>
+            <label class="m-label">اسم العميل</label>
+            <input class="m-input" id="acf_name" placeholder="مثال: ناصر القحطاني" value="${f.name}" />
+            <label class="m-label">رقم الجوال</label>
+            <input class="m-input" id="acf_phone" placeholder="05xxxxxxxx" value="${f.phone}" />
+            <label class="m-label">حالة العميل</label>
+            <select class="m-select" id="acf_status">
+              ${["جديد","مهتم","معاينة مجدولة","تفاوض"].map(s => `<option ${f.status===s?'selected':''}>${s}</option>`).join("")}
+            </select>
+            <label class="m-label">ملاحظات</label>
+            <textarea class="m-textarea" id="acf_notes" rows="2" placeholder="متطلبات العميل أو ملاحظات إضافية...">${f.notes}</textarea>
+            ${prop ? `
+              <label class="m-label">ربط وتذكير بالعقار (${prop.district})</label>
+              <input class="m-input" id="acf_reminder" value="${f.reminder}" />
+            ` : ""}
+            <div class="row" style="margin-top:12px;">
+              <button class="m-btn secondary sm" onclick="state.addClientFlow.step=1; renderPhone();">→ السابق</button>
+              <button class="m-btn sm" style="flex:1;" onclick="submitAddClientFlow()">إضافة العميل ✓</button>
+            </div>
+          </div>`;
+      }
+
+      // Step 3: تم الإضافة
+      return bar + `
+        <div class="m-card fade-in" style="text-align:center; padding:24px 14px;">
+          <div style="font-size:40px; margin-bottom:8px;">✅</div>
+          <h4 style="font-size:15.5px;">تم إضافة العميل بنجاح</h4>
+          <p style="font-size:12px; color:var(--muted); margin:6px 0 16px;">
+            <strong>${f.name}</strong> — مجلد <strong>${f.folder}</strong>${prop ? ` (وتم ربطه بالعقار)` : ""}
+          </p>
+          <button class="m-btn" onclick="go('${backTarget}')">العودة إلى ${backTarget==='crm'?'العملاء':'المعروض'} ←</button>
+          <button class="m-btn secondary" style="margin-top:8px;" onclick="startAddClientFlow('${f.source}', ${f.propId ? f.propId : 'null'})">إضافة عميل آخر</button>
+        </div>`;
+    }
+
+    function addFolderInClientFlow() {
+      const v = document.getElementById("acf_newFolder").value.trim();
+      if (!v) return showToast("أدخل اسم المجلد");
+      if (!state.folders.includes(v)) state.folders.push(v);
+      state.addClientFlow.folder = v;
+      showToast(`تم إنشاء واختيار مجلد «${v}»`);
+      renderPhone();
+    }
+
+    function submitAddClientFlow() {
+      const f = state.addClientFlow;
+      f.name = document.getElementById("acf_name").value.trim() || "عميل جديد";
+      f.phone = document.getElementById("acf_phone").value.trim() || "0500000000";
+      f.status = document.getElementById("acf_status").value;
+      f.notes = document.getElementById("acf_notes").value.trim();
+      const remEl = document.getElementById("acf_reminder");
+      if (remEl) f.reminder = remEl.value.trim() || "غداً";
+
+      const newClient = { id: Date.now(), name: f.name, phone: f.phone, folder: f.folder, status: f.status };
+      state.clients.unshift(newClient);
+
+      if (f.propId) {
+        const p = state.properties.find(x => x.id === f.propId);
+        if (p) {
+          p.linkedClients.push({ clientId: newClient.id, status: f.status, reminder: f.reminder });
+          p.logs.unshift(`إضافة وربط العميل ${newClient.name} (مجلد ${f.folder})`);
+          state.notifications.unshift({
+            id: Date.now() + 1, type: "تذكير",
+            title: `تذكير متابعة ${newClient.name} — ${p.title} (${f.reminder})`,
+            time: "الآن", unread: true
+          });
+        }
+      }
+
+      f.step = 3;
+      showToast("تم إضافة العميل بنجاح");
+      renderPhone();
+    }
+
+    function viewCRM() {
+      const filtered = state.crmFolder === "الكل" ? state.clients : state.clients.filter(c => c.folder === state.crmFolder);
+      return `
+        <div class="fade-in">
+          <div class="m-card">
+            <div class="row" style="margin-bottom:10px;">
+              <h4>إضافة / استيراد عملاء</h4>
+              <button class="m-btn accent sm" onclick="startAddClientFlow('crm', null)">+ إضافة عميل</button>
+            </div>
+            <div class="row-wrap">
+              <button class="chip-btn" onclick="startAddClientFlow('crm', null)">إضافة عادية (تحديد مجلد ← معلومات)</button>
+              ${state.flags.notesImport ? `<button class="chip-btn ${state.crmAddMode==='notes'?'active':''}" onclick="state.crmAddMode=state.crmAddMode==='notes'?'none':'notes'; renderPhone();">استيراد ← ملاحظات</button>` : ""}
+              ${state.flags.excelImport ? `<button class="chip-btn ${state.crmAddMode==='excel'?'active':''}" onclick="state.crmAddMode=state.crmAddMode==='excel'?'none':'excel'; renderPhone();">استيراد ← إكسل</button>` : ""}
+            </div>
+
+            ${state.crmAddMode === "notes" ? `
+              <div style="margin-top:10px;">
+                <label class="m-label">الصق نص من تطبيق الملاحظات:</label>
+                <textarea class="m-textarea" id="cm_notes" rows="3">خالد الحربي 0551122334
+سارة العتيبي 0509988776</textarea>
+                <button class="m-btn" style="margin-top:8px;" onclick="importFromNotes()">استخراج واستيراد العملاء</button>
+              </div>` : ""}
+
+            ${state.crmAddMode === "excel" ? `
+              <div style="margin-top:10px; background:var(--soft); border:1px dashed var(--primary); border-radius:10px; padding:12px; text-align:center;">
+                <div style="font-size:12px; margin-bottom:8px;">📊 جاهز لاستيراد ملف: <strong>عملاء_الرياض.xlsx</strong> (2 عملاء)</div>
+                <button class="m-btn" onclick="importFromExcel()">تأكيد الاستيراد من إكسل</button>
+              </div>` : ""}
+          </div>
+
+          <div class="m-card">
+            <div class="row" style="margin-bottom:8px;">
+              <h4>المجلدات</h4>
+              <button class="m-btn secondary sm" onclick="addFolderPrompt()">+ مجلد</button>
+            </div>
+            <div class="row-wrap">
+              ${state.folders.map(f => `<button class="chip-btn ${state.crmFolder===f?'active':''}" onclick="state.crmFolder='${f}'; renderPhone();">${f}</button>`).join("")}
+            </div>
+          </div>
+
+          ${filtered.map(c => `
+            <div class="m-card">
+              <div class="row">
+                <div>
+                  <strong style="font-size:13px;">${c.name}</strong>
+                  <div style="font-size:11.5px; color:var(--muted);">${c.phone}</div>
+                </div>
+                <span class="badge teal">${c.folder}</span>
+              </div>
+            </div>
+          `).join("")}
+        </div>`;
+    }
+
+    function importFromNotes() {
+      const raw = document.getElementById("cm_notes").value.trim();
+      const lines = raw.split("\n").filter(Boolean);
+      lines.forEach((line, idx) => {
+        const phoneMatch = line.match(/05\d{8}/);
+        const phone = phoneMatch ? phoneMatch[0] : "0501234567";
+        const name = line.replace(phone, "").trim() || ("عميل " + (idx + 1));
+        state.clients.unshift({ id: Date.now() + idx, name, phone, folder: "مشترون", status: "مستورد" });
+      });
+      state.crmAddMode = "none";
+      showToast(`تم استيراد ${lines.length} عملاء من الملاحظات`);
+      renderPhone();
+    }
+
+    function importFromExcel() {
+      state.clients.unshift(
+        { id: Date.now() + 1, name: "طلال الغامدي", phone: "0561112233", folder: "VIP", status: "مستورد إكسل" },
+        { id: Date.now() + 2, name: "ريم المطيري", phone: "0534445566", folder: "مستأجرون", status: "مستورد إكسل" }
+      );
+      state.crmAddMode = "none";
+      showToast("تم استيراد عملاء ملف إكسل بنجاح");
+      renderPhone();
+    }
+
+    function addFolderPrompt() {
+      openModal(`
+        <h4>إنشاء مجلد عملاء جديد</h4>
+        <input class="m-input" id="newFolderName" placeholder="مثال: مستثمرون" style="margin:10px 0;" />
+        <button class="m-btn" onclick="const v=document.getElementById('newFolderName').value.trim(); if(v){state.folders.push(v); closeModal(); showToast('تم إنشاء المجلد'); renderPhone();}">إنشاء المجلد</button>
+      `);
+    }
+
+    // ==================== 6. NOTIFICATIONS ====================
+    function viewNotifications() {
+      return `
+        <div class="fade-in">
+          <div class="row" style="margin-bottom:10px;">
+            <strong style="font-size:13px;">جميع الإشعارات (${state.notifications.length})</strong>
+            <button class="m-btn secondary sm" onclick="state.notifications.forEach(n=>n.unread=false); renderPhone(); showToast('تم تحديد الكل كمقروء');">تحديد كمقروء</button>
+          </div>
+          ${state.notifications.map(n => `
+            <div class="m-card" style="${n.unread ? 'border-color:var(--primary); background:#f3fbfc;' : ''}">
+              <div class="row" style="margin-bottom:4px;">
+                <span class="badge ${n.type==='مدة الحجز'?'amber':(n.type==='تذكير'?'green':'teal')}">${n.type}</span>
+                <span style="font-size:11px; color:var(--muted);">${n.time}</span>
+              </div>
+              <div style="font-size:12.5px; font-weight:600;">${n.title}</div>
+            </div>
+          `).join("")}
+        </div>`;
+    }
+
+    // ==================== 7. PROFILE ====================
+    function viewProfile() {
+      const b = state.broker;
+      return `
+        <div class="fade-in">
+          <div class="m-card">
+            <div class="row" style="margin-bottom:8px;">
+              <h4>تعديل / إضافة / حذف معلومات الملف</h4>
+              <span class="badge green">${b.falStatus}</span>
+            </div>
+            <label class="m-label">الاسم</label>
+            <input class="m-input" id="p_name" value="${b.name}" />
+            <label class="m-label">رقم الجوال</label>
+            <input class="m-input" id="p_phone" value="${b.phone}" />
+            <label class="m-label">البريد الإلكتروني</label>
+            <input class="m-input" id="p_email" value="${b.email}" />
+            <label class="m-label">اسم الكيان العقاري</label>
+            <input class="m-input" id="p_entity" value="${b.entity}" />
+            <label class="m-label">المطبوعات (الشعار والترويسة)</label>
+            <input class="m-input" id="p_branding" value="${b.branding}" />
+            <label class="m-label">رخصة فال</label>
+            <input class="m-input" id="p_fal" value="${b.fal}" />
+            <div class="row" style="margin-top:12px;">
+              <button class="m-btn" style="flex:1;" onclick="saveProfile()">حفظ التعديلات</button>
+              <button class="m-btn danger sm" onclick="state.broker.branding='بدون مطبوعات'; renderPhone(); showToast('تم حذف المطبوعات');">حذف المطبوعات</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function saveProfile() {
+      state.broker.name = document.getElementById("p_name").value;
+      state.broker.phone = document.getElementById("p_phone").value;
+      state.broker.email = document.getElementById("p_email").value;
+      state.broker.entity = document.getElementById("p_entity").value;
+      state.broker.branding = document.getElementById("p_branding").value;
+      state.broker.fal = document.getElementById("p_fal").value;
+      showToast("تم تحديث الملف الشخصي بنجاح");
+      renderPhone();
+    }
+
+    // ==================== 8. REPORTS ====================
+    function viewReports() {
+      const types = ["العقارات", "الوحدات وحالاتها", "الحجوزات", "المستأجرون والمشترون", "العملاء", "المعروض", "المرفقات"];
+      let rows = "";
+      if (state.reportType === "العقارات" || state.reportType === "المعروض") {
+        rows = state.properties.map(p => `<div class="m-card"><strong>${p.title}</strong><div style="font-size:11.5px; color:var(--muted);">${p.area} • ${p.deedType} • الحالة: ${p.status}</div></div>`).join("");
+      } else if (state.reportType === "الوحدات وحالاتها") {
+        state.properties.forEach(p => p.units.forEach(u => {
+          rows += `<div class="m-card"><div class="row"><strong>${p.district} — وحدة #${u.num} (${u.deal})</strong><span class="badge ${statusMeta(u.status).cls}">${statusMeta(u.status).label}</span></div></div>`;
+        }));
+      } else if (state.reportType === "الحجوزات") {
+        state.properties.forEach(p => p.units.filter(u=>u.status==='amber').forEach(u => {
+          rows += `<div class="m-card"><strong>${p.title} — وحدة #${u.num}</strong><div style="font-size:11.5px; color:var(--amber);">الحاجز: ${u.person || "غير محدد"} | المدة: ${u.reserveDuration || "48 ساعة"}</div></div>`;
+        }));
+      } else if (state.reportType === "المستأجرون والمشترون") {
+        state.properties.forEach(p => p.units.filter(u=>u.status==='red').forEach(u => {
+          rows += `<div class="m-card"><strong>${u.person || "مستأجر/مشتري"}</strong><div style="font-size:11.5px; color:var(--muted);">${p.title} — وحدة #${u.num} | ${u.finance}</div></div>`;
+        }));
+      } else if (state.reportType === "العملاء") {
+        rows = state.clients.map(c => `<div class="m-card"><div class="row"><strong>${c.name}</strong><span class="badge teal">${c.folder}</span></div><div style="font-size:11.5px; color:var(--muted);">${c.phone}</div></div>`).join("");
+      } else if (state.reportType === "المرفقات") {
+        rows = state.properties.map(p => `<div class="m-card"><strong>${p.title}</strong><div class="row-wrap" style="margin-top:6px;">${p.attachments.map(a=>`<span class="badge purple">${a}</span>`).join("")}</div></div>`).join("");
+      }
+
+      return `
+        <div class="fade-in">
+          <div class="m-card">
+            <h4>تقارير لكل التفاصيل دون استثناء</h4>
+            <div class="row-wrap">
+              ${types.map(t => `<button class="chip-btn ${state.reportType===t?'active':''}" onclick="state.reportType='${t}'; renderPhone();">${t}</button>`).join("")}
+            </div>
+          </div>
+          ${rows || `<div class="m-card" style="font-size:12px; color:var(--muted);">لا توجد سجلات في هذا التصنيف حالياً</div>`}
+          <button class="m-btn accent" onclick="showToast('تم تصدير تقرير (${state.reportType}) بنجاح')">تصدير التقرير (PDF / Excel)</button>
+        </div>`;
+    }
+
+    // ==================== ADMIN DASHBOARD (FULL INTERACTIVE PROTOTYPE) ====================
+    function showAdminToast(msg) {
+      const el = document.getElementById("adminToast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2500);
+    }
+
+    function logAdminAction(action) {
+      state.auditLog.unshift({ time: "الآن", actor: "الأدمن", action });
+    }
+
+    function setAdminTab(tab) {
+      state.adminTab = tab;
+      renderAdmin();
+    }
+
+    function renderAdmin() {
+      // Update sidebar counters & active button
+      document.getElementById("aCntBrokers").textContent = state.brokersAdmin.length;
+      document.getElementById("aCntProps").textContent = state.properties.length;
+      document.getElementById("aCntClients").textContent = state.clients.length;
+      document.querySelectorAll(".a-nav-btn").forEach(b => b.classList.toggle("active", b.dataset.atab === state.adminTab));
+
+      const main = document.getElementById("adminMain");
+      const u = countAllUnits();
+      const pendingFal = state.brokersAdmin.filter(b => b.status !== "موثّق").length;
+
+      if (state.adminTab === "overview") {
+        main.innerHTML = `
+          <div class="fade-in">
+            <div class="admin-banner">
+              <div>
+                <h2>لوحة التحكم المركزية — المفكرة العقارية</h2>
+                <span>إدارة كاملة للوسطاء، قوائم العقارات، الوحدات، العملاء، الإشعارات، والتقارير</span>
+              </div>
+              <button class="m-btn accent sm" onclick="switchMode('broker')">معاينة التعديلات في التطبيق ←</button>
+            </div>
+
+            <div class="admin-grid">
+              <div class="a-kpi"><strong>${state.brokersAdmin.length}</strong><span>الوسطاء العقاريون</span></div>
+              <div class="a-kpi"><strong>${pendingFal}</strong><span>رخص فال بانتظار الاعتماد</span></div>
+              <div class="a-kpi"><strong>${state.properties.length}</strong><span>العقارات المعروضة</span></div>
+              <div class="a-kpi"><strong>${u.total}</strong><span>إجمالي الوحدات (${u.green} متاح • ${u.amber} محجوز • ${u.red} مؤجر/مباع)</span></div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px,1fr)); gap:16px;">
+              <div class="a-card">
+                <h3>ملخص حالات الوحدات بالمنصة</h3>
+                <div class="row-wrap" style="margin-bottom:12px;">
+                  <span class="badge green">أخضر — متاح: ${u.green}</span>
+                  <span class="badge amber">أصفر — محجوز: ${u.amber}</span>
+                  <span class="badge red">أحمر — مؤجر/مباع: ${u.red}</span>
+                </div>
+                <div style="font-size:12.5px; color:var(--text-2);">
+                  • العملاء المسجلون بالمنصة: <strong>${state.clients.length}</strong><br/>
+                  • الإشعارات والتذكيرات النشطة: <strong>${state.notifications.length}</strong><br/>
+                  • تنبيه انتهاء مدة الحجز: <strong>قبل ${state.flags.reserveAlertHours} ساعة</strong>
+                </div>
+              </div>
+
+              <div class="a-card">
+                <h3>أحدث عمليات الإدارة (Audit Log)</h3>
+                ${state.auditLog.slice(0, 5).map(l => `
+                  <div style="padding:7px 0; border-bottom:1px solid var(--border); font-size:12.5px; display:flex; justify-content:space-between; gap:8px;">
+                    <span><strong>${l.actor}:</strong> ${l.action}</span>
+                    <span style="color:var(--muted); white-space:nowrap;">${l.time}</span>
+                  </div>`).join("")}
+              </div>
+            </div>
+          </div>`;
+      } else if (state.adminTab === "brokers") {
+        main.innerHTML = `
+          <div class="fade-in">
+            <div class="a-card">
+              <h3>إضافة وسيط عقاري جديد</h3>
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:8px;">
+                <input class="m-input" id="ab_name" placeholder="اسم الوسيط" />
+                <input class="m-input" id="ab_entity" placeholder="اسم الكيان العقاري" />
+                <input class="m-input" id="ab_city" placeholder="المدينة" value="الرياض" />
+                <input class="m-input" id="ab_fal" placeholder="رقم رخصة فال" />
+                <button class="m-btn" onclick="adminAddBroker()">+ إضافة وسيط</button>
+              </div>
+            </div>
+
+            <div class="a-card">
+              <h3>إدارة الوسطاء، توثيق رخصة فال، والمطبوعات</h3>
+              <div style="overflow-x:auto;">
+                <table class="a-table">
+                  <thead>
+                    <tr><th>الوسيط</th><th>الكيان العقاري</th><th>المدينة</th><th>رخصة فال</th><th>المطبوعات</th><th>الحالة</th><th>إجراءات</th></tr>
+                  </thead>
+                  <tbody>
+                    ${state.brokersAdmin.map((b, i) => `
+                      <tr>
+                        <td><strong>${b.name}</strong></td>
+                        <td>${b.entity}</td>
+                        <td>${b.city}</td>
+                        <td>${b.fal}</td>
+                        <td><span class="badge purple">${b.branding}</span></td>
+                        <td><span class="badge ${b.status==='موثّق'?'green':'amber'}">${b.status}</span></td>
+                        <td>
+                          <div class="row-wrap">
+                            <button class="m-btn sm ${b.status==='موثّق'?'secondary':''}" onclick="toggleBrokerFal(${i})">${b.status==='موثّق'?'إيقاف':'اعتماد فال'}</button>
+                            ${i > 0 ? `<button class="m-btn danger sm" onclick="adminDeleteBroker(${i})">حذف</button>` : ""}
+                          </div>
+                        </td>
+                      </tr>`).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>`;
+      } else if (state.adminTab === "properties") {
+        const statuses = ["الكل", "متاح", "نشط", "محجوز", "مغلق"];
+        const list = state.adminPropFilter === "الكل" ? state.properties : state.properties.filter(p => p.status === state.adminPropFilter);
+        main.innerHTML = `
+          <div class="fade-in">
+            <div class="a-card">
+              <h3>
+                <span>مراقبة العقارات والوحدات والمعروض (${list.length})</span>
+                <div class="row-wrap">
+                  ${statuses.map(s => `<button class="chip-btn ${state.adminPropFilter===s?'active':''}" onclick="state.adminPropFilter='${s}'; renderAdmin();">${s}</button>`).join("")}
+                </div>
+              </h3>
+              <div style="overflow-x:auto;">
+                <table class="a-table">
+                  <thead>
+                    <tr><th>العقار</th><th>الموقع والمساحة</th><th>الصك والطبيعة</th><th>الوحدات (تبديل حي)</th><th>المرفقات</th><th>الحالة / حذف</th></tr>
+                  </thead>
+                  <tbody>
+                    ${list.map(p => `
+                      <tr>
+                        <td><strong>${p.title}</strong><div style="font-size:11px; color:var(--muted);">${p.purpose}</div></td>
+                        <td>${p.city} — ${p.district}<div style="font-size:11px; color:var(--muted);">${p.area}</div></td>
+                        <td>${p.deedType} • ${p.ownershipDoc}</td>
+                        <td>
+                          ${p.units.length ? p.units.map((u, ui) => `
+                            <button class="chip-btn" style="margin:2px; background:var(--${u.status}-bg); color:var(--${u.status}); border-color:var(--${u.status}-bd);" title="اضغط لتغيير الحالة" onclick="adminCycleUnit(${p.id},${ui})">
+                              #${u.num} ${u.deal} (${u.status==='green'?'متاح':u.status==='amber'?'محجوز':'مؤجر/مباع'})
+                            </button>`).join("") : `<span class="badge gray">بدون وحدات</span>`}
+                        </td>
+                        <td><span class="badge purple">${p.attachments.length} مرفقات</span></td>
+                        <td>
+                          <div class="row-wrap">
+                            <select class="m-select" style="width:auto; padding:4px 8px;" onchange="adminSetPropStatus(${p.id}, this.value)">
+                              ${["متاح","نشط","محجوز","مغلق"].map(st => `<option ${p.status===st?'selected':''}>${st}</option>`).join("")}
+                            </select>
+                            <button class="m-btn danger sm" onclick="adminDeleteProp(${p.id})">حذف</button>
+                          </div>
+                        </td>
+                      </tr>`).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>`;
+      } else if (state.adminTab === "lists") {
+        const listMeta = [
+          { key: "deedTypes", label: "نوع صك العقار" },
+          { key: "ownershipDocs", label: "مستند ملكية العقار" },
+          { key: "natures", label: "طبيعة العقار" },
+          { key: "purposes", label: "الغرض من الإضافة" },
+          { key: "attachmentTypes", label: "أنواع مرفقات العقار" }
+        ];
+        const curItems = state.config[state.adminListKey];
+        main.innerHTML = `
+          <div class="fade-in">
+            <div class="a-card">
+              <h3>إدارة القوائم الديناميكية لنماذج «إضافة العقار»</h3>
+              <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">أي خيار تضيفه أو تحذفه هنا يتحدث فوراً داخل قوائم المرحلة 3 و4 في تطبيق الوسيط العقاري.</p>
+              <div class="row-wrap" style="margin-bottom:14px;">
+                ${listMeta.map(m => `<button class="chip-btn ${state.adminListKey===m.key?'active':''}" onclick="state.adminListKey='${m.key}'; renderAdmin();">${m.label} (${state.config[m.key].length})</button>`).join("")}
+              </div>
+
+              <div class="row" style="margin-bottom:14px; max-width:460px;">
+                <input class="m-input" id="newListItemVal" placeholder="أضف خياراً جديداً لهذه القائمة..." />
+                <button class="m-btn sm" onclick="adminAddListItem()">+ إضافة</button>
+              </div>
+
+              <div class="row-wrap">
+                ${curItems.map((item, idx) => `
+                  <span class="chip" style="padding:6px 12px;">
+                    ${item}
+                    <button style="border:none; background:none; color:var(--red); font-weight:700; cursor:pointer; margin-right:6px;" onclick="adminRemoveListItem(${idx})">×</button>
+                  </span>`).join("")}
+              </div>
+            </div>
+          </div>`;
+      } else if (state.adminTab === "crm") {
+        main.innerHTML = `
+          <div class="fade-in">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px,1fr)); gap:16px;">
+              <div class="a-card">
+                <h3>المجلدات الافتراضية للعملاء (مزامنة مع التطبيق)</h3>
+                <div class="row" style="margin-bottom:12px;">
+                  <input class="m-input" id="adminNewFolder" placeholder="اسم مجلد جديد (مثال: مستثمرون)" />
+                  <button class="m-btn sm" onclick="adminAddFolder()">+ إضافة</button>
+                </div>
+                <div class="row-wrap">
+                  ${state.folders.filter(f => f !== "الكل").map(f => `
+                    <span class="chip primary">
+                      ${f}
+                      <button style="border:none; background:none; color:var(--red); font-weight:700; cursor:pointer; margin-right:6px;" onclick="adminRemoveFolder('${f}')">×</button>
+                    </span>`).join("")}
+                </div>
+              </div>
+
+              <div class="a-card">
+                <h3>التحكم بأدوات استيراد العملاء</h3>
+                <div class="flag-row">
+                  <div><strong>استيراد من الملاحظات (نص حر)</strong><small>إتاحة لصق نصوص الملاحظات في التطبيق</small></div>
+                  <button class="switch-btn ${state.flags.notesImport?'on':'off'}" onclick="toggleFlag('notesImport')">${state.flags.notesImport?'مفعّل':'معطّل'}</button>
+                </div>
+                <div class="flag-row">
+                  <div><strong>استيراد من ملفات إكسل (Excel)</strong><small>إتاحة رفع جداول العملاء في التطبيق</small></div>
+                  <button class="switch-btn ${state.flags.excelImport?'on':'off'}" onclick="toggleFlag('excelImport')">${state.flags.excelImport?'مفعّل':'معطّل'}</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="a-card">
+              <h3>سجل العملاء عبر المنصة (${state.clients.length})</h3>
+              <table class="a-table">
+                <thead><tr><th>اسم العميل</th><th>الجوال</th><th>المجلد</th><th>الحالة</th></tr></thead>
+                <tbody>
+                  ${state.clients.map(c => `<tr><td><strong>${c.name}</strong></td><td>${c.phone}</td><td><span class="badge teal">${c.folder}</span></td><td>${c.status}</td></tr>`).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      } else if (state.adminTab === "notifications") {
+        main.innerHTML = `
+          <div class="fade-in">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px,1fr)); gap:16px;">
+              <div class="a-card">
+                <h3>إرسال إشعار عام / مستهدف للتطبيق</h3>
+                <label class="m-label">الفئة المستهدفة</label>
+                <select class="m-select" id="adminNotifTarget">
+                  <option>جميع الوسطاء العقاريين</option>
+                  <option>وسطاء مدينة الرياض</option>
+                  <option>رخص فال بانتظار المراجعة</option>
+                </select>
+                <label class="m-label">عنوان الإشعار</label>
+                <input class="m-input" id="adminNotifTitle" value="تحديث أنظمة رخصة فال" />
+                <label class="m-label">نص الإشعار</label>
+                <textarea class="m-textarea" id="adminNotifText" rows="3">يرجى التأكد من تحديث بيانات المطبوعات ورخصة فال في الملف الشخصي.</textarea>
+                <button class="m-btn" style="margin-top:10px;" onclick="sendAdminNotification()">إرسال الإشعار الآن (يصل للتطبيق فوراً)</button>
+              </div>
+
+              <div class="a-card">
+                <h3>قواعد التنبيهات التلقائية</h3>
+                <div class="flag-row">
+                  <div><strong>التنبيه التلقائي لمدة الحجز</strong><small>إرسال إشعار تلقائي للوسيط قبل انتهاء حجز الوحدة</small></div>
+                  <button class="switch-btn ${state.flags.autoReserveAlert?'on':'off'}" onclick="toggleFlag('autoReserveAlert')">${state.flags.autoReserveAlert?'مفعّل':'معطّل'}</button>
+                </div>
+                <label class="m-label">توقيت التنبيه قبل انتهاء مدة الحجز الممنوحة</label>
+                <div class="row-wrap" style="margin-top:6px;">
+                  ${[6, 12, 24, 48].map(h => `
+                    <button class="chip-btn ${state.flags.reserveAlertHours===h?'active':''}" onclick="state.flags.reserveAlertHours=${h}; logAdminAction('ضبط تنبيه الحجز قبل ${h} ساعة'); showAdminToast('تم حفظ قاعدة التنبيه'); renderAdmin();">قبل ${h} ساعة</button>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+          </div>`;
+      } else if (state.adminTab === "reports") {
+        const rTypes = ["الوسطاء", "العقارات", "الوحدات وحالاتها", "الحجوزات", "المستأجرون والمشترون", "العملاء", "المرفقات"];
+        let tableHtml = "";
+        if (state.adminReportType === "الوسطاء") {
+          tableHtml = `<thead><tr><th>الوسيط</th><th>الكيان</th><th>المدينة</th><th>رخصة فال</th><th>الحالة</th></tr></thead><tbody>${state.brokersAdmin.map(b=>`<tr><td>${b.name}</td><td>${b.entity}</td><td>${b.city}</td><td>${b.fal}</td><td>${b.status}</td></tr>`).join("")}</tbody>`;
+        } else if (state.adminReportType === "العقارات") {
+          tableHtml = `<thead><tr><th>العقار</th><th>المدينة</th><th>المساحة</th><th>الصك</th><th>الحالة</th></tr></thead><tbody>${state.properties.map(p=>`<tr><td>${p.title}</td><td>${p.city}</td><td>${p.area}</td><td>${p.deedType}</td><td>${p.status}</td></tr>`).join("")}</tbody>`;
+        } else if (state.adminReportType === "الوحدات وحالاتها") {
+          const rows = []; state.properties.forEach(p => p.units.forEach(u => rows.push(`<tr><td>${p.title}</td><td>وحدة #${u.num}</td><td>${u.deal}</td><td><span class="badge ${statusMeta(u.status).cls}">${statusMeta(u.status).label}</span></td></tr>`)));
+          tableHtml = `<thead><tr><th>العقار</th><th>الوحدة</th><th>التصرف</th><th>الحالة</th></tr></thead><tbody>${rows.join("")}</tbody>`;
+        } else if (state.adminReportType === "الحجوزات") {
+          const rows = []; state.properties.forEach(p => p.units.filter(u=>u.status==='amber').forEach(u => rows.push(`<tr><td>${p.title}</td><td>وحدة #${u.num}</td><td>${u.person||'غير محدد'}</td><td>${u.reserveDuration||'48 ساعة'}</td></tr>`)));
+          tableHtml = `<thead><tr><th>العقار</th><th>الوحدة</th><th>الحاجز</th><th>مدة الحجز</th></tr></thead><tbody>${rows.join("") || '<tr><td colspan="4">لا توجد حجوزات حالياً</td></tr>'}</tbody>`;
+        } else if (state.adminReportType === "المستأجرون والمشترون") {
+          const rows = []; state.properties.forEach(p => p.units.filter(u=>u.status==='red').forEach(u => rows.push(`<tr><td>${u.person||'غير محدد'}</td><td>${p.title}</td><td>${u.deal}</td><td>${u.finance||'-'}</td></tr>`)));
+          tableHtml = `<thead><tr><th>المستأجر / المشتري</th><th>العقار</th><th>التصرف</th><th>المعلومات المالية</th></tr></thead><tbody>${rows.join("") || '<tr><td colspan="4">لا توجد سجلات</td></tr>'}</tbody>`;
+        } else if (state.adminReportType === "العملاء") {
+          tableHtml = `<thead><tr><th>العميل</th><th>الجوال</th><th>المجلد</th><th>الحالة</th></tr></thead><tbody>${state.clients.map(c=>`<tr><td>${c.name}</td><td>${c.phone}</td><td>${c.folder}</td><td>${c.status}</td></tr>`).join("")}</tbody>`;
+        } else {
+          tableHtml = `<thead><tr><th>العقار</th><th>المرفقات المحفوظة</th></tr></thead><tbody>${state.properties.map(p=>`<tr><td>${p.title}</td><td>${p.attachments.join(" • ")}</td></tr>`).join("")}</tbody>`;
+        }
+
+        main.innerHTML = `
+          <div class="fade-in">
+            <div class="a-card">
+              <h3>
+                <span>التقارير الشاملة للنظام</span>
+                <button class="m-btn accent sm" onclick="showAdminToast('تم تصدير تقرير (${state.adminReportType}) بصيغة PDF / Excel')">تصدير التقرير</button>
+              </h3>
+              <div class="row-wrap" style="margin-bottom:12px;">
+                ${rTypes.map(t => `<button class="chip-btn ${state.adminReportType===t?'active':''}" onclick="state.adminReportType='${t}'; renderAdmin();">${t}</button>`).join("")}
+              </div>
+              <div style="overflow-x:auto;"><table class="a-table">${tableHtml}</table></div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px,1fr)); gap:16px;">
+              <div class="a-card">
+                <h3>مفاتيح التحكم بخصائص التطبيق (Feature Flags)</h3>
+                <div class="flag-row">
+                  <div><strong>مشاركة «صفحة العقار أو الوسيط»</strong><small>إظهار أو إخفاء رابط الصفحة داخل شاشة المشاركة بالتطبيق</small></div>
+                  <button class="switch-btn ${state.flags.webSharePage?'on':'off'}" onclick="toggleFlag('webSharePage')">${state.flags.webSharePage?'مفعّل':'معطّل'}</button>
+                </div>
+                <div class="flag-row">
+                  <div><strong>تحديد الموقع «لصق من الواتساب»</strong><small>التحكم بظهور خيار الواتساب في المرحلة 2 لإضافة العقار</small></div>
+                  <button class="switch-btn ${state.flags.whatsappLoc?'on':'off'}" onclick="toggleFlag('whatsappLoc')">${state.flags.whatsappLoc?'مفعّل':'معطّل'}</button>
+                </div>
+                <div class="flag-row">
+                  <div><strong>التحقق الإلزامي من الجوال (OTP)</strong><small>تفعيل التحقق عند تسجيل وسيط جديد</small></div>
+                  <button class="switch-btn ${state.flags.otpVerify?'on':'off'}" onclick="toggleFlag('otpVerify')">${state.flags.otpVerify?'مفعّل':'معطّل'}</button>
+                </div>
+              </div>
+
+              <div class="a-card">
+                <h3>فريق المشرفين (الأدمن)</h3>
+                <table class="a-table">
+                  <thead><tr><th>المشرف</th><th>الصلاحية</th><th>الحالة</th></tr></thead>
+                  <tbody>
+                    ${state.admins.map(a => `<tr><td><strong>${a.name}</strong></td><td>${a.role}</td><td><span class="badge green">${a.status}</span></td></tr>`).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>`;
+      }
+    }
+
+    function toggleBrokerFal(idx) {
+      const b = state.brokersAdmin[idx];
+      b.status = b.status === "موثّق" ? "موقوف مؤقتاً" : "موثّق";
+      if (idx === 0) state.broker.falStatus = b.status;
+      logAdminAction(`تغيير حالة رخصة فال للوسيط ${b.name} إلى ${b.status}`);
+      showAdminToast(`تم تحديث حالة ${b.name} إلى ${b.status}`);
+      renderAdmin();
+      renderPhone();
+    }
+
+    function adminAddBroker() {
+      const name = document.getElementById("ab_name").value.trim();
+      const entity = document.getElementById("ab_entity").value.trim();
+      const city = document.getElementById("ab_city").value.trim() || "الرياض";
+      const fal = document.getElementById("ab_fal").value.trim() || "1200099900";
+      if (!name) return showAdminToast("أدخل اسم الوسيط");
+      state.brokersAdmin.unshift({ id: Date.now(), name, entity: entity || "مكتب عقاري", city, fal, branding: "قيد الإعداد", props: 0, status: "موثّق" });
+      logAdminAction(`إضافة وسيط جديد: ${name}`);
+      showAdminToast("تمت إضافة الوسيط بنجاح");
+      renderAdmin();
+    }
+
+    function adminDeleteBroker(idx) {
+      const name = state.brokersAdmin[idx].name;
+      state.brokersAdmin.splice(idx, 1);
+      logAdminAction(`حذف حساب الوسيط: ${name}`);
+      showAdminToast("تم حذف الوسيط");
+      renderAdmin();
+    }
+
+    function adminCycleUnit(propId, ui) {
+      const p = state.properties.find(x => x.id === propId);
+      const order = ["green", "amber", "red"];
+      const next = order[(order.indexOf(p.units[ui].status) + 1) % 3];
+      p.units[ui].status = next;
+      p.logs.unshift(`تعديل الأدمن لحالة الوحدة #${p.units[ui].num} إلى ${statusMeta(next).label}`);
+      logAdminAction(`تغيير حالة الوحدة #${p.units[ui].num} في ${p.title}`);
+      showAdminToast("تم تحديث حالة الوحدة ومزامنتها مع التطبيق");
+      renderAdmin();
+      renderPhone();
+    }
+
+    function adminSetPropStatus(propId, st) {
+      const p = state.properties.find(x => x.id === propId);
+      p.status = st;
+      logAdminAction(`تغيير حالة العقار «${p.title}» إلى ${st}`);
+      showAdminToast("تم تحديث حالة العقار");
+      renderAdmin();
+      renderPhone();
+    }
+
+    function adminDeleteProp(propId) {
+      state.properties = state.properties.filter(p => p.id !== propId);
+      logAdminAction("حذف عقار من المعروض عبر لوحة التحكم");
+      showAdminToast("تم حذف العقار ومزامنة التطبيق");
+      renderAdmin();
+      renderPhone();
+    }
+
+    function adminAddListItem() {
+      const inp = document.getElementById("newListItemVal");
+      const val = inp.value.trim();
+      if (!val) return showAdminToast("اكتب اسم الخيار أولاً");
+      state.config[state.adminListKey].push(val);
+      logAdminAction(`إضافة خيار «${val}» لقوائم العقار`);
+      showAdminToast(`تمت إضافة «${val}» — ظهرت الآن في التطبيق`);
+      renderAdmin();
+      renderPhone();
+    }
+
+    function adminRemoveListItem(idx) {
+      const list = state.config[state.adminListKey];
+      if (list.length <= 1) return showAdminToast("يجب إبقاء خيار واحد على الأقل");
+      const removed = list.splice(idx, 1)[0];
+      logAdminAction(`حذف خيار «${removed}» من قوائم العقار`);
+      showAdminToast(`تم حذف «${removed}»`);
+      renderAdmin();
+      renderPhone();
+    }
+
+    function adminAddFolder() {
+      const v = document.getElementById("adminNewFolder").value.trim();
+      if (!v) return;
+      if (!state.folders.includes(v)) state.folders.push(v);
+      logAdminAction(`إضافة مجلد عملاء افتراضي: ${v}`);
+      showAdminToast(`تمت إضافة مجلد «${v}» للتطبيق`);
+      renderAdmin();
+      renderPhone();
+    }
+
+    function adminRemoveFolder(name) {
+      state.folders = state.folders.filter(f => f !== name);
+      if (state.crmFolder === name) state.crmFolder = "الكل";
+      logAdminAction(`حذف مجلد العملاء: ${name}`);
+      showAdminToast(`تم حذف مجلد «${name}»`);
+      renderAdmin();
+      renderPhone();
+    }
+
+    function toggleFlag(key) {
+      state.flags[key] = !state.flags[key];
+      logAdminAction(`${state.flags[key] ? 'تفعيل' : 'تعطيل'} ميزة (${key})`);
+      showAdminToast("تم تحديث الميزة ومزامنتها فوراً مع التطبيق");
+      renderAdmin();
+      renderPhone();
+    }
+
+    function sendAdminNotification() {
+      const title = document.getElementById("adminNotifTitle").value.trim();
+      const text = document.getElementById("adminNotifText").value.trim();
+      const target = document.getElementById("adminNotifTarget").value;
+      if (!title) return;
+      state.notifications.unshift({
+        id: Date.now(), type: "إدارة النظام",
+        title: `${title}: ${text}`, time: "الآن", unread: true
+      });
+      logAdminAction(`إرسال إشعار (${title}) إلى: ${target}`);
+      updateNotifBadge();
+      showAdminToast("تم الإرسال! ظهر الإشعار فوراً في تطبيق الوسيط");
+      renderPhone();
+    }
+
+    // Initial render
+    renderPhone();
+  </script>
+</body>
+</html>
