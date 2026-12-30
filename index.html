@@ -599,20 +599,68 @@
     .unit-bar-seg.amber { background: #d9820b; }
     .unit-bar-seg.red { background: var(--red); }
 
-    /* Property Card (iOS polished) */
+    /* Property Card (iOS polished with real architectural cover photo) */
     .prop-card {
       background: var(--surface);
       border: 0.5px solid var(--line);
       border-radius: 18px;
-      padding: 14px;
-      margin-bottom: 10px;
+      overflow: hidden;
+      margin-bottom: 12px;
     }
+    .prop-cover {
+      position: relative;
+      height: 142px;
+      background: var(--layer);
+      overflow: hidden;
+    }
+    .prop-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .prop-cover-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .glass-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(17, 18, 20, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+    .glass-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .prop-card-body { padding: 12px 14px 14px; }
     .prop-card-top {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
     .prop-card-title { font-size: 13.5px; font-weight: 700; color: var(--ink); line-height: 1.35; }
     .prop-meta {
@@ -621,8 +669,81 @@
       gap: 10px;
       font-size: 11.5px;
       color: var(--ink-muted);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
+
+    /* Property Detail Photo Gallery & Thumbnails */
+    .prop-gallery {
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--surface);
+      border: 0.5px solid var(--line);
+      margin-bottom: 12px;
+    }
+    .prop-gallery-main {
+      position: relative;
+      height: 168px;
+      background: var(--layer);
+    }
+    .prop-gallery-main img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-strip {
+      display: flex;
+      gap: 6px;
+      padding: 8px 10px;
+      overflow-x: auto;
+      background: var(--surface);
+    }
+    .thumb-item {
+      width: 56px;
+      height: 40px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      padding: 0;
+      background: var(--layer);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .thumb-item.active { border-color: var(--accent); }
+    .thumb-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-add {
+      width: 56px;
+      height: 40px;
+      border-radius: 8px;
+      border: 1px dashed var(--line-strong);
+      background: var(--canvas);
+      color: var(--ink-2);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    /* Floating Right Smart Paste FAB (iOS Style) */
+    .paste-fab {
+      position: absolute;
+      right: 14px;
+      bottom: 88px;
+      z-index: 22;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: var(--ink);
+      color: #fff;
+      border-radius: 999px;
+      padding: 10px 15px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 12px 26px rgba(17, 18, 20, 0.3);
+      transition: transform 150ms var(--ease), background 150ms var(--ease);
+    }
+    .paste-fab:hover { background: var(--accent); transform: translateY(-2px); }
+    .paste-fab:active { transform: scale(0.95); }
+    .paste-fab.hidden { display: none; }
     .prop-card-foot {
       display: flex;
       align-items: center;
@@ -1177,6 +1298,12 @@
             <div class="toast" id="toast" role="status" aria-live="polite"></div>
             <div class="phone-body" id="phoneBody"></div>
 
+            <!-- Floating Right Smart Paste FAB -->
+            <button type="button" class="paste-fab" id="pasteFab" aria-label="لصق ذكي" onclick="openSmartPasteSheet()">
+              <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+              <span>لصق</span>
+            </button>
+
             <!-- iOS Translucent Bottom Tab Bar + Home Indicator -->
             <div class="ios-tabbar-wrap" id="tabbarWrap">
               <nav class="phone-nav" id="phoneNav" aria-label="التنقل السفلي"></nav>
@@ -1249,8 +1376,12 @@
       phone: `<svg class="ic ic-lg" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="10" y1="18" x2="14" y2="18"/></svg>`,
       trash: `<svg class="ic ic-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>`,
       notes: `<svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>`,
-      table: `<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="10" y1="3" x2="10" y2="21"/></svg>`
+      table: `<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="10" y1="3" x2="10" y2="21"/></svg>`,
+      clipboard: `<svg class="ic" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>`,
+      image: `<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`
     };
+
+    const PHOTO_POOL = ["assets/prop-building.jpg", "assets/prop-villa.jpg", "assets/prop-interior.jpg"];
 
     function esc(s) {
       return String(s ?? "").replace(/[&<>"']/g, ch => ({
@@ -1344,6 +1475,8 @@
         {
           id: 101,
           title: "عمارة تجارية سكنية — حي الياسمين",
+          photos: ["assets/prop-building.jpg", "assets/prop-interior.jpg"],
+          activePhoto: 0,
           relation: "وسيط مباشر",
           region: "الرياض", city: "الرياض", district: "الياسمين", street: "طريق أنس بن مالك",
           streetsCount: 2, streetsWidth: "30م / 20م", area: "900 م²", facade: "شمالية غربية",
@@ -1363,6 +1496,8 @@
         {
           id: 102,
           title: "فيلا مودرن — حي الملقا",
+          photos: ["assets/prop-villa.jpg", "assets/prop-interior.jpg"],
+          activePhoto: 0,
           relation: "حصري",
           region: "الرياض", city: "الرياض", district: "الملقا", street: "شارع الدهناء",
           streetsCount: 1, streetsWidth: "20م", area: "420 م²", facade: "جنوبية",
@@ -1377,6 +1512,13 @@
         }
       ],
 
+      paste: {
+        kind: "photos", // photos | text
+        rawText: "",
+        overrideType: "auto", // auto | client | property
+        photos: ["assets/prop-villa.jpg", "assets/prop-interior.jpg"]
+      },
+
       draft: null
     };
 
@@ -1386,7 +1528,7 @@
         locLabel: "الرياض — حي النرجس، طريق عثمان بن عفان",
         pin: { x: 48, y: 34 },
         relation: "وسيط مباشر",
-        photosCount: 4,
+        photos: ["assets/prop-building.jpg", "assets/prop-interior.jpg"],
         region: "الرياض", city: "الرياض", district: "النرجس", street: "طريق عثمان بن عفان",
         streetsCount: 2, streetsWidth: "36م / 15م", area: "650 م²", facade: "شرقية جنوبية",
         entryRole: "وسيط عقاري",
@@ -1699,6 +1841,8 @@
       renderTechInspector();
 
       document.getElementById("tabbarWrap").style.display = state.screen === "register" ? "none" : "block";
+      const hidePasteFab = ["register", "add", "addClient"].includes(state.screen);
+      document.getElementById("pasteFab").classList.toggle("hidden", hidePasteFab);
       const body = document.getElementById("phoneBody");
       body.scrollTop = 0;
 
@@ -1950,9 +2094,14 @@
             <div class="ios-sec-label"><span>البيانات التلقائية والموقع</span><span class="badge accent">تعبئة تلقائية</span></div>
             <div class="ios-group">
               <div class="ios-field"><label>تحديد صفة العقار بالنسبة للمستخدم</label><input id="d_relation" value="${esc(d.relation)}" /></div>
-              <div class="ios-row">
-                <span class="ios-row-lead"><span class="ios-squircle">${I.camera}</span><span class="ios-row-text"><strong>صور العقار</strong><small class="num">${d.photosCount} صور مرفقة</small></span></span>
-                <button class="m-btn secondary sm" onclick="captureDraftStep3(); state.draft.photosCount++; renderPhone();">+ صورة</button>
+              <div class="ios-row" style="flex-direction:column; align-items:stretch; gap:8px;">
+                <div class="row">
+                  <span class="ios-row-lead"><span class="ios-squircle">${I.camera}</span><span class="ios-row-text"><strong>صور العقار</strong><small class="num">${d.photos.length} صور مرفقة</small></span></span>
+                  <button class="m-btn secondary sm" onclick="addDraftPhoto()">+ صورة</button>
+                </div>
+                <div class="thumb-strip" style="padding:0;">
+                  ${d.photos.map((src, pi) => `<div class="thumb-item active" style="cursor:default;"><img src="${esc(src)}" alt="صورة عقار ${pi + 1}" /></div>`).join("")}
+                </div>
               </div>
               <div class="ios-field-2col">
                 <div><label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);">المنطقة</label><input id="d_region" value="${esc(d.region)}" style="width:100%;border:none;background:none;font:500 13px inherit;outline:none;" /></div>
@@ -2107,11 +2256,20 @@
       renderPhone();
     }
 
+    function addDraftPhoto() {
+      captureDraftStep3();
+      const nextImg = PHOTO_POOL[state.draft.photos.length % PHOTO_POOL.length];
+      state.draft.photos.push(nextImg);
+      renderPhone();
+    }
+
     function finishAddProperty() {
       const d = state.draft;
       const newProp = {
         id: Date.now(),
         title: `${d.nature} ${d.deedType} — حي ${d.district}`,
+        photos: d.photos.length ? [...d.photos] : [PHOTO_POOL[0]],
+        activePhoto: 0,
         relation: d.relation,
         region: d.region, city: d.city, district: d.district, street: d.street,
         streetsCount: d.streetsCount, streetsWidth: d.streetsWidth, area: d.area, facade: d.facade,
@@ -2163,28 +2321,34 @@
 
             ${state.properties.map(p => `
               <div class="prop-card">
-                <div class="prop-card-top">
-                  <div>
-                    <div class="prop-card-title">${esc(p.title)}</div>
-                    <div class="prop-meta" style="margin-top:4px; margin-bottom:0;">
-                      <span>${esc(p.city)}</span>
-                      <span class="num">${esc(p.area)}</span>
-                      <span>${esc(p.ownershipDoc)}</span>
+                <div class="prop-cover" onclick="openProp(${p.id})" style="cursor:pointer;">
+                  <img src="${esc((p.photos && p.photos[0]) || PHOTO_POOL[0])}" alt="${esc(p.title)}" />
+                  <div class="prop-cover-top">
+                    <div class="row-wrap">
+                      <span class="glass-pill">${esc(p.status)}</span>
+                      <span class="glass-pill num">${I.camera} ${(p.photos && p.photos.length) || 1}</span>
                     </div>
+                    <button class="glass-circle" aria-label="خيارات العقار" onclick="event.stopPropagation(); openPropActionsSheet(${p.id})">${I.more}</button>
                   </div>
-                  <button class="ios-circle-btn" style="width:30px; height:30px;" aria-label="خيارات العقار" onclick="openPropActionsSheet(${p.id})">${I.more}</button>
                 </div>
+                <div class="prop-card-body">
+                  <div class="prop-card-title">${esc(p.title)}</div>
+                  <div class="prop-meta" style="margin-top:4px;">
+                    <span>${esc(p.city)}</span>
+                    <span class="num">${esc(p.area)}</span>
+                    <span>${esc(p.ownershipDoc)}</span>
+                  </div>
 
-                <div class="row-wrap" style="margin:10px 0;">
-                  <span class="badge ink">${esc(p.status)}</span>
-                  ${p.units.length
-                    ? p.units.map(u => `<span class="badge ${statusMeta(u.status).cls} num"><span class="dot"></span>#${u.num} ${esc(u.deal)}</span>`).join("")
-                    : `<span class="badge purple">${p.attachments.length} مرفقات</span>`}
-                </div>
+                  <div class="row-wrap" style="margin-bottom:10px;">
+                    ${p.units.length
+                      ? p.units.map(u => `<span class="badge ${statusMeta(u.status).cls} num"><span class="dot"></span>#${u.num} ${esc(u.deal)}</span>`).join("")
+                      : `<span class="badge purple num">${p.attachments.length} مرفقات</span>`}
+                  </div>
 
-                <div class="prop-card-foot">
-                  <button class="m-btn sm" style="flex:1;" onclick="openProp(${p.id})">استعراض العقار</button>
-                  <button class="m-btn secondary sm" onclick="openShareSheet(${p.id})">${I.share} تصدير</button>
+                  <div class="prop-card-foot">
+                    <button class="m-btn sm" style="flex:1;" onclick="openProp(${p.id})">استعراض العقار</button>
+                    <button class="m-btn secondary sm" onclick="openShareSheet(${p.id})">${I.share} تصدير</button>
+                  </div>
                 </div>
               </div>
             `).join("")}`}
@@ -2196,6 +2360,9 @@
       const p = state.properties.find(x => x.id === id);
       if (!p) return;
       openSheet(p.title, `
+        <div class="prop-cover" style="height:122px; border-radius:14px; margin-bottom:10px;">
+          <img src="${esc((p.photos && p.photos[0]) || PHOTO_POOL[0])}" alt="${esc(p.title)}" />
+        </div>
         <div class="ios-group">
           <div class="ios-row"><span class="ios-row-text"><strong>الموقع</strong><small>${esc(p.city)} — حي ${esc(p.district)}، ${esc(p.street)}</small></span><span class="badge ink">${esc(p.status)}</span></div>
           <div class="ios-row"><span class="ios-row-text"><strong>المساحة والصك</strong><small><span class="num">${esc(p.area)}</span> • ${esc(p.deedType)} (${esc(p.ownershipDoc)})</small></span></div>
@@ -2238,7 +2405,7 @@
       `);
     }
 
-    // iOS Bottom Sheet: Share & Export (PDF with Mufakkirah branding + Web Page)
+    // iOS Bottom Sheet: Share & Export (PDF with Mufakkirah branding + property cover photo + Web Page)
     function openShareSheet(id) {
       const p = state.properties.find(x => x.id === id);
       if (!p) return;
@@ -2251,9 +2418,12 @@
             </div>
             <img src="assets/logo.png" alt="المفكرة العقارية" style="height:22px; width:auto;" />
           </div>
-          <strong style="font-size:13px; display:block; margin-bottom:3px;">${esc(p.title)}</strong>
-          <div style="font-size:11.5px; color:var(--ink-2);">
-            ${esc(p.city)} — ${esc(p.district)} • <span class="num">${esc(p.area)}</span> • ${esc(p.deedType)}
+          <div style="display:flex; gap:10px; align-items:center;">
+            <img src="${esc((p.photos && p.photos[0]) || PHOTO_POOL[0])}" alt="${esc(p.title)}" style="width:66px; height:48px; border-radius:9px; object-fit:cover; flex-shrink:0;" />
+            <div style="min-width:0;">
+              <strong style="font-size:12.5px; display:block; margin-bottom:2px;">${esc(p.title)}</strong>
+              <div style="font-size:11px; color:var(--ink-2);">${esc(p.city)} — ${esc(p.district)} • <span class="num">${esc(p.area)}</span></div>
+            </div>
           </div>
         </div>
 
@@ -2397,19 +2567,306 @@
               </div>`).join("")}` : ""}`;
       }
 
+      const photos = (p.photos && p.photos.length) ? p.photos : [PHOTO_POOL[0]];
+      const activeIdx = Math.min(p.activePhoto || 0, photos.length - 1);
       return `
         <div class="fade-in">
-          <div class="m-card" style="padding:12px 14px;">
-            <div class="row">
-              <strong style="font-size:13.5px;">${esc(p.title)}</strong>
-              <span class="badge ink">${esc(p.status)}</span>
+          <div class="prop-gallery">
+            <div class="prop-gallery-main">
+              <img src="${esc(photos[activeIdx])}" alt="${esc(p.title)}" />
+              <div class="prop-cover-top">
+                <span class="glass-pill">${esc(p.status)}</span>
+                <span class="glass-pill num">${activeIdx + 1} / ${photos.length}</span>
+              </div>
             </div>
+            <div class="thumb-strip">
+              ${photos.map((src, pi) => `<button type="button" class="thumb-item ${pi === activeIdx ? "active" : ""}" onclick="setPropActivePhoto(${p.id}, ${pi})"><img src="${esc(src)}" alt="صورة ${pi + 1}" /></button>`).join("")}
+              <button type="button" class="thumb-add" onclick="addPropPhoto(${p.id})">+ صورة</button>
+            </div>
+          </div>
+          <div class="m-card" style="padding:11px 14px;">
+            <strong style="font-size:13.5px;">${esc(p.title)}</strong>
           </div>
           <div class="ios-seg">
             ${tabs.map(t => `<button class="ios-seg-btn ${state.propTab === t.k ? "active" : ""}" onclick="state.propTab='${t.k}'; renderPhone();">${t.l}</button>`).join("")}
           </div>
           ${content}
         </div>`;
+    }
+
+    function setPropActivePhoto(propId, idx) {
+      const p = state.properties.find(x => x.id === propId);
+      if (!p) return;
+      p.activePhoto = idx;
+      renderPhone();
+    }
+
+    function addPropPhoto(propId) {
+      const p = state.properties.find(x => x.id === propId);
+      if (!p) return;
+      if (!p.photos) p.photos = [];
+      p.photos.push(PHOTO_POOL[p.photos.length % PHOTO_POOL.length]);
+      p.activePhoto = p.photos.length - 1;
+      p.logs.unshift("إضافة صورة جديدة للعقار");
+      showToast("تمت إضافة صورة للعقار");
+      renderPhone();
+    }
+
+    // ==================== SMART PASTE FAB (لصق ذكي بحسب النوع) ====================
+    function analyzeSmartPaste(raw) {
+      const text = String(raw || "").trim();
+      const phoneMatch = text.match(/05\d{8}/);
+      const phone = phoneMatch ? phoneMatch[0] : "";
+      const hasUrl = /https?:\/\/|maps\.|goo\.gl/i.test(text);
+      const hasPropWords = /(فيلا|عمارة|أرض|مستودع|محل|مساحة|صك|حي\s|شارع)/i.test(text);
+
+      // Extract name for client
+      const firstPart = text.split(/[—\-–\n]/)[0] || "";
+      const name = firstPart.replace(/05\d{8}/g, "").trim() || "عميل جديد";
+      const existingClient = phone ? state.clients.find(c => c.phone === phone) : null;
+
+      // Extract basic property fields
+      const districtMatch = text.match(/حي\s+([^\s،\-—]+)/);
+      const areaMatch = text.match(/(\d+\s*م²?)/);
+      const streetMatch = text.match(/شارع\s+(\d+\s*م?)/);
+      const natureMatch = state.config.natures.find(n => text.includes(n));
+      const deedMatch = state.config.ownershipDocs.find(d => text.includes(d));
+
+      let detected = "property";
+      if (phone && !hasPropWords && !hasUrl) detected = "client";
+      else if (phone && !hasUrl && text.length < 70) detected = "client";
+
+      return {
+        text, phone, name, existingClient, hasUrl,
+        detected,
+        extractedProp: {
+          district: districtMatch ? districtMatch[1] : "النرجس",
+          area: areaMatch ? areaMatch[1] : "450 م²",
+          streetWidth: streetMatch ? streetMatch[1] : "20م",
+          nature: natureMatch || state.config.natures[0] || "فيلا",
+          ownershipDoc: deedMatch || state.config.ownershipDocs[0] || "صك إلكتروني"
+        }
+      };
+    }
+
+    function openSmartPasteSheet() {
+      renderSmartPasteSheet();
+    }
+
+    function setPastePreset(preset) {
+      if (preset === "photos") {
+        state.paste.kind = "photos";
+        state.paste.photos = ["assets/prop-villa.jpg", "assets/prop-interior.jpg"];
+      } else if (preset === "existingClient") {
+        state.paste.kind = "text";
+        state.paste.overrideType = "auto";
+        state.paste.rawText = "سعد العتيبي 0508812341 — يرغب بمعاينة فيلا الملقا";
+      } else if (preset === "newClient") {
+        state.paste.kind = "text";
+        state.paste.overrideType = "auto";
+        state.paste.rawText = "ماجد الشهري 0557788991 — يبحث عن فيلا شمال الرياض";
+      } else if (preset === "property") {
+        state.paste.kind = "text";
+        state.paste.overrideType = "auto";
+        state.paste.rawText = "فيلا حي النرجس مساحة 450 م² شارع 20م صك إلكتروني https://maps.app.goo.gl/riyadh";
+      }
+      renderSmartPasteSheet();
+    }
+
+    function onSmartPasteInput(val) {
+      state.paste.kind = "text";
+      state.paste.rawText = val;
+      renderSmartPasteSheet(true);
+    }
+
+    function renderSmartPasteSheet(keepFocus) {
+      const ps = state.paste;
+      let resultHtml = "";
+
+      if (ps.kind === "photos") {
+        resultHtml = `
+          <div class="ios-sec-label"><span>تم التعرف تلقائياً</span><span class="badge purple">صور عقار (${ps.photos.length})</span></div>
+          <div class="m-card" style="padding:10px;">
+            <div class="thumb-strip" style="padding:0; margin-bottom:10px;">
+              ${ps.photos.map(src => `<div class="thumb-item active" style="width:76px; height:54px; cursor:default;"><img src="${esc(src)}" alt="صورة ملصقة" /></div>`).join("")}
+            </div>
+            ${state.properties.length ? `
+              <label class="m-label" style="margin-top:0;">اختر عقاراً لإضافة الصور إليه:</label>
+              <div class="row" style="margin-bottom:8px;">
+                <select class="m-select" id="pasteTargetProp" style="flex:1;">
+                  ${state.properties.map(p => `<option value="${p.id}">${esc(p.title)}</option>`).join("")}
+                </select>
+                <button class="m-btn sm" onclick="applyPastePhotosToExisting()">إضافة</button>
+              </div>` : ""}
+            <button class="m-btn accent" onclick="applyPastePhotosToNew()">إنشاء عقار جديد بهذه الصور</button>
+          </div>`;
+      } else {
+        const info = analyzeSmartPaste(ps.rawText);
+        const mode = ps.overrideType === "auto" ? info.detected : ps.overrideType;
+
+        if (!info.text) {
+          resultHtml = `<div class="m-card" style="font-size:12px; color:var(--ink-muted); text-align:center;">الصق نصاً أو رابط موقع أو اختر نموذجاً سريعاً أعلاه.</div>`;
+        } else if (mode === "client") {
+          resultHtml = `
+            <div class="ios-seg">
+              <button class="ios-seg-btn active" onclick="state.paste.overrideType='client'; renderSmartPasteSheet();">تصنيف: عميل</button>
+              <button class="ios-seg-btn" onclick="state.paste.overrideType='property'; renderSmartPasteSheet();">تصنيف: عقار</button>
+            </div>
+            ${info.existingClient ? `
+              <div class="ios-group">
+                <div class="ios-row">
+                  <span class="ios-row-lead"><span class="ios-squircle green">${I.user}</span><span class="ios-row-text"><strong>${esc(info.existingClient.name)}</strong><small class="num">${esc(info.existingClient.phone)} • مجلد ${esc(info.existingClient.folder)}</small></span></span>
+                  <span class="badge green">عميل مسجّل</span>
+                </div>
+              </div>
+              <div class="row">
+                ${state.properties.length ? `<button class="m-btn" style="flex:1;" onclick="applyPasteLinkExistingClient(${info.existingClient.id})">ربطه بعقار + تذكير</button>` : ""}
+                <button class="m-btn secondary sm" onclick="openExistingClientInCrm(${info.existingClient.id})">فتح في العملاء</button>
+              </div>
+            ` : `
+              <div class="ios-group">
+                <div class="ios-row">
+                  <span class="ios-row-lead"><span class="ios-squircle accent">${I.userPlus}</span><span class="ios-row-text"><strong>${esc(info.name)}</strong><small class="num">${esc(info.phone || "بدون رقم")}</small></span></span>
+                  <span class="badge accent">عميل جديد</span>
+                </div>
+              </div>
+              <button class="m-btn" onclick="applyPasteNewClient()">إضافة كعميل جديد (تحديد مجلد ← معلومات)</button>
+            `}`;
+        } else {
+          const ep = info.extractedProp;
+          resultHtml = `
+            <div class="ios-seg">
+              <button class="ios-seg-btn" onclick="state.paste.overrideType='client'; renderSmartPasteSheet();">تصنيف: عميل</button>
+              <button class="ios-seg-btn active" onclick="state.paste.overrideType='property'; renderSmartPasteSheet();">تصنيف: عقار</button>
+            </div>
+            <div class="ios-group">
+              <div class="ios-row">
+                <span class="ios-row-lead"><span class="ios-squircle ink">${I.building}</span><span class="ios-row-text"><strong>${esc(ep.nature)} — حي ${esc(ep.district)}</strong><small><span class="num">${esc(ep.area)}</span> • شارع ${esc(ep.streetWidth)} • ${esc(ep.ownershipDoc)}${info.hasUrl ? " • رابط موقع" : ""}</small></span></span>
+                <span class="badge ink">معلومات عقار</span>
+              </div>
+            </div>
+            <button class="m-btn" style="margin-bottom:8px;" onclick="applyPasteNewProperty()">إنشاء عقار جديد بهذه المعلومات</button>
+            ${state.properties.length ? `
+              <div class="row">
+                <select class="m-select" id="pastePropInfoTarget" style="flex:1;">
+                  ${state.properties.map(p => `<option value="${p.id}">${esc(p.title)}</option>`).join("")}
+                </select>
+                <button class="m-btn secondary sm" onclick="applyPasteInfoToExisting()">إرفاق لعقار</button>
+              </div>` : ""}`;
+        }
+      }
+
+      openSheet("اللصق الذكي", `
+        <div class="ios-sec-label"><span>محتوى الحافظة (محاكاة سريعة أو لصق مباشر)</span></div>
+        <div class="row-wrap" style="margin-bottom:10px;">
+          <button class="chip-btn ${ps.kind === "photos" ? "active" : ""}" onclick="setPastePreset('photos')">${I.camera} صور (2)</button>
+          <button class="chip-btn ${ps.kind === "text" && ps.rawText.includes("0508812341") ? "active" : ""}" onclick="setPastePreset('existingClient')">عميل مسجّل</button>
+          <button class="chip-btn ${ps.kind === "text" && ps.rawText.includes("0557788991") ? "active" : ""}" onclick="setPastePreset('newClient')">عميل جديد</button>
+          <button class="chip-btn ${ps.kind === "text" && ps.rawText.includes("النرجس") ? "active" : ""}" onclick="setPastePreset('property')">معلومات عقار</button>
+        </div>
+
+        <div class="ios-group" style="margin-bottom:10px;">
+          <div class="ios-field">
+            <label>أو الصق أي نص / رقم جوال / رابط هنا مباشرة</label>
+            <textarea id="smartPasteInput" rows="2" placeholder="الصق نصاً من واتساب أو الملاحظات..." oninput="onSmartPasteInput(this.value)">${ps.kind === "text" ? esc(ps.rawText) : ""}</textarea>
+          </div>
+        </div>
+
+        ${resultHtml}
+      `);
+
+      if (keepFocus) {
+        const inp = document.getElementById("smartPasteInput");
+        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      }
+    }
+
+    function applyPastePhotosToExisting() {
+      const sel = document.getElementById("pasteTargetProp");
+      if (!sel) return;
+      const p = state.properties.find(x => x.id === Number(sel.value));
+      if (!p) return;
+      p.photos = [...(p.photos || []), ...state.paste.photos];
+      p.activePhoto = p.photos.length - 1;
+      p.logs.unshift(`لصق ${state.paste.photos.length} صور جديدة للعقار`);
+      closeModal();
+      openProp(p.id);
+      showToast(`تمت إضافة ${state.paste.photos.length} صور إلى العقار`);
+    }
+
+    function applyPastePhotosToNew() {
+      resetDraft();
+      state.draft.photos = [...state.paste.photos];
+      state.addStep = 2;
+      closeModal();
+      go("add");
+      showToast("تم تجهيز العقار الجديد بالصور الملصقة");
+    }
+
+    function applyPasteNewClient() {
+      const info = analyzeSmartPaste(state.paste.rawText);
+      closeModal();
+      startAddClientFlow("crm", null);
+      state.addClientFlow.name = info.name;
+      state.addClientFlow.phone = info.phone;
+      state.addClientFlow.notes = info.text;
+      renderPhone();
+      showToast("اختر المجلد ثم راجع بيانات العميل");
+    }
+
+    function openExistingClientInCrm(clientId) {
+      const c = state.clients.find(x => x.id === clientId);
+      closeModal();
+      if (c && state.folders.includes(c.folder)) state.crmFolder = c.folder;
+      go("crm");
+    }
+
+    function applyPasteLinkExistingClient(clientId) {
+      const p = state.properties[0];
+      const c = state.clients.find(x => x.id === clientId);
+      if (!p || !c) return;
+      p.linkedClients.push({ clientId: c.id, status: c.status, reminder: "غداً 4:00 م" });
+      p.logs.unshift(`ربط العميل المسجّل ${c.name} عبر اللصق الذكي`);
+      state.notifications.unshift({
+        id: Date.now(), type: "تذكير",
+        title: `تذكير متابعة ${c.name} — ${p.title} (عبر اللصق الذكي)`,
+        time: "الآن", unread: true
+      });
+      closeModal();
+      state.selectedPropId = p.id;
+      state.propTab = "clients";
+      go("propDetail");
+      showToast(`تم ربط ${c.name} بالعقار وضبط التذكير`);
+    }
+
+    function applyPasteNewProperty() {
+      const info = analyzeSmartPaste(state.paste.rawText);
+      const ep = info.extractedProp;
+      resetDraft();
+      state.draft.locMethod = info.hasUrl ? "لصق رابط قوقل ماب" : "لصق من الواتساب";
+      state.draft.locLabel = `الرياض — حي ${ep.district}`;
+      state.draft.district = ep.district;
+      state.draft.area = ep.area;
+      state.draft.streetsWidth = ep.streetWidth;
+      state.draft.nature = ep.nature;
+      state.draft.ownershipDoc = ep.ownershipDoc;
+      state.addStep = 3;
+      closeModal();
+      go("add");
+      showToast("تم تفريغ معلومات العقار تلقائياً في المرحلة 3");
+    }
+
+    function applyPasteInfoToExisting() {
+      const sel = document.getElementById("pastePropInfoTarget");
+      if (!sel) return;
+      const p = state.properties.find(x => x.id === Number(sel.value));
+      if (!p) return;
+      p.logs.unshift(`لصق معلومات إضافية: ${state.paste.rawText.slice(0, 48)}`);
+      closeModal();
+      state.selectedPropId = p.id;
+      state.propTab = "board";
+      go("propDetail");
+      showToast("تم إرفاق المعلومات بسجل العقار");
     }
 
     // iOS Bottom Sheet: Link Client + Reminder
@@ -3009,7 +3466,12 @@
                 <tbody>
                   ${list.length ? list.map(p => `
                     <tr>
-                      <td><strong>${esc(p.title)}</strong><div style="font-size:11px; color:var(--ink-muted);">${esc(p.purpose)}</div></td>
+                      <td>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                          <img src="${esc((p.photos && p.photos[0]) || PHOTO_POOL[0])}" alt="${esc(p.title)}" style="width:46px; height:34px; border-radius:7px; object-fit:cover; flex-shrink:0;" />
+                          <div><strong>${esc(p.title)}</strong><div style="font-size:11px; color:var(--ink-muted);">${esc(p.purpose)}</div></div>
+                        </div>
+                      </td>
                       <td>${esc(p.city)} — ${esc(p.district)}<div class="num" style="font-size:11px; color:var(--ink-muted);">${esc(p.area)}</div></td>
                       <td>${esc(p.deedType)} • ${esc(p.ownershipDoc)}</td>
                       <td>
