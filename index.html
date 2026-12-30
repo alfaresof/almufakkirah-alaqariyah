@@ -1278,6 +1278,291 @@
       place-items: center;
     }
 
+    /* ==================== NATIVE iOS SYSTEM UI (SHARE, ALERT, APPLE AUTH, PHOTOS) ==================== */
+    .pm-sheet.ios-sys {
+      background: #f2f2f7;
+      padding: 8px 14px 22px;
+    }
+    .ios-share-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 0.5px solid rgba(60, 60, 67, 0.14);
+    }
+    .ios-share-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 0.5px solid rgba(0, 0, 0, 0.08);
+      background: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .ios-share-meta { flex: 1; min-width: 0; }
+    .ios-share-meta strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1c1c1e;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ios-share-meta small {
+      display: block;
+      font-size: 11px;
+      color: #636366;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ios-sys-close {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(118, 118, 128, 0.16);
+      color: #3c3c43;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .ios-share-strip {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 4px 2px 12px;
+      margin-bottom: 10px;
+      border-bottom: 0.5px solid rgba(60, 60, 67, 0.14);
+      scrollbar-width: none;
+    }
+    .ios-share-strip::-webkit-scrollbar { display: none; }
+    .ios-share-item {
+      border: none;
+      background: transparent;
+      padding: 0;
+      width: 60px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 120ms var(--ease);
+    }
+    .ios-share-item:active { transform: scale(0.93); }
+    .ios-share-item span {
+      font-size: 10.5px;
+      color: #1c1c1e;
+      font-weight: 500;
+      line-height: 1.25;
+      text-align: center;
+      max-width: 62px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ios-share-av-wrap { position: relative; width: 52px; height: 52px; }
+    .ios-share-av-wrap img {
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 0.5px solid rgba(0, 0, 0, 0.08);
+    }
+    .ios-share-av-badge {
+      position: absolute;
+      bottom: -1px;
+      left: -1px;
+      width: 19px;
+      height: 19px;
+      border-radius: 6px;
+      border: 1.5px solid #f2f2f7;
+      display: grid;
+      place-items: center;
+      color: #fff;
+    }
+    .ios-app-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+    .ios-app-icon.airdrop { background: #fff; color: #007aff; border: 0.5px solid rgba(0, 0, 0, 0.08); }
+    .ios-app-icon.wa { background: #25d366; }
+    .ios-app-icon.msg { background: #34c759; }
+    .ios-app-icon.mail { background: #007aff; }
+    .ios-app-icon.notes { background: linear-gradient(180deg, #ffd60a 0 32%, #fff 32% 100%); color: #1c1c1e; border: 0.5px solid rgba(0, 0, 0, 0.1); }
+    .ios-app-icon.files { background: #fff; color: #007aff; border: 0.5px solid rgba(0, 0, 0, 0.08); }
+
+    .ios-sys-list {
+      background: #fff;
+      border-radius: 13px;
+      overflow: hidden;
+      margin-bottom: 4px;
+    }
+    .ios-sys-act {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #1c1c1e;
+      cursor: pointer;
+      position: relative;
+    }
+    .ios-sys-act:active { background: #e5e5ea; }
+    .ios-sys-act + .ios-sys-act::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      inset-inline-start: 14px;
+      inset-inline-end: 0;
+      height: 0.5px;
+      background: rgba(60, 60, 67, 0.14);
+    }
+
+    /* Native iOS Center Alert Dialog (UIAlertController) */
+    .ios-alert-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.36);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 40;
+    }
+    .ios-alert-backdrop.open { display: flex; animation: fadeOverlay 160ms var(--ease); }
+    .ios-alert-box {
+      width: 274px;
+      max-width: 100%;
+      background: rgba(248, 248, 250, 0.96);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-radius: 14px;
+      overflow: hidden;
+      text-align: center;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
+      animation: iosAlertPop 180ms var(--ease);
+    }
+    @keyframes iosAlertPop {
+      from { opacity: 0; transform: scale(1.08); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .ios-alert-body { padding: 18px 16px 15px; }
+    .ios-alert-body h4 { font-size: 15.5px; font-weight: 700; color: #1c1c1e; margin-bottom: 5px; }
+    .ios-alert-body p { font-size: 12.5px; color: #3c3c43; line-height: 1.5; }
+    .ios-alert-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 0.5px solid rgba(60, 60, 67, 0.22);
+    }
+    .ios-alert-btn {
+      border: none;
+      background: transparent;
+      padding: 11px 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: #007aff;
+      cursor: pointer;
+    }
+    .ios-alert-btn:active { background: rgba(0, 0, 0, 0.06); }
+    .ios-alert-btn + .ios-alert-btn { border-inline-start: 0.5px solid rgba(60, 60, 67, 0.22); }
+    .ios-alert-btn.destructive { color: #ff3b30; font-weight: 700; }
+
+    /* Native iOS Photo Picker Grid (PHPickerViewController) */
+    .ios-picker-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .ios-blue-btn {
+      border: none;
+      background: transparent;
+      color: #007aff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+    .ios-blue-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .ios-photo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .ios-photo-cell {
+      position: relative;
+      aspect-ratio: 1;
+      border: none;
+      padding: 0;
+      background: #e5e5ea;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .ios-photo-cell img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 140ms var(--ease); }
+    .ios-photo-cell.selected img { transform: scale(0.94); border-radius: 6px; }
+    .ios-photo-check {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1.5px solid #fff;
+      background: rgba(0, 0, 0, 0.25);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+    .ios-photo-cell.selected .ios-photo-check { background: #007aff; border-color: #fff; }
+
+    /* Native iOS Apple / Google System Auth Sheet */
+    .ios-faceid-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #007aff;
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .ios-faceid-btn:active { opacity: 0.86; }
+
     /* iOS Dynamic Island Toast Pill */
     .toast {
       position: absolute;
@@ -1615,6 +1900,11 @@
             <div class="phone-modal" id="phoneModal" onclick="if(event.target===this) closeModal()">
               <div class="pm-sheet" id="phoneModalBody"></div>
             </div>
+
+            <!-- Native iOS Center Alert Overlay (UIAlertController) -->
+            <div class="ios-alert-backdrop" id="iosAlert" onclick="if(event.target===this) closeIosAlert()">
+              <div class="ios-alert-box" id="iosAlertBox"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -1706,6 +1996,8 @@
       loginStep: 1,
       regStep: 1,
       addStep: 1,
+      addDonePage: "hub",
+      lastAddedPropId: null,
       listingView: "map",
       listingFilter: "الكل",
       selectedPropId: null,
@@ -1884,7 +2176,9 @@
 
     // Native iOS Bottom Sheet with grabber handle & dismiss button
     function openSheet(title, bodyHtml) {
-      document.getElementById("phoneModalBody").innerHTML = `
+      const box = document.getElementById("phoneModalBody");
+      box.className = "pm-sheet";
+      box.innerHTML = `
         <div class="sheet-grabber" aria-hidden="true"></div>
         <div class="sheet-head">
           <h4>${esc(title)}</h4>
@@ -1894,7 +2188,254 @@
       `;
       document.getElementById("phoneModal").classList.add("open");
     }
+
+    function openSystemSheet(innerHtml) {
+      const box = document.getElementById("phoneModalBody");
+      box.className = "pm-sheet ios-sys";
+      box.innerHTML = `<div class="sheet-grabber" aria-hidden="true"></div>${innerHtml}`;
+      document.getElementById("phoneModal").classList.add("open");
+    }
+
     function closeModal() { document.getElementById("phoneModal").classList.remove("open"); }
+
+    // Native iOS Center Alert Dialog (UIAlertController)
+    let _iosAlertConfirm = null;
+    function openIosAlert({ title, message, confirmLabel = "تأكيد", cancelLabel = "إلغاء", destructive = false, onConfirm }) {
+      _iosAlertConfirm = onConfirm || null;
+      document.getElementById("iosAlertBox").innerHTML = `
+        <div class="ios-alert-body">
+          <h4>${esc(title)}</h4>
+          <p>${esc(message)}</p>
+        </div>
+        <div class="ios-alert-btns">
+          <button type="button" class="ios-alert-btn" onclick="closeIosAlert()">${esc(cancelLabel)}</button>
+          <button type="button" class="ios-alert-btn ${destructive ? "destructive" : ""}" onclick="confirmIosAlert()">${esc(confirmLabel)}</button>
+        </div>
+      `;
+      document.getElementById("iosAlert").classList.add("open");
+    }
+    function closeIosAlert() {
+      _iosAlertConfirm = null;
+      document.getElementById("iosAlert").classList.remove("open");
+    }
+    function confirmIosAlert() {
+      const fn = _iosAlertConfirm;
+      closeIosAlert();
+      if (typeof fn === "function") fn();
+    }
+
+    // ==================== NATIVE iOS SHARE SHEET (UIActivityViewController) ====================
+    const IOS_APP_ICONS = {
+      airdrop: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5.5 16.5a8.5 8.5 0 1 1 13 0"/><path d="M8.5 14.5a5 5 0 1 1 7 0"/><circle cx="12" cy="13" r="1.5" fill="currentColor" stroke="none"/></svg>`,
+      wa: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-5.1A8.5 8.5 0 1 1 21 11.5z"/><path d="M9.5 9.5c.3 1.7 1.8 3.2 3.5 3.5"/></svg>`,
+      msg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.5 3 2 6.8 2 11.5c0 2.5 1.3 4.8 3.4 6.3L4 21l3.9-1.4c1.3.4 2.7.6 4.1.6 5.5 0 10-3.8 10-8.7C22 6.8 17.5 3 12 3z"/></svg>`,
+      mail: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>`,
+      notes: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="6" y1="12" x2="18" y2="12"/><line x1="6" y1="16" x2="15" y2="16"/></svg>`,
+      files: `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 7a2 2 0 0 1 2-2h4.2l2 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>`,
+      faceid: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9v2M15 9v2M12 9v4h-1M9 15a4 4 0 0 0 6 0"/></svg>`
+    };
+
+    let _shareCtx = { kind: "property", propId: null, format: "pdf", title: "", subtitle: "", thumb: "" };
+
+    function setShareFormat(fmt) {
+      _shareCtx.format = fmt;
+      renderNativeIosShareSheet();
+    }
+
+    function completeNativeShare(channel) {
+      const ctx = _shareCtx;
+      const fmtLabel = ctx.format === "web" ? "رابط صفحة العقار" : (ctx.format === "excel" ? "ملف Excel" : "ملف PDF بالمطبوعات");
+      if (ctx.kind === "property" && ctx.propId) {
+        const p = state.properties.find(x => x.id === ctx.propId);
+        if (p) p.logs.unshift(`مشاركة (${fmtLabel}) عبر ${channel}`);
+      }
+      closeModal();
+      showToast(`تمت مشاركة ${fmtLabel} عبر ${channel}`);
+      if (state.screen === "propDetail") renderPhone();
+    }
+
+    function completeNativeShareClient(clientId) {
+      const c = state.clients.find(x => x.id === clientId);
+      completeNativeShare(c ? c.name : "عميل");
+    }
+
+    function renderNativeIosShareSheet() {
+      const ctx = _shareCtx;
+      const p = ctx.propId ? state.properties.find(x => x.id === ctx.propId) : null;
+      let title = ctx.title;
+      let sub = ctx.subtitle;
+      let thumbHtml = `<div class="ios-share-thumb">${I.file}</div>`;
+      let formatSwitch = "";
+
+      if (ctx.kind === "property" && p) {
+        title = p.title;
+        sub = ctx.format === "web"
+          ? `mufakkirah.sa/b/${state.broker.fal}/p/${p.id}`
+          : `PDF بالمطبوعات • ${state.broker.entity} • 1.4 MB`;
+        thumbHtml = `<img class="ios-share-thumb" src="${esc((p.photos && p.photos[0]) || PHOTO_POOL[0])}" alt="${esc(p.title)}" />`;
+        if (state.flags.webSharePage) {
+          formatSwitch = `
+            <div class="ios-seg" style="margin-bottom:10px; background:rgba(118,118,128,0.14);">
+              <button type="button" class="ios-seg-btn ${ctx.format === "pdf" ? "active" : ""}" onclick="setShareFormat('pdf')">ملف PDF بالمطبوعات</button>
+              <button type="button" class="ios-seg-btn ${ctx.format === "web" ? "active" : ""}" onclick="setShareFormat('web')">رابط صفحة العقار</button>
+            </div>`;
+        }
+      } else if (ctx.kind === "report") {
+        title = `تقرير ${state.reportType} — ${state.broker.entity}`;
+        sub = ctx.format === "excel" ? "جدول Excel (.xlsx) • 420 KB" : "ملف PDF بالمطبوعات • 980 KB";
+        thumbHtml = `<div class="ios-share-thumb" style="background:${ctx.format === "excel" ? "var(--green-bg)" : "var(--ink)"}; color:${ctx.format === "excel" ? "var(--green)" : "#fff"};">${ctx.format === "excel" ? I.table : I.file}</div>`;
+        formatSwitch = `
+          <div class="ios-seg" style="margin-bottom:10px; background:rgba(118,118,128,0.14);">
+            <button type="button" class="ios-seg-btn ${ctx.format === "pdf" ? "active" : ""}" onclick="setShareFormat('pdf')">ملف PDF بالمطبوعات</button>
+            <button type="button" class="ios-seg-btn ${ctx.format === "excel" ? "active" : ""}" onclick="setShareFormat('excel')">جدول Excel</button>
+          </div>`;
+      }
+
+      const contacts = state.clients.slice(0, 4);
+      openSystemSheet(`
+        <div class="ios-share-head">
+          ${thumbHtml}
+          <div class="ios-share-meta">
+            <strong>${esc(title)}</strong>
+            <small class="num">${esc(sub)}</small>
+          </div>
+          <button type="button" class="ios-sys-close" aria-label="إغلاق" onclick="closeModal()">×</button>
+        </div>
+
+        ${formatSwitch}
+
+        <!-- Row 1: iOS AirDrop + Suggested Contacts -->
+        <div class="ios-share-strip">
+          <button type="button" class="ios-share-item" onclick="completeNativeShare('AirDrop')">
+            <span class="ios-app-icon airdrop" style="border-radius:999px;">${IOS_APP_ICONS.airdrop}</span>
+            <span>AirDrop</span>
+          </button>
+          ${contacts.map((c, idx) => `
+            <button type="button" class="ios-share-item" onclick="completeNativeShareClient(${c.id})">
+              <span class="ios-share-av-wrap">
+                <img src="${esc(c.avatar || CLIENT_AVATARS[0])}" alt="${esc(c.name)}" />
+                <span class="ios-share-av-badge" style="background:${idx % 2 === 0 ? "#25d366" : "#34c759"};">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9"/></svg>
+                </span>
+              </span>
+              <span>${esc(c.name)}</span>
+            </button>`).join("")}
+        </div>
+
+        <!-- Row 2: Native iOS Share Target Apps -->
+        <div class="ios-share-strip">
+          <button type="button" class="ios-share-item" onclick="completeNativeShare('واتساب')">
+            <span class="ios-app-icon wa">${IOS_APP_ICONS.wa}</span>
+            <span>واتساب</span>
+          </button>
+          <button type="button" class="ios-share-item" onclick="completeNativeShare('الرسائل')">
+            <span class="ios-app-icon msg">${IOS_APP_ICONS.msg}</span>
+            <span>الرسائل</span>
+          </button>
+          <button type="button" class="ios-share-item" onclick="completeNativeShare('البريد')">
+            <span class="ios-app-icon mail">${IOS_APP_ICONS.mail}</span>
+            <span>البريد</span>
+          </button>
+          <button type="button" class="ios-share-item" onclick="completeNativeShare('الملاحظات')">
+            <span class="ios-app-icon notes">${IOS_APP_ICONS.notes}</span>
+            <span>الملاحظات</span>
+          </button>
+          <button type="button" class="ios-share-item" onclick="completeNativeShare('الملفات')">
+            <span class="ios-app-icon files">${IOS_APP_ICONS.files}</span>
+            <span>الملفات</span>
+          </button>
+        </div>
+
+        <!-- Row 3: Native iOS System Actions -->
+        <div class="ios-sys-list">
+          <button type="button" class="ios-sys-act" onclick="completeNativeShare('الحافظة (نسخ)')">
+            <span>${ctx.format === "web" ? "نسخ الرابط" : "نسخ الملف"}</span>
+            ${I.clipboard}
+          </button>
+          <button type="button" class="ios-sys-act" onclick="completeNativeShare('حفظ في الملفات')">
+            <span>حفظ في الملفات</span>
+            ${I.folder}
+          </button>
+          <button type="button" class="ios-sys-act" onclick="completeNativeShare('طباعة AirPrint')">
+            <span>طباعة</span>
+            ${I.file}
+          </button>
+        </div>
+      `);
+    }
+
+    // ==================== NATIVE iOS PHOTO PICKER (PHPickerViewController) ====================
+    let _photoPicker = { target: "draft", propId: null, selected: [] };
+
+    function openIosPhotoPicker(target, propId) {
+      if (target === "draft") captureDraftStep3();
+      _photoPicker = { target, propId: propId || null, selected: [0] };
+      renderIosPhotoPicker();
+    }
+
+    function togglePickerPhoto(idx) {
+      const pos = _photoPicker.selected.indexOf(idx);
+      if (pos >= 0) _photoPicker.selected.splice(pos, 1);
+      else _photoPicker.selected.push(idx);
+      renderIosPhotoPicker();
+    }
+
+    function confirmIosPhotoPicker() {
+      const library = [
+        "assets/prop-building.jpg", "assets/prop-villa.jpg", "assets/prop-interior.jpg",
+        "assets/prop-villa.jpg", "assets/prop-interior.jpg", "assets/prop-building.jpg"
+      ];
+      const picked = _photoPicker.selected.map(i => library[i]).filter(Boolean);
+      if (!picked.length) return;
+      if (_photoPicker.target === "draft") {
+        state.draft.photos.push(...picked);
+      } else if (_photoPicker.target === "prop" && _photoPicker.propId) {
+        const p = state.properties.find(x => x.id === _photoPicker.propId);
+        if (p) {
+          p.photos = [...(p.photos || []), ...picked];
+          p.activePhoto = p.photos.length - 1;
+          p.logs.unshift(`إضافة ${picked.length} صور من مكتبة الصور`);
+        }
+      }
+      closeModal();
+      showToast(`تمت إضافة ${picked.length} صورة من مكتبة الآيفون`);
+      renderPhone();
+    }
+
+    function renderIosPhotoPicker() {
+      const library = [
+        { src: "assets/prop-building.jpg", label: "واجهة العمارة" },
+        { src: "assets/prop-villa.jpg", label: "فيلا حديثة" },
+        { src: "assets/prop-interior.jpg", label: "صالة داخلية" },
+        { src: "assets/prop-villa.jpg", label: "مدخل خارجي" },
+        { src: "assets/prop-interior.jpg", label: "تشطيب داخلي" },
+        { src: "assets/prop-building.jpg", label: "لقطة جانبية" }
+      ];
+      const cnt = _photoPicker.selected.length;
+      openSystemSheet(`
+        <div class="ios-picker-bar">
+          <button type="button" class="ios-blue-btn" onclick="closeModal()">إلغاء</button>
+          <strong style="font-size:14px; color:#1c1c1e;">مكتبة الصور</strong>
+          <button type="button" class="ios-blue-btn" style="font-weight:700;" ${cnt ? "" : "disabled"} onclick="confirmIosPhotoPicker()">إضافة${cnt ? ` (${cnt})` : ""}</button>
+        </div>
+        <div class="ios-seg" style="margin-bottom:10px; background:rgba(118,118,128,0.14);">
+          <button type="button" class="ios-seg-btn active">الصور</button>
+          <button type="button" class="ios-seg-btn" onclick="showToast('ألبوم: عقارات الرياض')">الألبومات</button>
+        </div>
+        <div class="ios-photo-grid">
+          ${library.map((item, idx) => {
+            const selIdx = _photoPicker.selected.indexOf(idx);
+            const isSel = selIdx >= 0;
+            return `
+              <button type="button" class="ios-photo-cell ${isSel ? "selected" : ""}" onclick="togglePickerPhoto(${idx})" aria-label="${esc(item.label)}">
+                <img src="${esc(item.src)}" alt="${esc(item.label)}" />
+                <span class="ios-photo-check num">${isSel ? selIdx + 1 : ""}</span>
+              </button>`;
+          }).join("")}
+        </div>
+        <div style="text-align:center; font-size:11px; color:#636366;">اختر صورة أو أكثر من ألبوم الكاميرا لإرفاقها بالعقار</div>
+      `);
+    }
 
     function statusMeta(st) {
       if (st === "red") return { label: "أحمر: مؤجر / مباع", cls: "red" };
@@ -1974,6 +2515,7 @@
     function startAddFlow() {
       resetDraft();
       state.addStep = 1;
+      state.addDonePage = "hub";
       go("add");
     }
 
@@ -2227,6 +2769,54 @@
     }
 
     function socialAuth(provider, mode) {
+      const actionTxt = mode === "login" ? "تسجيل الدخول" : "إنشاء حساب";
+      if (provider === "Apple") {
+        openSystemSheet(`
+          <div class="ios-share-head" style="border-bottom:none; padding-bottom:4px; margin-bottom:8px;">
+            <span style="display:inline-flex; align-items:center; gap:6px; font-size:15px; font-weight:700; color:#1c1c1e;">${I.apple} Apple Account</span>
+            <span style="flex:1;"></span>
+            <button type="button" class="ios-sys-close" aria-label="إغلاق" onclick="closeModal()">×</button>
+          </div>
+          <div style="text-align:center; padding:4px 0 12px;">
+            <img src="assets/logo.png" alt="المفكرة العقارية" style="height:30px; width:auto; margin:0 auto 8px; display:block;" />
+            <div style="font-size:13px; color:#3c3c43;">${actionTxt} في <strong>المفكرة العقارية</strong> باستخدام حساب Apple</div>
+          </div>
+          <div class="ios-sys-list" style="margin-bottom:14px;">
+            <div class="ios-sys-act" style="cursor:default;">
+              <div><strong style="display:block; font-size:13px;">الاسم</strong><small style="color:#636366; font-size:11.5px;">عبدالله السبيعي</small></div>
+              <span style="color:#007aff; font-size:12px; font-weight:600;">مشاركة</span>
+            </div>
+            <div class="ios-sys-act" style="cursor:default;">
+              <div><strong style="display:block; font-size:13px;">البريد الإلكتروني</strong><small class="num" style="color:#636366; font-size:11.5px;">a***@privaterelay.appleid.com</small></div>
+              <span style="color:#007aff; font-size:12px; font-weight:600;">إخفاء بريدي</span>
+            </div>
+          </div>
+          <button type="button" class="ios-faceid-btn" onclick="completeSocialAuth('Apple', '${mode}')">${IOS_APP_ICONS.faceid} المتابعة باستخدام Face ID</button>
+        `);
+        return;
+      }
+      openSystemSheet(`
+        <div class="ios-share-head" style="padding-bottom:10px;">
+          <span style="display:inline-flex; align-items:center; gap:7px; font-size:14.5px; font-weight:700; color:#1c1c1e;">${I.google} اختيار حساب Google</span>
+          <span style="flex:1;"></span>
+          <button type="button" class="ios-sys-close" aria-label="إغلاق" onclick="closeModal()">×</button>
+        </div>
+        <div style="font-size:12px; color:#636366; margin-bottom:10px;">للمتابعة إلى <strong>المفكرة العقارية</strong></div>
+        <div class="ios-sys-list" style="margin-bottom:10px;">
+          <button type="button" class="ios-sys-act" onclick="completeSocialAuth('Google', '${mode}')">
+            <span class="ios-row-lead">${clientAvatar({ name: state.broker.name, avatar: CLIENT_AVATARS[0] }, "sm")}<span class="ios-row-text"><strong>${esc(state.broker.name)}</strong><small class="num">a.alsubaie@gmail.com</small></span></span>
+            ${I.chevL}
+          </button>
+          <button type="button" class="ios-sys-act" onclick="completeSocialAuth('Google', '${mode}')">
+            <span class="ios-row-lead"><span class="ios-squircle">${I.userPlus}</span><span class="ios-row-text"><strong>استخدام حساب آخر</strong></span></span>
+            ${I.chevL}
+          </button>
+        </div>
+      `);
+    }
+
+    function completeSocialAuth(provider, mode) {
+      closeModal();
       if (mode === "login") {
         state.loginStep = 1;
         go("dashboard");
@@ -2461,6 +3051,7 @@
 
     function goAddStep(nextStep) {
       if (state.addStep === 3) captureDraftStep3();
+      if (nextStep === 5) state.addDonePage = "hub";
       state.addStep = nextStep;
       renderPhone();
     }
@@ -2484,7 +3075,7 @@
           ${stepLabels.map((l, i) => {
             const idx = i + 1;
             const cls = idx === state.addStep ? "active" : (idx < state.addStep ? "done" : "");
-            return `<button type="button" class="p-step ${cls}" onclick="if(${idx}<5) goAddStep(${idx})">${l}</button>`;
+            return `<button type="button" class="p-step ${cls}" onclick="goAddStep(${idx})">${l}</button>`;
           }).join("")}
         </div>`;
 
@@ -2653,14 +3244,154 @@
           </div>`;
       }
 
+      const created = state.properties.find(x => x.id === state.lastAddedPropId) || state.properties[0];
+      if (!created) {
+        return bar + `
+          <div class="m-card fade-in" style="text-align:center; padding:30px 16px;">
+            <div class="ios-squircle green" style="width:54px; height:54px; border-radius:18px; margin:0 auto 12px;">${I.check}</div>
+            <h4>تم إضافة العقار بنجاح</h4>
+            <button class="m-btn" style="margin-top:14px;" onclick="go('listings')">الانتقال إلى المعروض</button>
+          </div>`;
+      }
+
+      if (state.addDonePage === "preview") {
+        return bar + `
+          <div class="fade-in">
+            <div class="row" style="margin-bottom:10px;">
+              <button type="button" class="ios-back-btn" onclick="state.addDonePage='hub'; renderPhone();">${I.chevR} العودة لصفحة «تم»</button>
+              <span class="badge accent">معاينة العرض</span>
+            </div>
+
+            <div class="m-card" style="padding:0; overflow:hidden;">
+              <div style="padding:11px 13px; display:flex; align-items:center; justify-content:space-between; border-bottom:0.5px solid var(--line); background:var(--canvas);">
+                <div>
+                  <strong style="font-size:12.5px; display:block;">${esc(state.broker.entity)}</strong>
+                  <span style="font-size:10.5px; color:var(--ink-muted);">${esc(state.broker.branding)} • فال <span class="num">${esc(state.broker.fal)}</span></span>
+                </div>
+                <img src="assets/logo.png" alt="المفكرة العقارية" style="height:22px; width:auto;" />
+              </div>
+              <div class="prop-cover" style="height:132px;">
+                <img src="${esc((created.photos && created.photos[0]) || PHOTO_POOL[0])}" alt="${esc(created.title)}" />
+                <div class="prop-cover-top">
+                  <span class="glass-pill">${esc(created.status)}</span>
+                  <span class="glass-pill">${esc(created.purpose)}</span>
+                </div>
+              </div>
+              <div style="padding:12px 13px;">
+                <strong style="font-size:14px; display:block; margin-bottom:4px;">${esc(created.title)}</strong>
+                <div style="font-size:11.5px; color:var(--ink-muted); margin-bottom:10px;">${esc(created.city)} — حي ${esc(created.district)}، ${esc(created.street)}</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px;">
+                  <div style="background:var(--canvas); padding:7px 9px; border-radius:9px;"><small style="display:block; font-size:10px; color:var(--ink-muted);">المساحة</small><strong class="num" style="font-size:12px;">${esc(created.area)}</strong></div>
+                  <div style="background:var(--canvas); padding:7px 9px; border-radius:9px;"><small style="display:block; font-size:10px; color:var(--ink-muted);">الواجهة</small><strong style="font-size:12px;">${esc(created.facade)}</strong></div>
+                  <div style="background:var(--canvas); padding:7px 9px; border-radius:9px;"><small style="display:block; font-size:10px; color:var(--ink-muted);">الصك والملكية</small><strong style="font-size:12px;">${esc(created.deedType)} • ${esc(created.ownershipDoc)}</strong></div>
+                  <div style="background:var(--canvas); padding:7px 9px; border-radius:9px;"><small style="display:block; font-size:10px; color:var(--ink-muted);">الشوارع</small><strong class="num" style="font-size:12px;">${esc(created.streetsCount)} (${esc(created.streetsWidth)})</strong></div>
+                </div>
+                ${created.units.length ? `<div class="row-wrap" style="margin-bottom:8px;">${created.units.map(u => `<span class="badge ${statusMeta(u.status).cls} num"><span class="dot"></span>وحدة #${u.num} (${esc(u.deal)})</span>`).join("")}</div>` : ""}
+                ${created.attachments.length ? `<div class="row-wrap">${created.attachments.map(a => `<span class="badge purple">${esc(a)}</span>`).join("")}</div>` : ""}
+              </div>
+            </div>
+
+            <div class="row">
+              <button class="m-btn" style="flex:1;" onclick="openShareSheet(${created.id})">${I.share} مشاركة عبر الآيفون</button>
+              <button class="m-btn secondary sm" onclick="openProp(${created.id})">المتابعة</button>
+            </div>
+          </div>`;
+      }
+
+      if (state.addDonePage === "clients") {
+        const linkedIds = created.linkedClients.map(lc => lc.clientId);
+        return bar + `
+          <div class="fade-in">
+            <div class="row" style="margin-bottom:10px;">
+              <button type="button" class="ios-back-btn" onclick="state.addDonePage='hub'; renderPhone();">${I.chevR} العودة لصفحة «تم»</button>
+              <span class="badge green num">${linkedIds.length} مرتبط</span>
+            </div>
+
+            <div class="ios-sec-label"><span>موعد التذكير للمتابعة</span></div>
+            <div class="ios-group">
+              <div class="ios-field"><label>التذكير الافتراضي عند الربط</label><input id="doneQuickReminder" value="" placeholder="مثال: غداً 4:00 م" /></div>
+            </div>
+
+            <div class="ios-sec-label"><span>ربط سريع من عملائك</span><span class="num">${state.clients.length}</span></div>
+            <div class="ios-group">
+              ${state.clients.map(c => {
+                const isLinked = linkedIds.includes(c.id);
+                return `
+                  <div class="ios-row">
+                    <span class="ios-row-lead">
+                      ${clientAvatar(c)}
+                      <span class="ios-row-text"><strong>${esc(c.name)}</strong><small class="num">${esc(c.phone)} • ${esc(c.folder)}</small></span>
+                    </span>
+                    ${isLinked
+                      ? `<span class="badge green">مرتبط</span>`
+                      : `<button type="button" class="m-btn sm" onclick="quickLinkClientToCreated(${created.id}, ${c.id})">ربط</button>`}
+                  </div>`;
+              }).join("")}
+            </div>
+
+            <button class="m-btn accent" style="margin-bottom:8px;" onclick="startAddClientFlow('propDetail', ${created.id})">${I.userPlus} إضافة عميل جديد وربطه بالعقار</button>
+            <button class="m-btn secondary" onclick="openProp(${created.id})">فتح لوحة متابعة العقار</button>
+          </div>`;
+      }
+
       return bar + `
-        <div class="m-card fade-in" style="text-align:center; padding:30px 16px;">
-          <div class="ios-squircle green" style="width:54px; height:54px; border-radius:18px; margin:0 auto 12px;">${I.check}</div>
-          <h4>تم إضافة العقار بنجاح</h4>
-          <p style="font-size:12px; color:var(--ink-muted); margin:6px 0 18px;">تم حفظ العقار بجميع وحداته ومرفقاته وإدراجه في المعروض.</p>
-          <button class="m-btn" onclick="go('listings')">الانتقال إلى المعروض</button>
-          <button class="m-btn secondary" style="margin-top:8px;" onclick="startAddFlow()">إضافة عقار آخر</button>
+        <div class="fade-in">
+          <div class="m-card" style="text-align:center; padding:20px 14px 16px;">
+            <div class="ios-squircle green" style="width:48px; height:48px; border-radius:16px; margin:0 auto 10px;">${I.check}</div>
+            <h4 style="margin-bottom:4px;">تم إضافة العقار بنجاح</h4>
+            <p style="font-size:12px; color:var(--ink-muted); margin-bottom:12px;">أُدرج العقار في المعروض وجاهز الآن للمشاركة والربط والمتابعة.</p>
+            <div style="display:flex; align-items:center; gap:10px; text-align:right; background:var(--canvas); border:0.5px solid var(--line); border-radius:12px; padding:9px;">
+              <img src="${esc((created.photos && created.photos[0]) || PHOTO_POOL[0])}" alt="${esc(created.title)}" style="width:56px; height:46px; border-radius:9px; object-fit:cover; flex-shrink:0;" />
+              <div style="min-width:0; flex:1;">
+                <strong style="font-size:12.5px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(created.title)}</strong>
+                <div style="font-size:11px; color:var(--ink-muted);">${esc(created.city)} — حي ${esc(created.district)} • <span class="num">${created.units.length} وحدات</span> • <span class="num">${created.attachments.length} مرفقات</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ios-sec-label"><span>صفحات وإجراءات ما بعد الإضافة</span></div>
+          <div class="ios-group">
+            <button class="ios-row clickable" onclick="state.addDonePage='preview'; renderPhone();">
+              <span class="ios-row-lead"><span class="ios-squircle ink">${I.file}</span><span class="ios-row-text"><strong>معاينة صفحة العقار وملف العرض</strong><small>معاينة الترويسة، الصور، المواصفات، والوحدات</small></span></span>
+              ${I.chevL}
+            </button>
+            <button class="ios-row clickable" onclick="openShareSheet(${created.id})">
+              <span class="ios-row-lead"><span class="ios-squircle accent">${I.share}</span><span class="ios-row-text"><strong>مشاركة العقار عبر الآيفون</strong><small>AirDrop، واتساب، ملف PDF بالمطبوعات، أو رابط</small></span></span>
+              ${I.chevL}
+            </button>
+            <button class="ios-row clickable" onclick="state.addDonePage='clients'; renderPhone();">
+              <span class="ios-row-lead"><span class="ios-squircle green">${I.users}</span><span class="ios-row-text"><strong>ربط عملاء مهتمين وتذكير</strong><small>اختيار عميل من CRM أو إضافة عميل جديد</small></span></span>
+              ${I.chevL}
+            </button>
+            <button class="ios-row clickable" onclick="openProp(${created.id})">
+              <span class="ios-row-lead"><span class="ios-squircle purple">${I.building}</span><span class="ios-row-text"><strong>فتح لوحة متابعة العقار</strong><small>متابعة الوحدات، العمليات، والتحديثات الحية</small></span></span>
+              ${I.chevL}
+            </button>
+          </div>
+
+          <div class="row">
+            <button class="m-btn" style="flex:1;" onclick="go('listings')">الانتقال إلى المعروض</button>
+            <button class="m-btn secondary sm" onclick="startAddFlow()">+ عقار آخر</button>
+          </div>
         </div>`;
+    }
+
+    function quickLinkClientToCreated(propId, clientId) {
+      const p = state.properties.find(x => x.id === propId);
+      const c = state.clients.find(x => x.id === clientId);
+      if (!p || !c) return;
+      if (p.linkedClients.some(lc => lc.clientId === c.id)) return;
+      const remInp = document.getElementById("doneQuickReminder");
+      const rem = (remInp && remInp.value.trim()) || "غداً 4:00 م";
+      p.linkedClients.push({ clientId: c.id, status: "مهتم", reminder: rem });
+      p.logs.unshift(`ربط العميل ${c.name} مباشرة بعد الإضافة (${rem})`);
+      state.notifications.unshift({
+        id: Date.now(), type: "تذكير",
+        title: `تذكير متابعة ${c.name} — ${p.title} (${rem})`,
+        time: "الآن", unread: true
+      });
+      showToast(`تم ربط ${c.name} بالعقار وضبط التذكير`);
+      renderPhone();
     }
 
     function selectLocMethod(idx) {
@@ -2708,10 +3439,7 @@
     }
 
     function addDraftPhoto() {
-      captureDraftStep3();
-      const nextImg = PHOTO_POOL[state.draft.photos.length % PHOTO_POOL.length];
-      state.draft.photos.push(nextImg);
-      renderPhone();
+      openIosPhotoPicker("draft", null);
     }
 
     function confirmDraftLocation() {
@@ -2753,6 +3481,8 @@
         logs: ["إضافة العقار للنظام"]
       };
       state.properties.unshift(newProp);
+      state.lastAddedPropId = newProp.id;
+      state.addDonePage = "hub";
       newProp.units.forEach(u => { if (u.status === "amber") pushReserveAlert(u, newProp.title); });
       state.addStep = 5;
       showToast("تم إضافة العقار بنجاح");
@@ -2928,59 +3658,12 @@
       `);
     }
 
-    // iOS Bottom Sheet: Share & Export (PDF with Mufakkirah branding + property cover photo + Web Page)
+    // Native iOS Share Sheet for Property (PDF with branding / Web Page)
     function openShareSheet(id) {
       const p = state.properties.find(x => x.id === id);
       if (!p) return;
-      openSheet("مشاركة وتصدير العقار", `
-        <div class="m-card" style="padding:12px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:0.5px solid var(--line); padding-bottom:8px; margin-bottom:8px;">
-            <div>
-              <strong style="font-size:12.5px; display:block;">${esc(state.broker.entity)}</strong>
-              <span style="font-size:10.5px; color:var(--ink-muted);">${esc(state.broker.branding)} • فال <span class="num">${esc(state.broker.fal)}</span></span>
-            </div>
-            <img src="assets/logo.png" alt="المفكرة العقارية" style="height:22px; width:auto;" />
-          </div>
-          <div style="display:flex; gap:10px; align-items:center;">
-            <img src="${esc((p.photos && p.photos[0]) || PHOTO_POOL[0])}" alt="${esc(p.title)}" style="width:66px; height:48px; border-radius:9px; object-fit:cover; flex-shrink:0;" />
-            <div style="min-width:0;">
-              <strong style="font-size:12.5px; display:block; margin-bottom:2px;">${esc(p.title)}</strong>
-              <div style="font-size:11px; color:var(--ink-2);">${esc(p.city)} — ${esc(p.district)} • <span class="num">${esc(p.area)}</span></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="ios-group">
-          <button class="ios-row clickable" onclick="confirmExportPDF(${p.id})">
-            <span class="ios-row-lead"><span class="ios-squircle ink">${I.file}</span><span class="ios-row-text"><strong>تصدير ملف PDF بالمطبوعات</strong><small>ملف عرض منسّق جاهز للإرسال</small></span></span>
-            ${I.chevL}
-          </button>
-          ${state.flags.webSharePage ? `
-            <button class="ios-row clickable" onclick="confirmCopyWebPage(${p.id})">
-              <span class="ios-row-lead"><span class="ios-squircle accent">${I.globe}</span><span class="ios-row-text"><strong>نسخ رابط صفحة العقار أو الوسيط</strong><small class="num">mufakkirah.sa/b/${esc(state.broker.fal)}/p/${p.id}</small></span></span>
-              ${I.chevL}
-            </button>` : `
-            <div class="ios-row" style="opacity:0.6;">
-              <span class="ios-row-lead"><span class="ios-squircle">${I.globe}</span><span class="ios-row-text"><strong>صفحة العقار أو الوسيط</strong><small>معطّلة حالياً من لوحة تحكم الأدمن</small></span></span>
-            </div>`}
-        </div>
-      `);
-    }
-
-    function confirmExportPDF(id) {
-      const p = state.properties.find(x => x.id === id);
-      if (p) p.logs.unshift("تصدير ملف PDF بالمطبوعات");
-      closeModal();
-      showToast("تم تصدير ملف PDF بهوية المطبوعات");
-      if (state.screen === "propDetail") renderPhone();
-    }
-
-    function confirmCopyWebPage(id) {
-      const p = state.properties.find(x => x.id === id);
-      if (p) p.logs.unshift("مشاركة رابط صفحة العقار أو الوسيط");
-      closeModal();
-      showToast("تم نسخ رابط صفحة العقار");
-      if (state.screen === "propDetail") renderPhone();
+      _shareCtx = { kind: "property", propId: p.id, format: "pdf" };
+      renderNativeIosShareSheet();
     }
 
     function openProp(id) {
@@ -2990,13 +3673,24 @@
     }
 
     function deleteProp(id) {
-      state.properties = state.properties.filter(p => p.id !== id);
-      if (state.selectedPropId === id) {
-        state.selectedPropId = null;
-        if (state.screen === "propDetail") state.screen = "listings";
-      }
-      showToast("تم حذف العقار");
-      renderPhone();
+      const p = state.properties.find(x => x.id === id);
+      if (!p) return;
+      openIosAlert({
+        title: "حذف العقار؟",
+        message: `سيتم إزالة «${p.title}» وجميع وحداته من المعروض نهائياً.`,
+        confirmLabel: "حذف",
+        cancelLabel: "إلغاء",
+        destructive: true,
+        onConfirm: () => {
+          state.properties = state.properties.filter(x => x.id !== id);
+          if (state.selectedPropId === id) {
+            state.selectedPropId = null;
+            if (state.screen === "propDetail") state.screen = "listings";
+          }
+          showToast("تم حذف العقار");
+          renderPhone();
+        }
+      });
     }
 
     function viewPropDetail() {
@@ -3141,14 +3835,7 @@
     }
 
     function addPropPhoto(propId) {
-      const p = state.properties.find(x => x.id === propId);
-      if (!p) return;
-      if (!p.photos) p.photos = [];
-      p.photos.push(PHOTO_POOL[p.photos.length % PHOTO_POOL.length]);
-      p.activePhoto = p.photos.length - 1;
-      p.logs.unshift("إضافة صورة جديدة للعقار");
-      showToast("تمت إضافة صورة للعقار");
-      renderPhone();
+      openIosPhotoPicker("prop", propId);
     }
 
     // ==================== SMART PASTE FAB (لصق ذكي بحسب النوع) ====================
@@ -3189,6 +3876,7 @@
     }
 
     function openSmartPasteSheet() {
+      showToast("المفكرة العقارية لصقت من الحافظة");
       renderSmartPasteSheet();
     }
 
@@ -3825,13 +4513,22 @@
     }
 
     function clearBranding() {
-      state.broker.branding = "بدون مطبوعات";
-      syncPrimaryBrokerToAdmin();
-      showToast("تم حذف المطبوعات");
-      renderPhone();
+      openIosAlert({
+        title: "حذف المطبوعات؟",
+        message: "سيتم إزالة الترويسة والشعار المعتمدين من ملفات PDF المصدّرة.",
+        confirmLabel: "حذف",
+        cancelLabel: "إلغاء",
+        destructive: true,
+        onConfirm: () => {
+          state.broker.branding = "بدون مطبوعات";
+          syncPrimaryBrokerToAdmin();
+          showToast("تم حذف المطبوعات");
+          renderPhone();
+        }
+      });
     }
 
-    // ==================== 8. REPORTS + iOS EXPORT SHEET ====================
+    // ==================== 8. REPORTS + NATIVE iOS SHARE SHEET ====================
     const BROKER_REPORTS = ["العقارات", "الوحدات وحالاتها", "الحجوزات", "المستأجرون والمشترون", "العملاء", "المعروض", "المرفقات"];
 
     function selectBrokerReport(idx) {
@@ -3839,18 +4536,8 @@
     }
 
     function openReportExportSheet() {
-      openSheet(`تصدير تقرير (${state.reportType})`, `
-        <div class="ios-group">
-          <button class="ios-row clickable" onclick="closeModal(); showToast('تم تصدير تقرير (${esc(state.reportType)}) بصيغة PDF بالمطبوعات')">
-            <span class="ios-row-lead"><span class="ios-squircle ink">${I.file}</span><span class="ios-row-text"><strong>تصدير ملف PDF</strong><small>مع ترويسة وشعار ${esc(state.broker.entity)}</small></span></span>
-            ${I.chevL}
-          </button>
-          <button class="ios-row clickable" onclick="closeModal(); showToast('تم تصدير تقرير (${esc(state.reportType)}) بصيغة Excel')">
-            <span class="ios-row-lead"><span class="ios-squircle green">${I.table}</span><span class="ios-row-text"><strong>تصدير جدول Excel (.xlsx)</strong><small>بيانات مفصّلة جاهزة للتحليل</small></span></span>
-            ${I.chevL}
-          </button>
-        </div>
-      `);
+      _shareCtx = { kind: "report", propId: null, format: "pdf" };
+      renderNativeIosShareSheet();
     }
 
     function viewReports() {
