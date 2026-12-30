@@ -1143,7 +1143,7 @@
     .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 
     /* Stepper inside Phone */
-    .p-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 12px; }
+    .p-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 12px; }
     .p-step {
       text-align: center;
       padding: 6px 2px;
@@ -2548,7 +2548,7 @@
           large: "لوحة المتابعة"
         },
         add: {
-          top: `<button class="ios-back-btn" onclick="go('dashboard')">${I.chevR} إلغاء</button><span class="badge ink num">${state.addStep} / 5</span>`,
+          top: `<button class="ios-back-btn" onclick="go('dashboard')">${I.chevR} إلغاء</button><span class="badge ink num">${state.addStep} / 4</span>`,
           large: "إضافة عقار"
         },
         listings: {
@@ -2605,7 +2605,7 @@
       { sc: "login",         ic: I.user,     t: "تسجيل الدخول",         s: "آبل، قوقل، أو رقم الجوال + OTP", run: () => { state.loginStep = 1; go("login"); } },
       { sc: "register",      ic: I.userPlus, t: "إنشاء حساب جديد",      s: "آبل/قوقل أو تعبئة البيانات + فال", run: () => { state.regStep = 1; go("register"); } },
       { sc: "dashboard",     ic: I.home,     t: "لوحة المتابعة الرئيسية", s: "بطاقة الوسيط والمؤشرات السريعة", run: () => go("dashboard") },
-      { sc: "add",           ic: I.plus,     t: "إضافة عقار (5 مراحل)", s: "الموقع، المعلومات، الوحدات، المرفقات", run: () => startAddFlow() },
+      { sc: "add",           ic: I.plus,     t: "إضافة عقار (4 مراحل)", s: "الموقع، المعلومات، الوحدات، تم", run: () => startAddFlow() },
       { sc: "listings",      ic: I.building, t: "المعروض + شيت المشاركة", s: "بطاقات، خريطة، بوتوم شيت للتصدير", run: () => go("listings") },
       { sc: "crm",           ic: I.users,    t: "العملاء (CRM) + شيت الإضافة", s: "مجلدات، ملاحظات، إكسل", run: () => go("crm") },
       { sc: "addClient",     ic: I.folder,   t: "مسار إضافة عميل الموحّد", s: "تحديد مجلد ← ملء المعلومات ← تم", run: () => startAddClientFlow("crm", null) },
@@ -2669,7 +2669,7 @@
 
     function isFullMapScreen() {
       return (state.screen === "listings" && state.listingView === "map")
-        || (state.screen === "add" && state.addStep === 2);
+        || (state.screen === "add" && state.addStep === 1);
     }
 
     function renderPhone() {
@@ -2709,7 +2709,7 @@
         img: "assets/prop-building.jpg",
         badge: "تنظيم العقارات والوحدات",
         title: "مفكرتك العقارية في جيبك",
-        desc: "سجّل عقاراتك ووحداتك وحالاتها اللونية ومرفقاتها بسهولة في 5 خطوات سريعة."
+        desc: "سجّل عقاراتك ووحداتك وحالاتها اللونية ومرفقاتها بسهولة في 4 خطوات سريعة."
       },
       {
         img: "assets/prop-villa.jpg",
@@ -3014,7 +3014,7 @@
           <div class="ios-sec-label"><span>إجراءات سريعة</span></div>
           <div class="ios-group">
             <button class="ios-row clickable" onclick="startAddFlow()">
-              <span class="ios-row-lead"><span class="ios-squircle ink">${I.plus}</span><span class="ios-row-text"><strong>إضافة عقار جديد</strong><small>5 مراحل سريعة مع الوحدات والمرفقات</small></span></span>
+              <span class="ios-row-lead"><span class="ios-squircle ink">${I.plus}</span><span class="ios-row-text"><strong>إضافة عقار جديد</strong><small>تحديد الموقع مباشرة ثم المعلومات والوحدات</small></span></span>
               ${I.chevL}
             </button>
             <button class="ios-row clickable" onclick="startAddClientFlow('crm', null)">
@@ -3050,8 +3050,8 @@
     }
 
     function goAddStep(nextStep) {
-      if (state.addStep === 3) captureDraftStep3();
-      if (nextStep === 5) state.addDonePage = "hub";
+      if (state.addStep === 2) captureDraftStep3();
+      if (nextStep === 4) state.addDonePage = "hub";
       state.addStep = nextStep;
       renderPhone();
     }
@@ -3069,7 +3069,7 @@
 
     function viewAddProperty() {
       const d = state.draft;
-      const stepLabels = ["1. بدء", "2. الموقع", "3. المعلومات", "4. الوحدات", "5. تم"];
+      const stepLabels = ["1. الموقع", "2. المعلومات", "3. الوحدات", "4. تم"];
       const bar = `
         <div class="p-steps">
           ${stepLabels.map((l, i) => {
@@ -3080,16 +3080,6 @@
         </div>`;
 
       if (state.addStep === 1) {
-        return bar + `
-          <div class="m-card fade-in" style="text-align:center; padding:28px 16px;">
-            <div class="ios-squircle ink" style="width:52px; height:52px; border-radius:16px; margin:0 auto 12px;">${I.building}</div>
-            <h4>المرحلة 1: بدء إضافة العقار</h4>
-            <p style="font-size:12px; color:var(--ink-muted); margin:6px 0 18px;">حدد موقع العقار لجلب البيانات تلقائياً ثم استكمل الوحدات والمرفقات.</p>
-            <button class="m-btn" onclick="goAddStep(2)">الانتقال لتحديد الموقع</button>
-          </div>`;
-      }
-
-      if (state.addStep === 2) {
         const methods = getLocationMethods();
         return `
           <div class="fs-map fade-in" style="cursor:crosshair;" onclick="moveDraftPin(event)">
@@ -3108,8 +3098,8 @@
             <!-- Floating Top Controls -->
             <div class="fs-map-top" onclick="event.stopPropagation();">
               <div class="fs-bar">
-                <button type="button" class="fs-pill" onclick="goAddStep(1)">${I.chevR} السابق</button>
-                <span class="fs-pill ink num">تحديد الموقع • 2 / 5</span>
+                <button type="button" class="fs-pill" onclick="go('dashboard')">${I.chevR} إلغاء</button>
+                <span class="fs-pill ink num">تحديد الموقع • 1 / 4</span>
               </div>
               <div class="fs-scroll-chips">
                 ${methods.map((m, idx) => `<button type="button" class="fs-chip ${d.locMethod === m.name ? "active" : ""}" onclick="selectLocMethod(${idx})">${esc(m.name)}</button>`).join("")}
@@ -3131,7 +3121,7 @@
           </div>`;
       }
 
-      if (state.addStep === 3) {
+      if (state.addStep === 2) {
         return bar + `
           <div class="fade-in">
             <div class="ios-sec-label"><span>البيانات التلقائية والموقع</span><span class="badge accent">قابلة للتعديل</span></div>
@@ -3177,13 +3167,13 @@
             </div>
 
             <div class="row">
-              <button class="m-btn secondary sm" onclick="goAddStep(2)">السابق</button>
-              <button class="m-btn" style="flex:1;" onclick="goAddStep(4)">التالي: الوحدات والمرفقات</button>
+              <button class="m-btn secondary sm" onclick="goAddStep(1)">السابق</button>
+              <button class="m-btn" style="flex:1;" onclick="goAddStep(3)">التالي: الوحدات والمرفقات</button>
             </div>
           </div>`;
       }
 
-      if (state.addStep === 4) {
+      if (state.addStep === 3) {
         return bar + `
           <div class="fade-in">
             <div class="ios-sec-label"><span>هل للعقار وحدات؟</span></div>
@@ -3238,7 +3228,7 @@
             </div>
 
             <div class="row">
-              <button class="m-btn secondary sm" onclick="goAddStep(3)">السابق</button>
+              <button class="m-btn secondary sm" onclick="goAddStep(2)">السابق</button>
               <button class="m-btn" style="flex:1;" onclick="finishAddProperty()">حفظ وإضافة العقار</button>
             </div>
           </div>`;
@@ -3448,7 +3438,7 @@
       if (!d.region) d.region = "الرياض";
       if (!d.city) d.city = "الرياض";
       if (!d.district && parts[1]) d.district = parts[1].trim().split("،")[0].replace("حي ", "");
-      goAddStep(3);
+      goAddStep(2);
       showToast("تم جلب بيانات الموقع تلقائياً");
     }
 
@@ -3484,7 +3474,7 @@
       state.lastAddedPropId = newProp.id;
       state.addDonePage = "hub";
       newProp.units.forEach(u => { if (u.status === "amber") pushReserveAlert(u, newProp.title); });
-      state.addStep = 5;
+      state.addStep = 4;
       showToast("تم إضافة العقار بنجاح");
       renderPhone();
     }
@@ -4024,7 +4014,7 @@
     function applyPastePhotosToNew() {
       resetDraft();
       state.draft.photos = [...state.paste.photos];
-      state.addStep = 2;
+      state.addStep = 1;
       closeModal();
       go("add");
       showToast("تم تجهيز العقار الجديد بالصور الملصقة");
@@ -4077,10 +4067,10 @@
       state.draft.streetsWidth = ep.streetWidth;
       state.draft.nature = ep.nature;
       state.draft.ownershipDoc = ep.ownershipDoc;
-      state.addStep = 3;
+      state.addStep = 2;
       closeModal();
       go("add");
-      showToast("تم تفريغ معلومات العقار تلقائياً في المرحلة 3");
+      showToast("تم تفريغ معلومات العقار تلقائياً في المرحلة 2");
     }
 
     function applyPasteInfoToExisting() {
@@ -4772,7 +4762,7 @@
         <div class="fade-in">
           <div class="a-card">
             <h3>إدارة القوائم الديناميكية لنماذج «إضافة العقار»</h3>
-            <p style="font-size:12.5px; color:var(--ink-muted); margin-bottom:12px;">أي تعديل هنا يتحدّث فوراً داخل المرحلة 3 و4 في تطبيق الوسيط العقاري.</p>
+            <p style="font-size:12.5px; color:var(--ink-muted); margin-bottom:12px;">أي تعديل هنا يتحدّث فوراً داخل المرحلة 2 و3 في تطبيق الوسيط العقاري.</p>
             <div class="row-wrap" style="margin-bottom:14px;">
               ${listMeta.map(m => `<button class="chip-btn ${state.adminListKey === m.key ? "active" : ""}" onclick="state.adminListKey='${m.key}'; renderAdmin();">${m.label} (<span class="num">${state.config[m.key].length}</span>)</button>`).join("")}
             </div>
@@ -4910,7 +4900,7 @@
                 <button role="switch" aria-checked="${state.flags.webSharePage}" class="ios-switch ${state.flags.webSharePage ? "on" : ""}" onclick="toggleFlag('webSharePage')"></button>
               </div>
               <div class="flag-row">
-                <div><strong>تحديد الموقع «لصق من الواتساب»</strong><small>إظهار أو إخفاء خيار الواتساب في المرحلة 2</small></div>
+                <div><strong>تحديد الموقع «لصق من الواتساب»</strong><small>إظهار أو إخفاء خيار الواتساب في المرحلة 1</small></div>
                 <button role="switch" aria-checked="${state.flags.whatsappLoc}" class="ios-switch ${state.flags.whatsappLoc ? "on" : ""}" onclick="toggleFlag('whatsappLoc')"></button>
               </div>
               <div class="flag-row">

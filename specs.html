@@ -189,9 +189,9 @@
     }
     .mf-arrow { color: var(--accent); font-weight: 700; }
 
-    /* 5-Stage Interactive Stepper */
+    /* 4-Stage Interactive Stepper */
     .stepper-bar {
-      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px; margin-bottom: 16px;
     }
     .stage-btn {
@@ -347,7 +347,7 @@
       <ul class="nav-list">
         <li><a class="nav-link active" href="#actors">الأدوار والمنظومة</a></li>
         <li><a class="nav-link" href="#register">الأونبوردنق والتسجيل والدخول</a></li>
-        <li><a class="nav-link" href="#add-property">إضافة العقار (5 مراحل)</a></li>
+        <li><a class="nav-link" href="#add-property">إضافة العقار (4 مراحل)</a></li>
         <li><a class="nav-link" href="#listings">المعروض وإدارة العمليات</a></li>
         <li><a class="nav-link" href="#crm">العملاء (CRM)</a></li>
         <li><a class="nav-link" href="#hub">المتابعة، التقارير، الإشعارات، الملف</a></li>
@@ -371,7 +371,7 @@
         </div>
         <div class="hero-kpis">
           <div class="kpi"><strong class="num">2</strong><span>وسيط + أدمن</span></div>
-          <div class="kpi"><strong class="num">5 مراحل</strong><span>إضافة العقار</span></div>
+          <div class="kpi"><strong class="num">4 مراحل</strong><span>إضافة العقار</span></div>
           <div class="kpi"><strong class="num">7 أقسام</strong><span>التطبيق والإدارة</span></div>
         </div>
       </header>
@@ -445,39 +445,27 @@
         </div>
       </section>
 
-      <!-- 3. Add Property (5 Stages) -->
+      <!-- 3. Add Property (4 Stages) -->
       <section class="section" id="add-property">
         <div class="sec-head">
-          <h2>إضافة العقار (5 مراحل تفاعلية)</h2>
-          <span class="sec-tag">اضغط على أي مرحلة لعرض تفاصيلها</span>
+          <h2>إضافة العقار (4 مراحل تفاعلية)</h2>
+          <span class="sec-tag">تبدأ مباشرة بتحديد الموقع</span>
         </div>
         <div class="card">
           <div class="stepper-bar no-print" role="tablist">
-            <button class="stage-btn active" data-stage="1" onclick="setStage(1)"><span class="s-num">المرحلة 1</span><span class="s-title">إضافة العقار</span></button>
-            <button class="stage-btn" data-stage="2" onclick="setStage(2)"><span class="s-num">المرحلة 2</span><span class="s-title">الموقع</span></button>
-            <button class="stage-btn" data-stage="3" onclick="setStage(3)"><span class="s-num">المرحلة 3</span><span class="s-title">استعراض المعلومات</span></button>
-            <button class="stage-btn" data-stage="4" onclick="setStage(4)"><span class="s-num">المرحلة 4</span><span class="s-title">ملء بقية المعلومات</span></button>
-            <button class="stage-btn" data-stage="5" onclick="setStage(5)"><span class="s-num">المرحلة 5</span><span class="s-title">تم إضافة العقار</span></button>
+            <button class="stage-btn active" data-stage="1" onclick="setStage(1)"><span class="s-num">المرحلة 1</span><span class="s-title">تحديد الموقع</span></button>
+            <button class="stage-btn" data-stage="2" onclick="setStage(2)"><span class="s-num">المرحلة 2</span><span class="s-title">استعراض المعلومات</span></button>
+            <button class="stage-btn" data-stage="3" onclick="setStage(3)"><span class="s-num">المرحلة 3</span><span class="s-title">الوحدات والمرفقات</span></button>
+            <button class="stage-btn" data-stage="4" onclick="setStage(4)"><span class="s-num">المرحلة 4</span><span class="s-title">تم إضافة العقار</span></button>
           </div>
 
           <div class="stage-panel active" id="stage-1">
             <div class="stage-panel-head">
-              <h3>المرحلة 1: بدء إضافة العقار</h3>
-              <div class="stage-nav-btns"><button class="s-nav" disabled>السابق</button><button class="s-nav" onclick="setStage(2)">التالي: الموقع</button></div>
+              <h3>المرحلة 1: تحديد الموقع (6 خيارات)</h3>
+              <div class="stage-nav-btns"><button class="s-nav" disabled>السابق</button><button class="s-nav" onclick="setStage(2)">التالي: استعراض المعلومات</button></div>
             </div>
             <div class="opt-grid">
-              <div class="opt-tile"><h4>نقطة الدخول</h4><p>من زر «إضافة العقار» أو عبر زر «لصق» الذكي العائم يمين الشاشة.</p></div>
-              <div class="opt-tile"><h4>اللصق الذكي حسب النوع</h4><p>صور ← عقار قائم أو جديد | نص/رقم ← يفحص عميل جديد أو مسجّل أو معلومات عقار.</p></div>
-            </div>
-          </div>
-
-          <div class="stage-panel" id="stage-2">
-            <div class="stage-panel-head">
-              <h3>المرحلة 2: تحديد الموقع (6 خيارات)</h3>
-              <div class="stage-nav-btns"><button class="s-nav" onclick="setStage(1)">السابق</button><button class="s-nav" onclick="setStage(3)">التالي: استعراض المعلومات</button></div>
-            </div>
-            <div class="opt-grid">
-              <div class="opt-tile"><h4>دبوس على الخريطة</h4><p>تحديد الموقع مباشرة من الخريطة.</p></div>
+              <div class="opt-tile"><h4>دبوس على الخريطة</h4><p>تحديد الموقع مباشرة على خريطة ملء الشاشة.</p></div>
               <div class="opt-tile"><h4>العنوان المختصر</h4><p>إدخال رمز العنوان المختصر.</p></div>
               <div class="opt-tile"><h4>لصق الرابط من قوقل ماب</h4><p>استخراج الموقع تلقائياً من الرابط.</p></div>
               <div class="opt-tile"><h4>لصق من الواتساب</h4><p>لصق موقع مُرسل عبر WhatsApp.</p></div>
@@ -486,10 +474,10 @@
             </div>
           </div>
 
-          <div class="stage-panel" id="stage-3">
+          <div class="stage-panel" id="stage-2">
             <div class="stage-panel-head">
-              <h3>المرحلة 3: استعراض المعلومات (جلب تلقائي + استكمال)</h3>
-              <div class="stage-nav-btns"><button class="s-nav" onclick="setStage(2)">السابق</button><button class="s-nav" onclick="setStage(4)">التالي: ملء بقية المعلومات</button></div>
+              <h3>المرحلة 2: استعراض المعلومات (جلب تلقائي + استكمال)</h3>
+              <div class="stage-nav-btns"><button class="s-nav" onclick="setStage(1)">السابق</button><button class="s-nav" onclick="setStage(3)">التالي: الوحدات والمرفقات</button></div>
             </div>
             <div class="grid-2">
               <div class="field-box">
@@ -525,10 +513,10 @@
             </div>
           </div>
 
-          <div class="stage-panel" id="stage-4">
+          <div class="stage-panel" id="stage-3">
             <div class="stage-panel-head">
-              <h3>المرحلة 4: ملء بقية المعلومات (الوحدات + المرفقات)</h3>
-              <div class="stage-nav-btns"><button class="s-nav" onclick="setStage(3)">السابق</button><button class="s-nav" onclick="setStage(5)">التالي: تم إضافة العقار</button></div>
+              <h3>المرحلة 3: ملء بقية المعلومات (الوحدات + المرفقات)</h3>
+              <div class="stage-nav-btns"><button class="s-nav" onclick="setStage(2)">السابق</button><button class="s-nav" onclick="setStage(4)">التالي: تم إضافة العقار</button></div>
             </div>
             <div class="field-box" style="margin-bottom:12px;">
               <h4>هل للعقار وحدات؟</h4>
@@ -571,14 +559,14 @@
             </div>
           </div>
 
-          <div class="stage-panel" id="stage-5">
+          <div class="stage-panel" id="stage-4">
             <div class="stage-panel-head">
-              <h3>المرحلة 5: تم إضافة العقار</h3>
-              <div class="stage-nav-btns"><button class="s-nav" onclick="setStage(4)">السابق</button><button class="s-nav" onclick="setStage(1)">إعادة من البداية</button></div>
+              <h3>المرحلة 4: تم إضافة العقار</h3>
+              <div class="stage-nav-btns"><button class="s-nav" onclick="setStage(3)">السابق</button><button class="s-nav" onclick="setStage(1)">إعادة من البداية</button></div>
             </div>
             <div class="opt-grid">
-              <div class="opt-tile"><h4>حفظ نهائي</h4><p>إدراج العقار فوراً في «المعروض» (خريطة + بطاقات).</p></div>
-              <div class="opt-tile"><h4>جاهز للعمليات</h4><p>إتاحة المشاركة، التصدير، ربط العملاء، وتحديث الحالة.</p></div>
+              <div class="opt-tile"><h4>حفظ نهائي ومعاينة العرض</h4><p>إدراج العقار في «المعروض» مع معاينة ملف PDF/صفحة العقار والمشاركة عبر الآيفون.</p></div>
+              <div class="opt-tile"><h4>ربط العملاء والمتابعة</h4><p>ربط سريع لعملاء مهتمين مع تذكير والانتقال للوحة متابعة العقار.</p></div>
             </div>
           </div>
         </div>
