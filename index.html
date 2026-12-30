@@ -6,7 +6,7 @@
   <title>المفكرة العقارية — البروتوتايب التفاعلي</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       /* Brand identity: Al-Mufakkirah Al-Aqariyah (Architectural Ink + Warm Paper + Restrained Terracotta) */
@@ -139,9 +139,9 @@
 
     .studio-grid {
       display: grid;
-      grid-template-columns: 270px minmax(360px, 412px) 288px;
+      grid-template-columns: 280px minmax(360px, 412px);
       justify-content: center;
-      gap: 24px;
+      gap: 32px;
       align-items: start;
     }
 
@@ -178,35 +178,6 @@
     .j-btn strong { font-size: 12.5px; font-weight: 600; display: block; line-height: 1.3; }
     .j-btn small { font-size: 11px; color: var(--ink-muted); display: block; }
     .j-btn.active small { color: rgba(255,255,255,0.7); }
-
-    /* Technical Inspector */
-    .spec-block { padding: 10px 0; border-top: 1px solid var(--line); }
-    .spec-block:first-of-type { border-top: none; padding-top: 0; }
-    .spec-label { font-size: 11px; font-weight: 700; color: var(--ink-muted); margin-bottom: 5px; display: block; }
-    .spec-route {
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 11.5px;
-      background: var(--canvas);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 6px 9px;
-      color: var(--ink);
-      direction: ltr;
-      text-align: left;
-      margin-bottom: 8px;
-    }
-    .spec-ul { list-style: none; display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--ink-2); }
-    .spec-ul li { position: relative; padding-inline-start: 13px; }
-    .spec-ul li::before {
-      content: "";
-      position: absolute;
-      inset-inline-start: 0;
-      top: 7px;
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: var(--accent);
-    }
 
     /* ==================== AUTHENTIC iOS DEVICE FRAME ==================== */
     .phone-stage { display: flex; justify-content: center; }
@@ -1432,10 +1403,6 @@
     .fade-in { animation: fadeIn 180ms var(--ease); }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    @media (max-width: 1160px) {
-      .studio-grid { grid-template-columns: 260px 1fr; }
-      .tech-panel { grid-column: 1 / -1; position: static; }
-    }
     @media (max-width: 900px) {
       .studio-grid, .admin-layout { grid-template-columns: 1fr; }
       .panel, .admin-side { position: static; height: auto; }
@@ -1521,9 +1488,6 @@
             </div>
           </div>
         </div>
-
-        <!-- Technical Presentation Inspector -->
-        <aside class="panel tech-panel" aria-label="بطاقة العرض الفني" id="techPanel"></aside>
       </div>
     </div>
 
@@ -1992,80 +1956,6 @@
       }).join("");
     }
 
-    function renderTechInspector() {
-      const meta = {
-        onboarding: {
-          route: `/onboarding?slide=${state.obSlide + 1}`, title: "الأونبوردنق الترحيبي",
-          inputs: ["3 شرائح تعريفية بهوية المفكرة العقارية", "إجراءان مباشران: إنشاء حساب / تسجيل الدخول"],
-          rules: ["يقود المستخدم لمسار التسجيل أو الدخول مباشرة", "زر تخطي للانتقال الفوري للوحة المتابعة"]
-        },
-        login: {
-          route: `/auth/login?step=${state.loginStep}`, title: "تسجيل الدخول",
-          inputs: ["الدخول السريع عبر Apple أو Google", "أو رقم الجوال + رمز تحقق (OTP)"],
-          rules: [`التحقق (OTP): ${state.flags.otpVerify ? "مفعّل" : "معطّل من الأدمن"}`, "يدخل مباشرة إلى لوحة المتابعة الرئيسية"]
-        },
-        register: {
-          route: "/auth/register", title: "التسجيل والتوثيق",
-          inputs: ["التسجيل عبر Apple أو Google", "نموذج iOS مجمّع: البيانات، الكيان، المطبوعات، فال"],
-          rules: [`التحقق (OTP): ${state.flags.otpVerify ? "مفعّل" : "معطّل من الأدمن"}`, "مزامنة فورية مع جدول الوسطاء"]
-        },
-        dashboard: {
-          route: "/app/dashboard", title: "لوحة المتابعة الرئيسية",
-          inputs: ["بطاقة الوسيط الرسمية + 4 ودجتات iOS + شريط نسب الوحدات"],
-          rules: ["قائمة إجراءات سريعة بأسلوب iOS Inset Grouped", "الأرقام محسوبة لحظياً من حالة التطبيق"]
-        },
-        add: {
-          route: `/app/properties/new?step=${state.addStep}`, title: `إضافة عقار — المرحلة ${state.addStep} من 5`,
-          inputs: ["الموقع (خريطة + 6 طرق)", "البيانات التلقائية والهندسية", "تفرّع الوحدات + الألوان الثلاثة + المرفقات"],
-          rules: ["قوائم المرحلة 3 و4 متزامنة مع الأدمن", `تنبيه الحجز: ${state.flags.autoReserveAlert ? "قبل " + state.flags.reserveAlertHours + " ساعة" : "معطّل"}`]
-        },
-        listings: {
-          route: `/app/listings?view=${state.listingView}`, title: "المعروض (الأساس: خريطة ملء الشاشة)",
-          inputs: ["خريطة ملء الشاشة بأسلوب قوقل ماب وهدهد", "زر بسيط بالزاوية للتبديل إلى البطاقات (بدون Toggle)"],
-          rules: ["الضغط على أي دبوس أو بطاقة سفلية يفتح Bottom Sheet العقار", "زر + عميل يفتح المسار الموحّد (مجلد ← معلومات)"]
-        },
-        propDetail: {
-          route: `/app/listings/${state.selectedPropId || ""}?tab=${state.propTab}`, title: "تفاصيل العقار + شيت التصدير",
-          inputs: ["زر المشاركة العلوي يفتح iOS Share & Export Bottom Sheet", "تبويبات: التفاصيل، العملاء، المتابعة، الحالة"],
-          rules: [`صفحة العقار أو الوسيط: ${state.flags.webSharePage ? "مفعّلة" : "معطّلة من الأدمن"}`, "تصدير PDF يدمج شعار المفكرة والمطبوعات وفال"]
-        },
-        crm: {
-          route: "/app/clients", title: "العملاء (CRM) + شيت الإضافة",
-          inputs: ["زر (+) العلوي يفتح iOS Action Bottom Sheet (إضافة / ملاحظات / إكسل / مجلد)"],
-          rules: [`الملاحظات: ${state.flags.notesImport ? "مفعّل" : "معطّل"}`, `إكسل: ${state.flags.excelImport ? "مفعّل" : "معطّل"}`]
-        },
-        addClient: {
-          route: `/app/clients/new?step=${state.addClientFlow.step}&from=${state.addClientFlow.source}`, title: "مسار إضافة عميل الموحّد",
-          inputs: ["1. تحديد مجلد", "2. ملء المعلومات (iOS Inset Form)", "3. تم الإضافة"],
-          rules: ["نفس المسار من العملاء ومن المعروض", "ربط تلقائي + تذكير عند البدء من داخل عقار"]
-        },
-        notifications: {
-          route: "/app/notifications", title: "الإشعارات والتذكيرات",
-          inputs: ["قائمة iOS مجمّعة لتذكيرات العملاء وحجوزات الوحدات وإشعارات الأدمن"],
-          rules: ["يستقبل إشعارات الأدمن لحظياً", "زر قراءة الكل في شريط التنقل"]
-        },
-        profile: {
-          route: "/app/profile", title: "الملف الشخصي والهوية",
-          inputs: ["نموذج iOS مجمّع لتعديل البيانات والمطبوعات وفال"],
-          rules: ["ينعكس فوراً في PDF التصدير وجدول الأدمن"]
-        },
-        reports: {
-          route: `/app/reports?type=${encodeURIComponent(state.reportType)}`, title: "التقارير + شيت التصدير",
-          inputs: ["7 تصنيفات تغطي كل التفاصيل دون استثناء", "زر التصدير يفتح iOS Export Bottom Sheet"],
-          rules: ["بيانات لحظية متزامنة مع كل التعديلات"]
-        }
-      }[state.screen];
-
-      document.getElementById("techPanel").innerHTML = `
-        <div class="panel-title">بطاقة العرض الفني</div>
-        <div class="panel-sub">مواصفات الشاشة الحالية للفريق التقني</div>
-        <div class="spec-route">${esc(meta.route)}</div>
-        <div class="spec-block"><span class="spec-label">الشاشة النشطة</span><strong style="font-size:13px;">${esc(meta.title)}</strong></div>
-        <div class="spec-block"><span class="spec-label">العناصر والتفاعل (iOS)</span><ul class="spec-ul">${meta.inputs.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
-        <div class="spec-block"><span class="spec-label">القواعد والربط الحي</span><ul class="spec-ul">${meta.rules.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
-      `;
-    }
-
     function isFullMapScreen() {
       return (state.screen === "listings" && state.listingView === "map")
         || (state.screen === "add" && state.addStep === 2);
@@ -2075,7 +1965,6 @@
       renderIosNavbar();
       renderJourneySidebar();
       renderBottomNav();
-      renderTechInspector();
 
       const fullMap = isFullMapScreen();
       const authScreen = ["onboarding", "login", "register"].includes(state.screen);
@@ -3781,7 +3670,7 @@
           items: [
             { k: "lists",         ic: I.sliders, l: "قوائم ومدخلات العقار", b: "ديناميكي" },
             { k: "notifications", ic: I.bell,    l: "الإشعارات والآلية",    b: "ربط حي" },
-            { k: "reports",       ic: I.chart,   l: "التقارير والميزات",    b: "Flags" }
+            { k: "reports",       ic: I.chart,   l: "التقارير والميزات",    b: "تحكم" }
           ]
         }
       ];
@@ -3842,7 +3731,7 @@
               </div>
             </div>
             <div class="a-card">
-              <h3>سجل عمليات الإدارة (Audit Log)</h3>
+              <h3>سجل عمليات الإدارة</h3>
               ${state.auditLog.slice(0, 5).map(l => `
                 <div style="padding:8px 0; border-bottom:1px solid var(--line); font-size:12.5px; display:flex; justify-content:space-between; gap:8px;">
                   <span><strong>${esc(l.actor)}:</strong> ${esc(l.action)}</span>
@@ -4088,7 +3977,7 @@
           </div>
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px,1fr)); gap:16px;">
             <div class="a-card">
-              <h3>مفاتيح التحكم بخصائص التطبيق (Feature Flags)</h3>
+              <h3>التحكم بخصائص التطبيق</h3>
               <div class="flag-row">
                 <div><strong>مشاركة «صفحة العقار أو الوسيط»</strong><small>إظهار أو إخفاء رابط الصفحة في التطبيق</small></div>
                 <button role="switch" aria-checked="${state.flags.webSharePage}" class="ios-switch ${state.flags.webSharePage ? "on" : ""}" onclick="toggleFlag('webSharePage')"></button>
