@@ -699,44 +699,65 @@
       box-shadow: 0 1px 3px rgba(17, 18, 20, 0.12);
     }
 
-    /* iOS Field Row inside Inset Group */
+    /* iOS Field Row inside Inset Group — Real Bordered Text Fields */
     .ios-field {
-      padding: 9px 14px;
+      padding: 10px 12px;
       position: relative;
     }
-    .ios-field + .ios-field::before {
+    .ios-field + .ios-field::before,
+    .ios-field + .ios-field-2col::before,
+    .ios-field-2col + .ios-field::before,
+    .ios-field-2col + .ios-field-2col::before {
       content: "";
       position: absolute;
       top: 0;
-      inset-inline-start: 14px;
-      inset-inline-end: 0;
+      inset-inline-start: 12px;
+      inset-inline-end: 12px;
       height: 0.5px;
       background: var(--line);
     }
-    .ios-field label {
+    .ios-field label,
+    .ios-field-2col label {
       display: block;
       font-size: 11px;
       font-weight: 600;
-      color: var(--ink-muted);
-      margin-bottom: 2px;
+      color: var(--ink-2);
+      margin-bottom: 5px;
     }
-    .ios-field input, .ios-field select, .ios-field textarea {
+    .ios-field input, .ios-field select, .ios-field textarea,
+    .ios-field-2col input, .ios-field-2col select {
       width: 100%;
-      border: none;
-      background: transparent;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      background: var(--canvas);
       font-family: inherit;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 500;
       color: var(--ink);
+      text-align: right;
       outline: none;
-      padding: 2px 0;
+      padding: 9px 11px;
+      transition: border-color 140ms var(--ease), background 140ms var(--ease), box-shadow 140ms var(--ease);
+    }
+    .ios-field input::placeholder, .ios-field textarea::placeholder,
+    .ios-field-2col input::placeholder {
+      color: #9aa0a8;
+      font-weight: 400;
+    }
+    .ios-field input:focus, .ios-field select:focus, .ios-field textarea:focus,
+    .ios-field-2col input:focus, .ios-field-2col select:focus {
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(194, 101, 53, 0.12);
     }
     .ios-field-2col {
       display: grid;
       grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 10px 12px;
+      position: relative;
     }
-    .ios-field-2col > div { padding: 9px 14px; }
-    .ios-field-2col > div:last-child { border-inline-start: 0.5px solid var(--line); }
+    .ios-field-2col > div { padding: 0; min-width: 0; }
 
     /* Executive Brand Card inside App */
     .broker-hero {
@@ -1694,8 +1715,12 @@
 
       addClientFlow: {
         step: 1, source: "crm", propId: null,
-        folder: "مشترون", name: "", phone: "", status: "مهتم", notes: "", reminder: "غداً 4:00 م",
+        folder: "مشترون", name: "", phone: "", status: "مهتم", notes: "", reminder: "",
         avatar: CLIENT_AVATARS[3]
+      },
+      loginPhoneInput: "",
+      regDraft: {
+        name: "", phone: "", email: "", region: "", city: "", entity: "", branding: "", fal: ""
       },
 
       adminTab: "overview",
@@ -1819,23 +1844,23 @@
         locMethod: "دبوس على الخريطة",
         locLabel: "الرياض — حي النرجس، طريق عثمان بن عفان",
         pin: { x: 48, y: 34 },
-        relation: "وسيط مباشر",
+        relation: "",
         photos: ["assets/prop-building.jpg", "assets/prop-interior.jpg"],
-        region: "الرياض", city: "الرياض", district: "النرجس", street: "طريق عثمان بن عفان",
-        streetsCount: 2, streetsWidth: "36م / 15م", area: "650 م²", facade: "شرقية جنوبية",
+        region: "", city: "", district: "", street: "",
+        streetsCount: "", streetsWidth: "", area: "", facade: "",
         deedType: state.config.deedTypes[0] || "سكني",
         ownershipDoc: state.config.ownershipDocs[0] || "صك إلكتروني",
         nature: state.config.natures[0] || "عمارة",
         purpose: state.config.purposes[0] || "وساطة عقارية",
         hasUnits: true,
-        totalUnits: 3,
+        totalUnits: 2,
         disposableMode: "count",
         disposableUnits: 2,
         units: [
           { num: 1, deal: "تأجير", status: "green", person: "", finance: "", reserveDuration: "", docs: "مخطط الوحدة" },
-          { num: 2, deal: "بيع", status: "amber", person: "أحمد العسيري", finance: "عربون 10,000 ر.س", reserveDuration: "48 ساعة", docs: "نموذج الحجز" }
+          { num: 2, deal: "بيع", status: "green", person: "", finance: "", reserveDuration: "", docs: "مخطط الوحدة" }
         ],
-        attachments: state.config.attachmentTypes.slice(0, 3)
+        attachments: state.config.attachmentTypes.slice(0, 2)
       };
     }
     resetDraft();
@@ -2222,7 +2247,7 @@
             ${socialAuthButtons("login")}
             <div class="ios-sec-label"><span>الدخول برقم الجوال</span></div>
             <div class="ios-group">
-              <div class="ios-field"><label>رقم الجوال</label><input class="num" id="l_phone" value="${esc(state.broker.phone)}" placeholder="05xxxxxxxx" /></div>
+              <div class="ios-field"><label>رقم الجوال</label><input class="num" type="tel" inputmode="tel" id="l_phone" value="${esc(state.loginPhoneInput)}" placeholder="05xxxxxxxx" /></div>
             </div>
             <button class="m-btn" onclick="submitLoginPhone()">${state.flags.otpVerify ? "إرسال رمز التحقق" : "تسجيل الدخول"}</button>
             <div style="text-align:center; margin-top:14px; font-size:12.5px; color:var(--ink-muted);">
@@ -2235,8 +2260,8 @@
           <div class="m-card" style="text-align:center; padding:26px 16px;">
             <div class="ios-squircle accent" style="width:52px; height:52px; border-radius:16px; margin:0 auto 12px;">${I.phone}</div>
             <h4>التحقق من رقم الجوال</h4>
-            <p style="font-size:12px; color:var(--ink-muted); margin-bottom:14px;">أدخل الرمز المرسل إلى <span class="num">${esc(state.broker.phone)}</span></p>
-            <input class="m-input num" id="loginOtp" value="4829" style="text-align:center; font-size:22px; letter-spacing:10px; font-weight:700; margin-bottom:14px;" />
+            <p style="font-size:12px; color:var(--ink-muted); margin-bottom:14px;">أدخل الرمز المرسل إلى <span class="num">${esc(state.loginPhoneInput || state.broker.phone)}</span></p>
+            <input class="m-input num" id="loginOtp" inputmode="numeric" maxlength="4" value="" placeholder="• • • •" style="text-align:center; font-size:22px; letter-spacing:10px; font-weight:700; margin-bottom:14px;" />
             <button class="m-btn" onclick="state.loginStep=1; go('dashboard'); showToast('تم تسجيل الدخول بنجاح');">تأكيد والدخول</button>
             <button class="m-btn secondary" style="margin-top:8px;" onclick="state.loginStep=1; renderPhone();">تغيير رقم الجوال</button>
           </div>
@@ -2244,8 +2269,13 @@
     }
 
     function submitLoginPhone() {
-      const ph = document.getElementById("l_phone").value.trim();
-      if (!ph) return showToast("أدخل رقم الجوال");
+      const inp = document.getElementById("l_phone");
+      const ph = inp ? inp.value.trim() : "";
+      if (!ph) {
+        if (inp) inp.focus();
+        return showToast("أدخل رقم الجوال أولاً");
+      }
+      state.loginPhoneInput = ph;
       state.broker.phone = ph;
       if (state.flags.otpVerify) {
         state.loginStep = 2;
@@ -2258,6 +2288,7 @@
 
     // ==================== 1. REGISTER FLOW (iOS Inset Form + Apple / Google) ====================
     function viewRegister() {
+      const r = state.regDraft;
       const b = state.broker;
       if (state.regStep === 1) {
         return `
@@ -2265,20 +2296,20 @@
             ${socialAuthButtons("register")}
             <div class="ios-sec-label"><span>المعلومات الأساسية</span><span class="num">${state.flags.otpVerify ? "خطوة 1 من 3" : "خطوة 1 من 2"}</span></div>
             <div class="ios-group">
-              <div class="ios-field"><label>الاسم</label><input id="r_name" value="${esc(b.name)}" /></div>
-              <div class="ios-field"><label>رقم الجوال</label><input class="num" id="r_phone" value="${esc(b.phone)}" /></div>
-              <div class="ios-field"><label>البريد الإلكتروني</label><input id="r_email" value="${esc(b.email)}" /></div>
+              <div class="ios-field"><label>الاسم</label><input id="r_name" value="${esc(r.name)}" placeholder="الاسم الكامل" /></div>
+              <div class="ios-field"><label>رقم الجوال</label><input class="num" type="tel" inputmode="tel" id="r_phone" value="${esc(r.phone)}" placeholder="05xxxxxxxx" /></div>
+              <div class="ios-field"><label>البريد الإلكتروني</label><input type="email" id="r_email" value="${esc(r.email)}" placeholder="name@office.sa" /></div>
               <div class="ios-field-2col">
-                <div><label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);">المنطقة</label><input id="r_region" value="${esc(b.region)}" style="width:100%;border:none;background:none;font:500 13.5px inherit;outline:none;" /></div>
-                <div><label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);">المدينة</label><input id="r_city" value="${esc(b.city)}" style="width:100%;border:none;background:none;font:500 13.5px inherit;outline:none;" /></div>
+                <div><label>المنطقة</label><input id="r_region" value="${esc(r.region)}" placeholder="مثال: الرياض" /></div>
+                <div><label>المدينة</label><input id="r_city" value="${esc(r.city)}" placeholder="مثال: الرياض" /></div>
               </div>
             </div>
 
             <div class="ios-sec-label"><span>الهوية والترخيص</span></div>
             <div class="ios-group">
-              <div class="ios-field"><label>اسم الكيان العقاري</label><input id="r_entity" value="${esc(b.entity)}" /></div>
-              <div class="ios-field"><label>المطبوعات (الشعار والترويسة لملفات PDF)</label><input id="r_branding" value="${esc(b.branding)}" /></div>
-              <div class="ios-field"><label>رخصة فال</label><input class="num" id="r_fal" value="${esc(b.fal)}" /></div>
+              <div class="ios-field"><label>اسم الكيان العقاري</label><input id="r_entity" value="${esc(r.entity)}" placeholder="اسم المكتب أو المنشأة العقارية" /></div>
+              <div class="ios-field"><label>المطبوعات (الشعار والترويسة لملفات PDF)</label><input id="r_branding" value="${esc(r.branding)}" placeholder="اسم الترويسة أو الشعار المعتمد" /></div>
+              <div class="ios-field"><label>رخصة فال</label><input class="num" inputmode="numeric" id="r_fal" value="${esc(r.fal)}" placeholder="12000xxxxx" /></div>
             </div>
 
             <button class="m-btn" onclick="submitRegStep1()">
@@ -2292,8 +2323,8 @@
             <div class="m-card" style="text-align:center; padding:26px 16px;">
               <div class="ios-squircle accent" style="width:52px; height:52px; border-radius:16px; margin:0 auto 12px;">${I.phone}</div>
               <h4>التحقق من رقم الجوال</h4>
-              <p style="font-size:12px; color:var(--ink-muted); margin-bottom:14px;">أدخل الرمز المرسل إلى <span class="num">${esc(b.phone)}</span></p>
-              <input class="m-input num" id="otpCode" value="4829" style="text-align:center; font-size:22px; letter-spacing:10px; font-weight:700; margin-bottom:14px;" />
+              <p style="font-size:12px; color:var(--ink-muted); margin-bottom:14px;">أدخل الرمز المرسل إلى <span class="num">${esc(r.phone || b.phone)}</span></p>
+              <input class="m-input num" id="otpCode" inputmode="numeric" maxlength="4" value="" placeholder="• • • •" style="text-align:center; font-size:22px; letter-spacing:10px; font-weight:700; margin-bottom:14px;" />
               <button class="m-btn" onclick="state.regStep=3; renderPhone();">تأكيد الرمز</button>
               <button class="m-btn secondary" style="margin-top:8px;" onclick="state.regStep=1; renderPhone();">تعديل البيانات</button>
             </div>
@@ -2311,16 +2342,28 @@
     }
 
     function submitRegStep1() {
-      const name = document.getElementById("r_name").value.trim();
-      if (!name) return showToast("أدخل الاسم أولاً");
-      state.broker.name = name;
-      state.broker.phone = document.getElementById("r_phone").value.trim() || state.broker.phone;
-      state.broker.email = document.getElementById("r_email").value.trim();
-      state.broker.region = document.getElementById("r_region").value.trim();
-      state.broker.city = document.getElementById("r_city").value.trim();
-      state.broker.entity = document.getElementById("r_entity").value.trim() || state.broker.entity;
-      state.broker.branding = document.getElementById("r_branding").value.trim();
-      state.broker.fal = document.getElementById("r_fal").value.trim();
+      const r = state.regDraft;
+      r.name = document.getElementById("r_name").value.trim();
+      r.phone = document.getElementById("r_phone").value.trim();
+      r.email = document.getElementById("r_email").value.trim();
+      r.region = document.getElementById("r_region").value.trim();
+      r.city = document.getElementById("r_city").value.trim();
+      r.entity = document.getElementById("r_entity").value.trim();
+      r.branding = document.getElementById("r_branding").value.trim();
+      r.fal = document.getElementById("r_fal").value.trim();
+      if (!r.name) {
+        const el = document.getElementById("r_name");
+        if (el) el.focus();
+        return showToast("أدخل الاسم أولاً");
+      }
+      state.broker.name = r.name;
+      if (r.phone) state.broker.phone = r.phone;
+      if (r.email) state.broker.email = r.email;
+      if (r.region) state.broker.region = r.region;
+      if (r.city) state.broker.city = r.city;
+      if (r.entity) state.broker.entity = r.entity;
+      if (r.branding) state.broker.branding = r.branding;
+      if (r.fal) state.broker.fal = r.fal;
       syncPrimaryBrokerToAdmin();
       state.regStep = state.flags.otpVerify ? 2 : 3;
       renderPhone();
@@ -2491,7 +2534,7 @@
                     <span class="ios-row-text"><strong>${esc(d.locMethod)}</strong><small>${esc(d.locLabel)}</small></span>
                   </span>
                 </div>
-                <button type="button" class="m-btn" onclick="goAddStep(3); showToast('تم جلب بيانات الموقع تلقائياً');">تأكيد الموقع ← استعراض المعلومات</button>
+                <button type="button" class="m-btn" onclick="confirmDraftLocation()">تأكيد الموقع ← استعراض المعلومات</button>
               </div>
             </div>
           </div>`;
@@ -2500,9 +2543,9 @@
       if (state.addStep === 3) {
         return bar + `
           <div class="fade-in">
-            <div class="ios-sec-label"><span>البيانات التلقائية والموقع</span><span class="badge accent">تعبئة تلقائية</span></div>
+            <div class="ios-sec-label"><span>البيانات التلقائية والموقع</span><span class="badge accent">قابلة للتعديل</span></div>
             <div class="ios-group">
-              <div class="ios-field"><label>تحديد صفة العقار بالنسبة للمستخدم</label><input id="d_relation" value="${esc(d.relation)}" /></div>
+              <div class="ios-field"><label>تحديد صفة العقار بالنسبة للمستخدم</label><input id="d_relation" value="${esc(d.relation)}" placeholder="مثال: وسيط مباشر، حصري، مالك" /></div>
               <div class="ios-row" style="flex-direction:column; align-items:stretch; gap:8px;">
                 <div class="row">
                   <span class="ios-row-lead"><span class="ios-squircle">${I.camera}</span><span class="ios-row-text"><strong>صور العقار</strong><small class="num">${d.photos.length} صور مرفقة</small></span></span>
@@ -2513,32 +2556,32 @@
                 </div>
               </div>
               <div class="ios-field-2col">
-                <div><label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);">المنطقة</label><input id="d_region" value="${esc(d.region)}" style="width:100%;border:none;background:none;font:500 13px inherit;outline:none;" /></div>
-                <div><label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);">المدينة</label><input id="d_city" value="${esc(d.city)}" style="width:100%;border:none;background:none;font:500 13px inherit;outline:none;" /></div>
+                <div><label>المنطقة</label><input id="d_region" value="${esc(d.region)}" placeholder="مثال: الرياض" /></div>
+                <div><label>المدينة</label><input id="d_city" value="${esc(d.city)}" placeholder="مثال: الرياض" /></div>
               </div>
-              <div class="ios-field-2col" style="border-top:0.5px solid var(--line);">
-                <div><label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);">الحي</label><input id="d_district" value="${esc(d.district)}" style="width:100%;border:none;background:none;font:500 13px inherit;outline:none;" /></div>
-                <div><label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);">الشارع</label><input id="d_street" value="${esc(d.street)}" style="width:100%;border:none;background:none;font:500 13px inherit;outline:none;" /></div>
+              <div class="ios-field-2col">
+                <div><label>الحي</label><input id="d_district" value="${esc(d.district)}" placeholder="مثال: النرجس" /></div>
+                <div><label>الشارع</label><input id="d_street" value="${esc(d.street)}" placeholder="اسم الشارع" /></div>
               </div>
             </div>
 
             <div class="ios-sec-label"><span>المواصفات والتصنيف</span></div>
             <div class="ios-group">
               <div class="ios-field-2col">
-                <div><label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);">المساحة</label><input class="num" id="d_area" value="${esc(d.area)}" style="width:100%;border:none;background:none;font:500 13px inherit;outline:none;" /></div>
-                <div><label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);">واجهة العقار</label><input id="d_facade" value="${esc(d.facade)}" style="width:100%;border:none;background:none;font:500 13px inherit;outline:none;" /></div>
+                <div><label>المساحة</label><input class="num" id="d_area" value="${esc(d.area)}" placeholder="مثال: 650 م²" /></div>
+                <div><label>واجهة العقار</label><input id="d_facade" value="${esc(d.facade)}" placeholder="مثال: شرقية جنوبية" /></div>
               </div>
-              <div class="ios-field-2col" style="border-top:0.5px solid var(--line);">
-                <div><label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);">عدد الشوارع</label><input class="num" id="d_scount" value="${esc(d.streetsCount)}" style="width:100%;border:none;background:none;font:500 13px inherit;outline:none;" /></div>
-                <div><label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);">عرض الشوارع</label><input class="num" id="d_swidth" value="${esc(d.streetsWidth)}" style="width:100%;border:none;background:none;font:500 13px inherit;outline:none;" /></div>
+              <div class="ios-field-2col">
+                <div><label>عدد الشوارع</label><input class="num" inputmode="numeric" id="d_scount" value="${esc(d.streetsCount)}" placeholder="مثال: 2" /></div>
+                <div><label>عرض الشوارع</label><input class="num" id="d_swidth" value="${esc(d.streetsWidth)}" placeholder="مثال: 30م / 15م" /></div>
               </div>
-              <div class="ios-field-2col" style="border-top:0.5px solid var(--line);">
-                <div><label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);">نوع الصك</label><select id="d_deedType" style="width:100%;border:none;background:none;font:500 13px inherit;outline:none;">${state.config.deedTypes.map(x => `<option ${d.deedType === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div>
-                <div><label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);">مستند الملكية</label><select id="d_ownershipDoc" style="width:100%;border:none;background:none;font:500 13px inherit;outline:none;">${state.config.ownershipDocs.map(x => `<option ${d.ownershipDoc === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div>
+              <div class="ios-field-2col">
+                <div><label>نوع الصك</label><select id="d_deedType">${state.config.deedTypes.map(x => `<option ${d.deedType === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div>
+                <div><label>مستند الملكية</label><select id="d_ownershipDoc">${state.config.ownershipDocs.map(x => `<option ${d.ownershipDoc === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div>
               </div>
-              <div class="ios-field-2col" style="border-top:0.5px solid var(--line);">
-                <div><label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);">طبيعة العقار</label><select id="d_nature" style="width:100%;border:none;background:none;font:500 13px inherit;outline:none;">${state.config.natures.map(x => `<option ${d.nature === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div>
-                <div><label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);">الغرض من الإضافة</label><select id="d_purpose" style="width:100%;border:none;background:none;font:500 13px inherit;outline:none;">${state.config.purposes.map(x => `<option ${d.purpose === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div>
+              <div class="ios-field-2col">
+                <div><label>طبيعة العقار</label><select id="d_nature">${state.config.natures.map(x => `<option ${d.nature === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div>
+                <div><label>الغرض من الإضافة</label><select id="d_purpose">${state.config.purposes.map(x => `<option ${d.purpose === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div>
               </div>
             </div>
 
@@ -2561,9 +2604,9 @@
             ${d.hasUnits ? `
               <div class="ios-group">
                 <div class="ios-field-2col">
-                  <div><label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);">عدد وحدات العقار</label><input class="num" type="number" min="1" max="10" value="${d.totalUnits}" onchange="state.draft.totalUnits=Math.max(1,Number(this.value)||1); renderPhone();" style="width:100%;border:none;background:none;font:600 14px inherit;outline:none;" /></div>
-                  <div><label style="display:block;font-size:11px;font-weight:600;color:var(--ink-muted);">القابلة للتصرف</label>
-                    <select onchange="setDisposableUnits(this.value)" style="width:100%;border:none;background:none;font:600 13px inherit;outline:none;">
+                  <div><label>عدد وحدات العقار</label><input class="num" type="number" min="1" max="10" value="${d.totalUnits}" onchange="state.draft.totalUnits=Math.max(1,Number(this.value)||1); renderPhone();" /></div>
+                  <div><label>القابلة للتصرف</label>
+                    <select onchange="setDisposableUnits(this.value)">
                       <option value="0" ${d.disposableMode === "none" ? "selected" : ""}>لا يوجد</option>
                       ${[1, 2, 3, 4].map(n => `<option value="${n}" ${d.disposableMode === "count" && d.disposableUnits === n ? "selected" : ""}>${n} وحدات</option>`).join("")}
                     </select>
@@ -2671,16 +2714,33 @@
       renderPhone();
     }
 
+    function confirmDraftLocation() {
+      const d = state.draft;
+      const parts = d.locLabel.split("—");
+      if (!d.region) d.region = "الرياض";
+      if (!d.city) d.city = "الرياض";
+      if (!d.district && parts[1]) d.district = parts[1].trim().split("،")[0].replace("حي ", "");
+      goAddStep(3);
+      showToast("تم جلب بيانات الموقع تلقائياً");
+    }
+
     function finishAddProperty() {
       const d = state.draft;
+      const district = (d.district || "").trim() || "النرجس";
+      const city = (d.city || "").trim() || "الرياض";
       const newProp = {
         id: Date.now(),
-        title: `${d.nature} ${d.deedType} — حي ${d.district}`,
+        title: `${d.nature} ${d.deedType} — حي ${district}`,
         photos: d.photos.length ? [...d.photos] : [PHOTO_POOL[0]],
         activePhoto: 0,
-        relation: d.relation,
-        region: d.region, city: d.city, district: d.district, street: d.street,
-        streetsCount: d.streetsCount, streetsWidth: d.streetsWidth, area: d.area, facade: d.facade,
+        relation: (d.relation || "").trim() || "وسيط مباشر",
+        region: (d.region || "").trim() || city,
+        city, district,
+        street: (d.street || "").trim() || "غير محدد",
+        streetsCount: (d.streetsCount || "").toString().trim() || "1",
+        streetsWidth: (d.streetsWidth || "").trim() || "20م",
+        area: (d.area || "").trim() || "—",
+        facade: (d.facade || "").trim() || "—",
         deedType: d.deedType, ownershipDoc: d.ownershipDoc,
         nature: d.nature, purpose: d.purpose, status: "متاح",
         pin: { ...d.pin },
@@ -3359,7 +3419,7 @@
           </div>
           <div class="ios-field">
             <label>موعد التذكير</label>
-            <input id="linkReminderInput" value="غداً 4:00 م" />
+            <input id="linkReminderInput" value="" placeholder="مثال: غداً 4:00 م" />
           </div>
         </div>
         <button class="m-btn" onclick="linkClientToProp(${propId})">تأكيد الربط وضبط التذكير</button>
@@ -3446,8 +3506,7 @@
         <div class="ios-group">
           <div class="ios-field">
             <label>الصق نص الملاحظات (الاسم ورقم الجوال في كل سطر)</label>
-            <textarea id="cm_notes" rows="4">خالد الحربي 0551122334
-سارة العتيبي 0509988776</textarea>
+            <textarea id="cm_notes" rows="4" placeholder="مثال:&#10;خالد الحربي 0551122334&#10;سارة العتيبي 0509988776"></textarea>
           </div>
         </div>
         <button class="m-btn" onclick="importFromNotes()">استخراج واستيراد العملاء</button>
@@ -3469,7 +3528,7 @@
     function startAddClientFlow(source, propId) {
       state.addClientFlow = {
         step: 1, source: source || "crm", propId: propId || null,
-        folder: defaultClientFolder(), name: "", phone: "", status: "مهتم", notes: "", reminder: "غداً 4:00 م",
+        folder: defaultClientFolder(), name: "", phone: "", status: "مهتم", notes: "", reminder: "",
         avatar: CLIENT_AVATARS[state.clients.length % CLIENT_AVATARS.length]
       };
       go("addClient");
@@ -3574,7 +3633,7 @@
               <div class="ios-field"><label>رقم الجوال</label><input class="num" id="acf_phone" placeholder="05xxxxxxxx" value="${esc(f.phone)}" /></div>
               <div class="ios-field"><label>حالة العميل</label><select id="acf_status">${["جديد", "مهتم", "معاينة مجدولة", "تفاوض"].map(s => `<option ${f.status === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>
               <div class="ios-field"><label>ملاحظات</label><textarea id="acf_notes" rows="2" placeholder="متطلبات العميل...">${esc(f.notes)}</textarea></div>
-              ${prop ? `<div class="ios-field"><label>تذكير مرتبط بالعقار (${esc(prop.district)})</label><input id="acf_reminder" value="${esc(f.reminder)}" /></div>` : ""}
+              ${prop ? `<div class="ios-field"><label>تذكير مرتبط بالعقار (${esc(prop.district)})</label><input id="acf_reminder" value="${esc(f.reminder)}" placeholder="مثال: غداً 4:00 م" /></div>` : ""}
             </div>
             <div class="row">
               <button class="m-btn secondary sm" onclick="goClientStep(1)">السابق</button>
@@ -3661,6 +3720,7 @@
     function importFromNotes() {
       const raw = document.getElementById("cm_notes").value.trim();
       const lines = raw.split("\n").filter(Boolean);
+      if (!lines.length) return showToast("الصق نصاً يحتوي على اسم أو رقم جوال أولاً");
       const targetFolder = defaultClientFolder();
       lines.forEach((line, idx) => {
         const phoneMatch = line.match(/05\d{8}/);
@@ -3733,16 +3793,16 @@
         <div class="fade-in">
           <div class="ios-sec-label"><span>البيانات الشخصية</span></div>
           <div class="ios-group">
-            <div class="ios-field"><label>الاسم</label><input id="p_name" value="${esc(b.name)}" /></div>
-            <div class="ios-field"><label>رقم الجوال</label><input class="num" id="p_phone" value="${esc(b.phone)}" /></div>
-            <div class="ios-field"><label>البريد الإلكتروني</label><input id="p_email" value="${esc(b.email)}" /></div>
+            <div class="ios-field"><label>الاسم</label><input id="p_name" value="${esc(b.name)}" placeholder="الاسم الكامل" /></div>
+            <div class="ios-field"><label>رقم الجوال</label><input class="num" type="tel" id="p_phone" value="${esc(b.phone)}" placeholder="05xxxxxxxx" /></div>
+            <div class="ios-field"><label>البريد الإلكتروني</label><input type="email" id="p_email" value="${esc(b.email)}" placeholder="name@office.sa" /></div>
           </div>
 
           <div class="ios-sec-label"><span>الكيان والمطبوعات ورخصة فال</span></div>
           <div class="ios-group">
-            <div class="ios-field"><label>اسم الكيان العقاري</label><input id="p_entity" value="${esc(b.entity)}" /></div>
-            <div class="ios-field"><label>المطبوعات (الشعار والترويسة)</label><input id="p_branding" value="${esc(b.branding)}" /></div>
-            <div class="ios-field"><label>رخصة فال</label><input class="num" id="p_fal" value="${esc(b.fal)}" /></div>
+            <div class="ios-field"><label>اسم الكيان العقاري</label><input id="p_entity" value="${esc(b.entity)}" placeholder="اسم المكتب أو الكيان العقاري" /></div>
+            <div class="ios-field"><label>المطبوعات (الشعار والترويسة)</label><input id="p_branding" value="${esc(b.branding)}" placeholder="اسم الترويسة أو الشعار" /></div>
+            <div class="ios-field"><label>رخصة فال</label><input class="num" id="p_fal" value="${esc(b.fal)}" placeholder="12000xxxxx" /></div>
           </div>
 
           <div class="row">
@@ -3930,7 +3990,7 @@
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:8px;">
               <input class="m-input" id="ab_name" placeholder="اسم الوسيط" />
               <input class="m-input" id="ab_entity" placeholder="اسم الكيان العقاري" />
-              <input class="m-input" id="ab_city" placeholder="المدينة" value="الرياض" />
+              <input class="m-input" id="ab_city" placeholder="المدينة" />
               <input class="m-input num" id="ab_fal" placeholder="رقم رخصة فال" />
               <button class="m-btn" onclick="adminAddBroker()">+ إضافة وسيط</button>
             </div>
@@ -4100,9 +4160,9 @@
                 <option>رخص فال بانتظار المراجعة</option>
               </select>
               <label class="m-label">عنوان الإشعار</label>
-              <input class="m-input" id="adminNotifTitle" value="تحديث أنظمة رخصة فال" />
+              <input class="m-input" id="adminNotifTitle" placeholder="مثال: تحديث أنظمة رخصة فال" />
               <label class="m-label">نص الإشعار</label>
-              <textarea class="m-textarea" id="adminNotifText" rows="3">يرجى التأكد من تحديث المطبوعات ورخصة فال في الملف الشخصي.</textarea>
+              <textarea class="m-textarea" id="adminNotifText" rows="3" placeholder="اكتب نص الإشعار المراد إرساله للوسطاء..."></textarea>
               <button class="m-btn" style="margin-top:10px;" onclick="sendAdminNotification()">إرسال الإشعار الآن</button>
             </div>
             <div class="a-card">
