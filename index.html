@@ -4855,9 +4855,7 @@
                   </span>
                   <button type="button" class="m-btn danger sm" onclick="removePropAttachment(${p.id}, ${ai})">حذف</button>
                 </div>`).join("")}
-            </div>` : `<div class="m-card" style="font-size:12px; color:var(--ink-muted); text-align:center;">لا توجد ملفات مرفقة — اضغط «+ إرفاق ملف» لإضافة مستند</div>`}
-
-          <button class="m-btn" onclick="openShareSheet(${p.id})">${I.share} مشاركة وتصدير العقار</button>`;
+            </div>` : `<div class="m-card" style="font-size:12px; color:var(--ink-muted); text-align:center;">لا توجد ملفات مرفقة — اضغط «+ إرفاق ملف» لإضافة مستند</div>`}`;
       } else if (state.propTab === "clients") {
         content = `
           <div class="row" style="margin-bottom:10px;">
@@ -4905,38 +4903,48 @@
           <div class="ios-sec-label"><span>آخر العمليات على العقار</span></div>
           <div class="ios-group">
             ${p.logs.map(l => `<div class="ios-row"><span style="font-size:12.5px; color:var(--ink-2);">${esc(l)}</span></div>`).join("")}
-          </div>
-          <div class="row">
-            <button class="m-btn sm" style="flex:1;" onclick="openShareSheet(${p.id})">${I.share} مشاركة وتصدير</button>
-            <button class="m-btn secondary sm" onclick="openStatusUpdateSheet(${p.id})">تحديث الحالة</button>
           </div>`;
       } else if (state.propTab === "status") {
-        const propStatuses = ["متاح", "نشط", "محجوز", "مغلق"];
         content = `
-          <div class="ios-sec-label"><span>حالة العقار</span></div>
-          <div class="ios-seg">
-            ${propStatuses.map((st, si) => `<button class="ios-seg-btn ${p.status === st ? "active" : ""}" onclick="setPropOverallStatus(${p.id}, ${si})">${st}</button>`).join("")}
+          <div class="ios-sec-label">
+            <span>حالة العقار</span>
+            <button type="button" class="ios-back-btn" style="font-size:11.5px;" onclick="openStatusUpdateSheet(${p.id})">تعديل</button>
+          </div>
+          <div class="ios-group">
+            <div class="ios-row">
+              <span style="font-size:12.5px; color:var(--ink-muted);">الحالة الحالية</span>
+              <span class="badge ${p.status === "متاح" || p.status === "نشط" ? "green" : (p.status === "محجوز" ? "amber" : "red")}">${esc(p.status)}</span>
+            </div>
           </div>
           ${p.units.length ? `
-            <div class="ios-sec-label"><span>حالات الوحدات</span><span class="num">${p.units.length}</span></div>
-            ${p.units.map((u, i) => `
+            <div class="ios-sec-label">
+              <span>حالات الوحدات (<span class="num">${p.units.length}</span>)</span>
+              <button type="button" class="ios-back-btn" style="font-size:11.5px;" onclick="openStatusUpdateSheet(${p.id})">تعديل</button>
+            </div>
+            ${p.units.map(u => `
               <div class="unit-box ${u.status}">
-                <div class="row" style="margin-bottom:8px;">
+                <div class="row" style="margin-bottom:${(u.person || u.finance || u.reserveDuration) ? "6px" : "0"};">
                   <strong class="num" style="font-size:12.5px;">الوحدة #${u.num} (${esc(u.deal)})</strong>
                   <span class="badge ${statusMeta(u.status).cls}"><span class="dot"></span>${statusMeta(u.status).label}</span>
                 </div>
-                <div class="ios-seg" style="margin-bottom:0; background:rgba(17,18,20,0.06);">
-                  <button class="ios-seg-btn ${u.status === "green" ? "active" : ""}" onclick="changeUnitStatus(${p.id},${i},'green')">متاح</button>
-                  <button class="ios-seg-btn ${u.status === "amber" ? "active" : ""}" onclick="changeUnitStatus(${p.id},${i},'amber')">محجوز</button>
-                  <button class="ios-seg-btn ${u.status === "red" ? "active" : ""}" onclick="changeUnitStatus(${p.id},${i},'red')">${u.deal === "بيع" ? "مباع" : "مؤجر"}</button>
-                </div>
-              </div>`).join("")}` : ""}`;
+                ${(u.person || u.finance || u.reserveDuration) ? `
+                  <div style="font-size:11.5px; color:var(--ink-2); line-height:1.55;">
+                    ${u.person ? `<div>${u.status === "amber" ? "الحاجز" : (u.deal === "بيع" ? "المشتري" : "المستأجر")}: <strong>${esc(u.person)}</strong></div>` : ""}
+                    ${u.finance ? `<div class="num">المبلغ: ${esc(u.finance)}</div>` : ""}
+                    ${u.reserveDuration ? `<div class="num">مدة الحجز: ${esc(u.reserveDuration)}</div>` : ""}
+                  </div>` : ""}
+              </div>`).join("")}` : ""}
+          <button type="button" class="m-btn secondary" style="margin-top:4px;" onclick="openStatusUpdateSheet(${p.id})">${I.sliders} تعديل الحالة</button>`;
       }
 
       const photos = (p.photos && p.photos.length) ? p.photos : [PHOTO_POOL[0]];
       const activeIdx = Math.min(p.activePhoto || 0, photos.length - 1);
       return `
         <div class="fade-in">
+          <div class="row" style="margin-bottom:10px;">
+            <button type="button" class="m-btn sm" style="flex:1;" onclick="openShareSheet(${p.id})">${I.share} مشاركة</button>
+            <button type="button" class="m-btn secondary sm" style="flex:1;" onclick="openStatusUpdateSheet(${p.id})">${I.sliders} تحديث الحالة</button>
+          </div>
           <div class="prop-gallery">
             <div class="prop-gallery-main">
               <img src="${esc(photos[activeIdx])}" alt="${esc(p.title)}" />
