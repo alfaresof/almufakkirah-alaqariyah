@@ -179,6 +179,110 @@
     .j-btn small { font-size: 11px; color: var(--ink-muted); display: block; }
     .j-btn.active small { color: rgba(255,255,255,0.7); }
 
+    /* Mobile Single-Item Journey Navigator */
+    .j-mobile { display: none; }
+    .j-mob-btn {
+      border: 1px solid var(--line);
+      background: var(--canvas);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+      transition: background 140ms var(--ease), opacity 140ms var(--ease);
+    }
+    .j-mob-btn svg { width: 14px; height: 14px; color: inherit; }
+    .j-mob-btn:hover:not(:disabled) { background: var(--layer); }
+    .j-mob-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+    .j-mob-btn.next { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .j-mob-btn.next:hover:not(:disabled) { background: #26282c; }
+    .j-mob-cur {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 10px;
+      background: var(--canvas);
+      border: 1px solid var(--line);
+    }
+    .j-mob-cur > svg { flex-shrink: 0; color: var(--ink); }
+    .j-mob-cur > div { min-width: 0; flex: 1; }
+    .j-mob-cur strong {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .j-mob-cur small {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .j-mob-count {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px 6px;
+      flex-shrink: 0;
+    }
+
+    /* Client Avatars */
+    .client-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      background: var(--layer);
+      flex-shrink: 0;
+    }
+    .client-avatar.sm { width: 28px; height: 28px; }
+    .client-avatar.lg { width: 54px; height: 54px; }
+    .avatar-picker { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 4px; }
+    .avatar-opt {
+      padding: 2px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      display: inline-flex;
+      transition: border-color 140ms var(--ease), transform 140ms var(--ease);
+    }
+    .avatar-opt.active { border-color: var(--accent); transform: scale(1.06); }
+    .avatar-upload-btn {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px dashed var(--line-strong);
+      background: var(--canvas);
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .avatar-upload-btn:hover { background: var(--layer); color: var(--ink); }
+
     /* ==================== AUTHENTIC iOS DEVICE FRAME ==================== */
     .phone-stage { display: flex; justify-content: center; }
     .phone {
@@ -1406,6 +1510,9 @@
     @media (max-width: 900px) {
       .studio-grid, .admin-layout { grid-template-columns: 1fr; }
       .panel, .admin-side { position: static; height: auto; }
+      .panel { padding: 10px; }
+      .panel .panel-title, .panel .panel-sub, .panel .j-list { display: none; }
+      .j-mobile { display: flex; align-items: center; gap: 6px; }
       .admin-grid { grid-template-columns: repeat(2, 1fr); }
       .workspace { padding: 14px; }
       .workspace.admin-active { padding: 0; }
@@ -1448,6 +1555,7 @@
           <div class="panel-title">مسارات الوسيط العقاري</div>
           <div class="panel-sub">انتقال مباشر لأي مسار داخل التطبيق</div>
           <div class="j-list" id="journeyList"></div>
+          <div class="j-mobile" id="journeyMobile"></div>
         </aside>
 
         <!-- Authentic iPhone Hardware Stage -->
@@ -1556,6 +1664,12 @@
     };
 
     const PHOTO_POOL = ["assets/prop-building.jpg", "assets/prop-villa.jpg", "assets/prop-interior.jpg"];
+    const CLIENT_AVATARS = ["assets/client-1.svg", "assets/client-2.svg", "assets/client-3.svg", "assets/client-4.svg"];
+
+    function clientAvatar(c, cls = "") {
+      const src = (c && c.avatar) ? c.avatar : CLIENT_AVATARS[0];
+      return `<img class="client-avatar${cls ? " " + cls : ""}" src="${esc(src)}" alt="${esc(c ? c.name : "عميل")}" />`;
+    }
 
     function esc(s) {
       return String(s ?? "").replace(/[&<>"']/g, ch => ({
@@ -1580,7 +1694,8 @@
 
       addClientFlow: {
         step: 1, source: "crm", propId: null,
-        folder: "مشترون", name: "", phone: "", status: "مهتم", notes: "", reminder: "غداً 4:00 م"
+        folder: "مشترون", name: "", phone: "", status: "مهتم", notes: "", reminder: "غداً 4:00 م",
+        avatar: CLIENT_AVATARS[3]
       },
 
       adminTab: "overview",
@@ -1638,9 +1753,9 @@
 
       folders: ["الكل", "مشترون", "مستأجرون", "VIP"],
       clients: [
-        { id: 1, name: "سعد العتيبي", phone: "0508812341", folder: "مشترون", status: "مهتم" },
-        { id: 2, name: "منى الشمري", phone: "0559921044", folder: "مستأجرون", status: "معاينة مجدولة" },
-        { id: 3, name: "خالد الزهراني", phone: "0543219988", folder: "VIP", status: "تفاوض" }
+        { id: 1, name: "سعد العتيبي", phone: "0508812341", folder: "مشترون", status: "مهتم", avatar: CLIENT_AVATARS[0] },
+        { id: 2, name: "منى الشمري", phone: "0559921044", folder: "مستأجرون", status: "معاينة مجدولة", avatar: CLIENT_AVATARS[1] },
+        { id: 3, name: "خالد الزهراني", phone: "0543219988", folder: "VIP", status: "تفاوض", avatar: CLIENT_AVATARS[2] }
       ],
 
       notifications: [
@@ -1918,24 +2033,53 @@
       `;
     }
 
+    const JOURNEY_ITEMS = [
+      { sc: "onboarding",    ic: I.spark,    t: "الأونبوردنق والبداية", s: "جولة تعريفية ← دخول أو تسجيل", run: () => { state.obSlide = 0; go("onboarding"); } },
+      { sc: "login",         ic: I.user,     t: "تسجيل الدخول",         s: "آبل، قوقل، أو رقم الجوال + OTP", run: () => { state.loginStep = 1; go("login"); } },
+      { sc: "register",      ic: I.userPlus, t: "إنشاء حساب جديد",      s: "آبل/قوقل أو تعبئة البيانات + فال", run: () => { state.regStep = 1; go("register"); } },
+      { sc: "dashboard",     ic: I.home,     t: "لوحة المتابعة الرئيسية", s: "بطاقة الوسيط والمؤشرات السريعة", run: () => go("dashboard") },
+      { sc: "add",           ic: I.plus,     t: "إضافة عقار (5 مراحل)", s: "الموقع، المعلومات، الوحدات، المرفقات", run: () => startAddFlow() },
+      { sc: "listings",      ic: I.building, t: "المعروض + شيت المشاركة", s: "بطاقات، خريطة، بوتوم شيت للتصدير", run: () => go("listings") },
+      { sc: "crm",           ic: I.users,    t: "العملاء (CRM) + شيت الإضافة", s: "مجلدات، ملاحظات، إكسل", run: () => go("crm") },
+      { sc: "addClient",     ic: I.folder,   t: "مسار إضافة عميل الموحّد", s: "تحديد مجلد ← ملء المعلومات ← تم", run: () => startAddClientFlow("crm", null) },
+      { sc: "notifications", ic: I.bell,     t: "الإشعارات",             s: "التذكيرات وتنبيهات مدة الحجز", run: () => go("notifications") },
+      { sc: "profile",       ic: I.user,     t: "الملف الشخصي",          s: "تعديل وحذف البيانات والمطبوعات", run: () => go("profile") },
+      { sc: "reports",       ic: I.chart,    t: "التقارير + شيت التصدير", s: "كل التفاصيل دون استثناء", run: () => go("reports") }
+    ];
+
+    function activeJourneyIndex() {
+      const idx = JOURNEY_ITEMS.findIndex(it => it.sc === state.screen || (it.sc === "listings" && state.screen === "propDetail"));
+      return idx >= 0 ? idx : 0;
+    }
+
+    function runJourneyItem(idx) {
+      if (JOURNEY_ITEMS[idx]) JOURNEY_ITEMS[idx].run();
+    }
+
+    function stepJourney(delta) {
+      const next = activeJourneyIndex() + delta;
+      if (next >= 0 && next < JOURNEY_ITEMS.length) runJourneyItem(next);
+    }
+
     function renderJourneySidebar() {
-      const items = [
-        { sc: "onboarding",    ic: I.spark,    t: "الأونبوردنق والبداية", s: "جولة تعريفية ← دخول أو تسجيل", fn: "state.obSlide=0; go('onboarding')" },
-        { sc: "login",         ic: I.user,     t: "تسجيل الدخول",         s: "آبل، قوقل، أو رقم الجوال + OTP", fn: "state.loginStep=1; go('login')" },
-        { sc: "register",      ic: I.userPlus, t: "إنشاء حساب جديد",      s: "آبل/قوقل أو تعبئة البيانات + فال", fn: "state.regStep=1; go('register')" },
-        { sc: "dashboard",     ic: I.home,     t: "لوحة المتابعة الرئيسية", s: "بطاقة الوسيط والمؤشرات السريعة", fn: "go('dashboard')" },
-        { sc: "add",           ic: I.plus,     t: "إضافة عقار (5 مراحل)", s: "الموقع، المعلومات، الوحدات، المرفقات", fn: "startAddFlow()" },
-        { sc: "listings",      ic: I.building, t: "المعروض + شيت المشاركة", s: "بطاقات، خريطة، بوتوم شيت للتصدير", fn: "go('listings')" },
-        { sc: "crm",           ic: I.users,    t: "العملاء (CRM) + شيت الإضافة", s: "مجلدات، ملاحظات، إكسل", fn: "go('crm')" },
-        { sc: "addClient",     ic: I.folder,   t: "مسار إضافة عميل الموحّد", s: "تحديد مجلد ← ملء المعلومات ← تم", fn: "startAddClientFlow('crm', null)" },
-        { sc: "notifications", ic: I.bell,     t: "الإشعارات",             s: "التذكيرات وتنبيهات مدة الحجز", fn: "go('notifications')" },
-        { sc: "profile",       ic: I.user,     t: "الملف الشخصي",          s: "تعديل وحذف البيانات والمطبوعات", fn: "go('profile')" },
-        { sc: "reports",       ic: I.chart,    t: "التقارير + شيت التصدير", s: "كل التفاصيل دون استثناء", fn: "go('reports')" }
-      ];
-      document.getElementById("journeyList").innerHTML = items.map(it => {
-        const active = (it.sc === state.screen) || (it.sc === "listings" && state.screen === "propDetail");
-        return `<button class="j-btn ${active ? "active" : ""}" onclick="${it.fn}">${it.ic}<div><strong>${it.t}</strong><small>${it.s}</small></div></button>`;
-      }).join("");
+      const activeIdx = activeJourneyIndex();
+      document.getElementById("journeyList").innerHTML = JOURNEY_ITEMS.map((it, idx) =>
+        `<button class="j-btn ${idx === activeIdx ? "active" : ""}" onclick="runJourneyItem(${idx})">${it.ic}<div><strong>${it.t}</strong><small>${it.s}</small></div></button>`
+      ).join("");
+
+      const mob = document.getElementById("journeyMobile");
+      if (mob) {
+        const cur = JOURNEY_ITEMS[activeIdx];
+        mob.innerHTML = `
+          <button class="j-mob-btn" ${activeIdx <= 0 ? "disabled" : ""} onclick="stepJourney(-1)" aria-label="المسار السابق">${I.chevR}<span>رجوع</span></button>
+          <div class="j-mob-cur">
+            ${cur.ic}
+            <div><strong>${cur.t}</strong><small>${cur.s}</small></div>
+            <span class="j-mob-count num">${activeIdx + 1}/${JOURNEY_ITEMS.length}</span>
+          </div>
+          <button class="j-mob-btn next" ${activeIdx >= JOURNEY_ITEMS.length - 1 ? "disabled" : ""} onclick="stepJourney(1)" aria-label="المسار التالي"><span>التالي</span>${I.chevL}</button>
+        `;
+      }
     }
 
     function renderBottomNav() {
@@ -2841,7 +2985,7 @@
                 return `
                   <div class="ios-row" style="flex-direction:column; align-items:stretch; gap:8px;">
                     <div class="row">
-                      <strong style="font-size:13px;">${esc(c ? c.name : "عميل")}</strong>
+                      <span class="ios-row-lead">${clientAvatar(c, "sm")}<strong style="font-size:13px;">${esc(c ? c.name : "عميل")}</strong></span>
                       <span class="badge amber">${I.clock} ${esc(lc.reminder)}</span>
                     </div>
                     <div class="row">
@@ -3050,7 +3194,7 @@
             ${info.existingClient ? `
               <div class="ios-group">
                 <div class="ios-row">
-                  <span class="ios-row-lead"><span class="ios-squircle green">${I.user}</span><span class="ios-row-text"><strong>${esc(info.existingClient.name)}</strong><small class="num">${esc(info.existingClient.phone)} • مجلد ${esc(info.existingClient.folder)}</small></span></span>
+                  <span class="ios-row-lead">${clientAvatar(info.existingClient)}<span class="ios-row-text"><strong>${esc(info.existingClient.name)}</strong><small class="num">${esc(info.existingClient.phone)} • مجلد ${esc(info.existingClient.folder)}</small></span></span>
                   <span class="badge green">عميل مسجّل</span>
                 </div>
               </div>
@@ -3325,9 +3469,33 @@
     function startAddClientFlow(source, propId) {
       state.addClientFlow = {
         step: 1, source: source || "crm", propId: propId || null,
-        folder: defaultClientFolder(), name: "", phone: "", status: "مهتم", notes: "", reminder: "غداً 4:00 م"
+        folder: defaultClientFolder(), name: "", phone: "", status: "مهتم", notes: "", reminder: "غداً 4:00 م",
+        avatar: CLIENT_AVATARS[state.clients.length % CLIENT_AVATARS.length]
       };
       go("addClient");
+    }
+
+    function selectClientAvatar(idx) {
+      captureClientStep2();
+      if (CLIENT_AVATARS[idx]) {
+        state.addClientFlow.avatar = CLIENT_AVATARS[idx];
+        renderPhone();
+      }
+    }
+
+    function uploadClientAvatar(input) {
+      captureClientStep2();
+      const file = input && input.files && input.files[0];
+      if (!file || !file.type.startsWith("image/")) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === "string") {
+          state.addClientFlow.avatar = reader.result;
+          showToast("تم اختيار صورة العميل");
+          renderPhone();
+        }
+      };
+      reader.readAsDataURL(file);
     }
 
     function captureClientStep2() {
@@ -3389,10 +3557,19 @@
       }
 
       if (f.step === 2) {
+        const isCustomAvatar = f.avatar && !CLIENT_AVATARS.includes(f.avatar);
         return bar + `
           <div class="fade-in">
             <div class="ios-sec-label"><span>بيانات العميل</span><span class="badge ink">${I.folder} ${esc(f.folder)}</span></div>
             <div class="ios-group">
+              <div class="ios-field">
+                <label>صورة العميل</label>
+                <div class="avatar-picker">
+                  ${isCustomAvatar ? `<span class="avatar-opt active"><img class="client-avatar" src="${esc(f.avatar)}" alt="صورة العميل" /></span>` : ""}
+                  ${CLIENT_AVATARS.map((src, idx) => `<button type="button" class="avatar-opt ${f.avatar === src ? "active" : ""}" onclick="selectClientAvatar(${idx})" aria-label="اختيار صورة ${idx + 1}"><img class="client-avatar" src="${esc(src)}" alt="صورة ${idx + 1}" /></button>`).join("")}
+                  <label class="avatar-upload-btn">${I.camera}<span>رفع صورة</span><input type="file" accept="image/*" style="display:none;" onchange="uploadClientAvatar(this)" /></label>
+                </div>
+              </div>
               <div class="ios-field"><label>اسم العميل</label><input id="acf_name" placeholder="مثال: ناصر القحطاني" value="${esc(f.name)}" /></div>
               <div class="ios-field"><label>رقم الجوال</label><input class="num" id="acf_phone" placeholder="05xxxxxxxx" value="${esc(f.phone)}" /></div>
               <div class="ios-field"><label>حالة العميل</label><select id="acf_status">${["جديد", "مهتم", "معاينة مجدولة", "تفاوض"].map(s => `<option ${f.status === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>
@@ -3408,7 +3585,7 @@
 
       return bar + `
         <div class="m-card fade-in" style="text-align:center; padding:28px 16px;">
-          <div class="ios-squircle green" style="width:52px; height:52px; border-radius:16px; margin:0 auto 12px;">${I.check}</div>
+          <div style="margin:0 auto 12px; display:inline-flex;">${clientAvatar({ name: f.name, avatar: f.avatar }, "lg")}</div>
           <h4>تم إضافة العميل بنجاح</h4>
           <p style="font-size:12px; color:var(--ink-muted); margin:6px 0 18px;"><strong>${esc(f.name)}</strong> — مجلد <strong>${esc(f.folder)}</strong>${prop ? " (مع ربطه بالعقار)" : ""}</p>
           <button class="m-btn" onclick="go('${backTarget}')">العودة إلى ${backTarget === "crm" ? "العملاء" : "المعروض"}</button>
@@ -3430,7 +3607,10 @@
       f.name = f.name.trim() || "عميل جديد";
       f.phone = f.phone.trim() || "0500000000";
 
-      const newClient = { id: Date.now(), name: f.name, phone: f.phone, folder: f.folder, status: f.status };
+      const newClient = {
+        id: Date.now(), name: f.name, phone: f.phone, folder: f.folder, status: f.status,
+        avatar: f.avatar || CLIENT_AVATARS[state.clients.length % CLIENT_AVATARS.length]
+      };
       state.clients.unshift(newClient);
 
       if (f.propId) {
@@ -3469,7 +3649,7 @@
               ${filtered.map(c => `
                 <div class="ios-row">
                   <span class="ios-row-lead">
-                    <span class="ios-squircle">${I.user}</span>
+                    ${clientAvatar(c)}
                     <span class="ios-row-text"><strong>${esc(c.name)}</strong><small class="num">${esc(c.phone)} • ${esc(c.status)}</small></span>
                   </span>
                   <span class="badge ink">${esc(c.folder)}</span>
@@ -3486,7 +3666,7 @@
         const phoneMatch = line.match(/05\d{8}/);
         const phone = phoneMatch ? phoneMatch[0] : "0501234567";
         const name = line.replace(phone, "").trim() || ("عميل " + (idx + 1));
-        state.clients.unshift({ id: Date.now() + idx, name, phone, folder: targetFolder, status: "مستورد" });
+        state.clients.unshift({ id: Date.now() + idx, name, phone, folder: targetFolder, status: "مستورد", avatar: CLIENT_AVATARS[(state.clients.length + idx) % CLIENT_AVATARS.length] });
       });
       closeModal();
       showToast(`تم استيراد ${lines.length} عملاء في «${targetFolder}»`);
@@ -3497,8 +3677,8 @@
       const targetFolder = defaultClientFolder();
       const secondFolder = state.folders.filter(f => f !== "الكل")[1] || targetFolder;
       state.clients.unshift(
-        { id: Date.now() + 1, name: "طلال الغامدي", phone: "0561112233", folder: targetFolder, status: "مستورد إكسل" },
-        { id: Date.now() + 2, name: "ريم المطيري", phone: "0534445566", folder: secondFolder, status: "مستورد إكسل" }
+        { id: Date.now() + 1, name: "طلال الغامدي", phone: "0561112233", folder: targetFolder, status: "مستورد إكسل", avatar: CLIENT_AVATARS[state.clients.length % CLIENT_AVATARS.length] },
+        { id: Date.now() + 2, name: "ريم المطيري", phone: "0534445566", folder: secondFolder, status: "مستورد إكسل", avatar: CLIENT_AVATARS[(state.clients.length + 1) % CLIENT_AVATARS.length] }
       );
       closeModal();
       showToast("تم استيراد عملاء ملف إكسل");
@@ -3630,7 +3810,7 @@
           rows += `<div class="ios-row"><span class="ios-row-text"><strong>${esc(u.person || "مستأجر/مشتري")}</strong><small>${esc(p.district)} — وحدة #${u.num} • ${esc(u.finance)}</small></span><span class="badge red">${esc(u.deal)}</span></div>`;
         }));
       } else if (state.reportType === "العملاء") {
-        rows = state.clients.map(c => `<div class="ios-row"><span class="ios-row-text"><strong>${esc(c.name)}</strong><small class="num">${esc(c.phone)}</small></span><span class="badge ink">${esc(c.folder)}</span></div>`).join("");
+        rows = state.clients.map(c => `<div class="ios-row"><span class="ios-row-lead">${clientAvatar(c, "sm")}<span class="ios-row-text"><strong>${esc(c.name)}</strong><small class="num">${esc(c.phone)}</small></span></span><span class="badge ink">${esc(c.folder)}</span></div>`).join("");
       } else if (state.reportType === "المرفقات") {
         rows = state.properties.map(p => `<div class="ios-row" style="flex-direction:column; align-items:flex-start; gap:6px;"><strong style="font-size:12.5px;">${esc(p.title)}</strong><div class="row-wrap">${p.attachments.map(a => `<span class="badge purple">${esc(a)}</span>`).join("")}</div></div>`).join("");
       }
@@ -3900,7 +4080,7 @@
             <table class="a-table">
               <thead><tr><th>العميل</th><th>الجوال</th><th>المجلد</th><th>الحالة</th></tr></thead>
               <tbody>
-                ${state.clients.map(c => `<tr><td><strong>${esc(c.name)}</strong></td><td class="num">${esc(c.phone)}</td><td><span class="badge ink">${esc(c.folder)}</span></td><td>${esc(c.status)}</td></tr>`).join("")}
+                ${state.clients.map(c => `<tr><td><div style="display:flex; align-items:center; gap:9px;">${clientAvatar(c, "sm")}<strong>${esc(c.name)}</strong></div></td><td class="num">${esc(c.phone)}</td><td><span class="badge ink">${esc(c.folder)}</span></td><td>${esc(c.status)}</td></tr>`).join("")}
               </tbody>
             </table>
           </div>
@@ -3958,7 +4138,7 @@
         const rows = []; state.properties.forEach(p => p.units.filter(u => u.status === "red").forEach(u => rows.push(`<tr><td>${esc(u.person || "غير محدد")}</td><td>${esc(p.title)}</td><td>${esc(u.deal)}</td><td>${esc(u.finance || "-")}</td></tr>`)));
         tableHtml = `<thead><tr><th>المستأجر / المشتري</th><th>العقار</th><th>التصرف</th><th>المعلومات المالية</th></tr></thead><tbody>${rows.join("") || '<tr><td colspan="4">لا توجد سجلات</td></tr>'}</tbody>`;
       } else if (state.adminReportType === "العملاء") {
-        tableHtml = `<thead><tr><th>العميل</th><th>الجوال</th><th>المجلد</th><th>الحالة</th></tr></thead><tbody>${state.clients.map(c => `<tr><td>${esc(c.name)}</td><td class="num">${esc(c.phone)}</td><td>${esc(c.folder)}</td><td>${esc(c.status)}</td></tr>`).join("")}</tbody>`;
+        tableHtml = `<thead><tr><th>العميل</th><th>الجوال</th><th>المجلد</th><th>الحالة</th></tr></thead><tbody>${state.clients.map(c => `<tr><td><div style="display:flex; align-items:center; gap:8px;">${clientAvatar(c, "sm")}<span>${esc(c.name)}</span></div></td><td class="num">${esc(c.phone)}</td><td>${esc(c.folder)}</td><td>${esc(c.status)}</td></tr>`).join("")}</tbody>`;
       } else {
         tableHtml = `<thead><tr><th>العقار</th><th>المرفقات المحفوظة</th></tr></thead><tbody>${state.properties.map(p => `<tr><td>${esc(p.title)}</td><td>${esc(p.attachments.join(" • "))}</td></tr>`).join("")}</tbody>`;
       }
