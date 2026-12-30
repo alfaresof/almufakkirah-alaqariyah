@@ -758,6 +758,45 @@
       position: relative;
     }
     .ios-field-2col > div { padding: 0; min-width: 0; }
+    .ios-unit-field {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      background: var(--canvas);
+      overflow: hidden;
+      transition: border-color 140ms var(--ease), background 140ms var(--ease), box-shadow 140ms var(--ease);
+    }
+    .ios-unit-field:focus-within {
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(194, 101, 53, 0.12);
+    }
+    .ios-unit-field input {
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      flex: 1;
+      min-width: 0;
+      padding: 9px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      text-align: right;
+      outline: none;
+    }
+    .ios-unit-field input::placeholder { color: #9aa0a8; font-weight: 400; }
+    .ios-unit-suffix {
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      border-inline-start: 0.5px solid var(--line);
+      white-space: nowrap;
+      user-select: none;
+      flex-shrink: 0;
+    }
 
     /* Executive Brand Card inside App */
     .broker-hero {
@@ -1982,6 +2021,14 @@
       return `<img class="client-avatar${cls ? " " + cls : ""}" src="${esc(src)}" alt="${esc(c ? c.name : "عميل")}" />`;
     }
 
+    function attLabel(a) { return typeof a === "string" ? a : (a && a.type) || "مرفق"; }
+    function attFile(a) { return typeof a === "string" ? `${a}.pdf` : (a && a.fileName) || "ملف.pdf"; }
+    function attSize(a) { return typeof a === "string" ? "1.1 MB" : (a && a.size) || "900 KB"; }
+    function formatFileSize(bytes) {
+      if (!bytes) return "640 KB";
+      return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(bytes / 1024)) + " KB";
+    }
+
     function esc(s) {
       return String(s ?? "").replace(/[&<>"']/g, ch => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -2098,7 +2145,11 @@
             { num: 2, deal: "تأجير", status: "amber", person: "راشد المالكي", finance: "عربون 5,000 ر.س", reserveDuration: "3 أيام", docs: "إيصال حجز" },
             { num: 3, deal: "بيع", status: "green", person: "", finance: "", reserveDuration: "", docs: "مخطط الوحدة" }
           ],
-          attachments: ["مستند ملكية العقار", "المخطط المعتمد", "القرار المساحي"],
+          attachments: [
+            { type: "مستند ملكية العقار", fileName: "صك_الياسمين_الإلكتروني.pdf", size: "1.2 MB" },
+            { type: "المخطط المعتمد", fileName: "مخطط_العمارة_المعتمد.pdf", size: "2.4 MB" },
+            { type: "القرار المساحي", fileName: "القرار_المساحي_101.pdf", size: "860 KB" }
+          ],
           linkedClients: [{ clientId: 2, status: "معاينة مجدولة", reminder: "غداً 4:00 م" }],
           logs: ["تحديث حالة الوحدة #2 إلى محجوز (3 أيام)", "مشاركة ملف PDF للعقار", "إضافة العقار للنظام"]
         },
@@ -2115,7 +2166,11 @@
           pin: { x: 30, y: 66 },
           hasUnits: false, totalUnits: 0, disposableUnits: 0,
           units: [],
-          attachments: ["مستند ملكية العقار", "الكروكي", "المصور الجوي"],
+          attachments: [
+            { type: "مستند ملكية العقار", fileName: "صك_فيلا_الملقا.pdf", size: "980 KB" },
+            { type: "الكروكي", fileName: "كروكي_الموقع.jpg", size: "540 KB" },
+            { type: "المصور الجوي", fileName: "المصور_الجوي_الملقا.jpg", size: "1.6 MB" }
+          ],
           linkedClients: [{ clientId: 1, status: "مهتم", reminder: "اليوم 5:00 م" }],
           logs: ["ربط العميل سعد العتيبي مع تذكير", "إضافة العقار للنظام"]
         }
@@ -2152,7 +2207,7 @@
           { num: 1, deal: "تأجير", status: "green", person: "", finance: "", reserveDuration: "", docs: "مخطط الوحدة" },
           { num: 2, deal: "بيع", status: "green", person: "", finance: "", reserveDuration: "", docs: "مخطط الوحدة" }
         ],
-        attachments: state.config.attachmentTypes.slice(0, 2)
+        attachments: []
       };
     }
     resetDraft();
@@ -2360,6 +2415,127 @@
             <span>طباعة</span>
             ${I.file}
           </button>
+        </div>
+      `);
+    }
+
+    // ==================== NATIVE iOS FILES / DOCUMENT PICKER ====================
+    let _attPicker = { typeIdx: 0, propId: null };
+
+    function openIosAttachmentSheet(typeIdx, propId) {
+      _attPicker = { typeIdx, propId: propId || null };
+      const attType = state.config.attachmentTypes[typeIdx] || "مرفق عقار";
+      const slug = attType.replace(/\s+/g, "_");
+      const iCloudFiles = [
+        { fileName: `${slug}.pdf`, size: "1.2 MB", meta: "PDF • iCloud Drive • اليوم" },
+        { fileName: `${slug}_نسخة_معتمدة.pdf`, size: "2.1 MB", meta: "PDF • التنزيلات • أمس" },
+        { fileName: `صورة_${slug}.jpg`, size: "640 KB", meta: "صورة JPG • مكتبة الصور" }
+      ];
+      openSystemSheet(`
+        <div class="ios-picker-bar">
+          <button type="button" class="ios-blue-btn" onclick="closeModal()">إلغاء</button>
+          <strong style="font-size:13.5px; color:#1c1c1e;">إرفاق ملف</strong>
+          <span style="width:36px;"></span>
+        </div>
+        <div style="font-size:11.5px; color:#636366; margin-bottom:10px; text-align:center;">
+          نوع المرفق: <strong style="color:#1c1c1e;">${esc(attType)}</strong>
+        </div>
+
+        <div class="ios-sys-list" style="margin-bottom:12px;">
+          <label class="ios-sys-act" style="cursor:pointer;">
+            <span class="ios-row-lead">
+              <span class="ios-squircle" style="background:#e8f2ff; color:#007aff;">${I.folder}</span>
+              <span class="ios-row-text"><strong>اختيار ملف من جهازك</strong><small>PDF، صورة، أو مستند Word</small></span>
+            </span>
+            ${I.chevL}
+            <input type="file" accept=".pdf,image/*,.doc,.docx" style="display:none;" onchange="handleRealAttachmentFile(this)" />
+          </label>
+          <button type="button" class="ios-sys-act" onclick="attachSampleFile(0, true)">
+            <span class="ios-row-lead">
+              <span class="ios-squircle" style="background:#eef7f0; color:#1e7f43;">${I.camera}</span>
+              <span class="ios-row-text"><strong>مسح مستند بالكاميرا (Scan)</strong><small>تصوير المستند وحفظه كملف PDF</small></span>
+            </span>
+            ${I.chevL}
+          </button>
+        </div>
+
+        <div style="font-size:11px; font-weight:700; color:#636366; padding:0 4px 6px;">ملفات حديثة في iCloud Drive</div>
+        <div class="ios-sys-list">
+          ${iCloudFiles.map((f, fi) => `
+            <button type="button" class="ios-sys-act" onclick="attachSampleFile(${fi}, false)">
+              <span class="ios-row-lead">
+                <span class="ios-squircle purple">${I.file}</span>
+                <span class="ios-row-text"><strong>${esc(f.fileName)}</strong><small class="num">${esc(f.meta)} • ${esc(f.size)}</small></span>
+              </span>
+              <span style="color:#007aff; font-size:12px; font-weight:600;">إرفاق</span>
+            </button>`).join("")}
+        </div>
+      `);
+    }
+
+    function savePickedAttachment(fileName, size) {
+      const attType = state.config.attachmentTypes[_attPicker.typeIdx] || "مرفق عقار";
+      const obj = { type: attType, fileName, size };
+      if (_attPicker.propId) {
+        const p = state.properties.find(x => x.id === _attPicker.propId);
+        if (p) {
+          p.attachments = p.attachments.filter(a => attLabel(a) !== attType);
+          p.attachments.push(obj);
+          p.logs.unshift(`إرفاق ملف «${fileName}» (${attType})`);
+        }
+      } else {
+        state.draft.attachments = state.draft.attachments.filter(a => attLabel(a) !== attType);
+        state.draft.attachments.push(obj);
+      }
+      closeModal();
+      showToast(`تم إرفاق ${fileName}`);
+      renderPhone();
+    }
+
+    function attachSampleFile(sampleIdx, isScan) {
+      const attType = state.config.attachmentTypes[_attPicker.typeIdx] || "مرفق عقار";
+      const slug = attType.replace(/\s+/g, "_");
+      if (isScan) return savePickedAttachment(`مسح_${slug}.pdf`, "720 KB");
+      const presets = [
+        { fileName: `${slug}.pdf`, size: "1.2 MB" },
+        { fileName: `${slug}_نسخة_معتمدة.pdf`, size: "2.1 MB" },
+        { fileName: `صورة_${slug}.jpg`, size: "640 KB" }
+      ];
+      const f = presets[sampleIdx] || presets[0];
+      savePickedAttachment(f.fileName, f.size);
+    }
+
+    function handleRealAttachmentFile(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      savePickedAttachment(file.name, formatFileSize(file.size));
+    }
+
+    function removeDraftAttachment(typeIdx) {
+      const attType = state.config.attachmentTypes[typeIdx];
+      state.draft.attachments = state.draft.attachments.filter(a => attLabel(a) !== attType);
+      showToast("تمت إزالة الملف المرفق");
+      renderPhone();
+    }
+
+    function removePropAttachment(propId, attIdx) {
+      const p = state.properties.find(x => x.id === propId);
+      if (!p || !p.attachments[attIdx]) return;
+      const removed = p.attachments.splice(attIdx, 1)[0];
+      p.logs.unshift(`حذف المرفق «${attFile(removed)}»`);
+      showToast("تم حذف المرفق");
+      renderPhone();
+    }
+
+    function openPropAttachTypeSheet(propId) {
+      openSheet("إرفاق ملف للعقار", `
+        <div class="ios-sec-label"><span>اختر نوع المستند المراد إرفاقه</span></div>
+        <div class="ios-group">
+          ${state.config.attachmentTypes.map((t, idx) => `
+            <button type="button" class="ios-row clickable" onclick="openIosAttachmentSheet(${idx}, ${propId})">
+              <span class="ios-row-lead"><span class="ios-squircle purple">${I.file}</span><span class="ios-row-text"><strong>${esc(t)}</strong><small>PDF، صورة، أو مسح ضوئي</small></span></span>
+              ${I.chevL}
+            </button>`).join("")}
         </div>
       `);
     }
@@ -3149,12 +3325,24 @@
             <div class="ios-sec-label"><span>المواصفات والتصنيف</span></div>
             <div class="ios-group">
               <div class="ios-field-2col">
-                <div><label>المساحة</label><input class="num" id="d_area" value="${esc(d.area)}" placeholder="مثال: 650 م²" /></div>
+                <div>
+                  <label>المساحة</label>
+                  <div class="ios-unit-field">
+                    <input class="num" type="number" inputmode="decimal" min="0" id="d_area" value="${esc(d.area)}" placeholder="650" />
+                    <span class="ios-unit-suffix">م²</span>
+                  </div>
+                </div>
                 <div><label>واجهة العقار</label><input id="d_facade" value="${esc(d.facade)}" placeholder="مثال: شرقية جنوبية" /></div>
               </div>
               <div class="ios-field-2col">
-                <div><label>عدد الشوارع</label><input class="num" inputmode="numeric" id="d_scount" value="${esc(d.streetsCount)}" placeholder="مثال: 2" /></div>
-                <div><label>عرض الشوارع</label><input class="num" id="d_swidth" value="${esc(d.streetsWidth)}" placeholder="مثال: 30م / 15م" /></div>
+                <div><label>عدد الشوارع</label><input class="num" type="number" inputmode="numeric" min="1" max="4" id="d_scount" value="${esc(d.streetsCount)}" placeholder="2" /></div>
+                <div>
+                  <label>عرض الشوارع</label>
+                  <div class="ios-unit-field">
+                    <input class="num" type="number" inputmode="decimal" min="0" id="d_swidth" value="${esc(d.streetsWidth)}" placeholder="20" />
+                    <span class="ios-unit-suffix">م</span>
+                  </div>
+                </div>
               </div>
               <div class="ios-field-2col">
                 <div><label>نوع الصك</label><select id="d_deedType">${state.config.deedTypes.map(x => `<option ${d.deedType === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></div>
@@ -3212,19 +3400,40 @@
                   </div>
                   ${u.status === "red" ? `
                     <input class="m-input" style="margin-bottom:5px;" placeholder="بيانات المستأجر / المشتري" value="${esc(u.person)}" oninput="state.draft.units[${idx}].person=this.value" />
-                    <input class="m-input" placeholder="المعلومات المالية" value="${esc(u.finance)}" oninput="state.draft.units[${idx}].finance=this.value" />
+                    <div class="ios-unit-field" style="background:#fff;">
+                      <input class="num" type="number" inputmode="decimal" min="0" placeholder="المبلغ (مثال: 140000)" value="${esc(u.finance)}" oninput="state.draft.units[${idx}].finance=this.value" />
+                      <span class="ios-unit-suffix">ر.س</span>
+                    </div>
                   ` : u.status === "amber" ? `
                     <input class="m-input" style="margin-bottom:5px;" placeholder="معلومات الشخص الحاجز" value="${esc(u.person)}" oninput="state.draft.units[${idx}].person=this.value" />
-                    <input class="m-input" placeholder="مدة الحجز الممنوحة (مثال: 48 ساعة)" value="${esc(u.reserveDuration)}" oninput="state.draft.units[${idx}].reserveDuration=this.value" />
+                    <div class="ios-unit-field" style="background:#fff;">
+                      <input class="num" type="number" inputmode="numeric" min="1" placeholder="مدة الحجز (مثال: 48)" value="${esc(u.reserveDuration)}" oninput="state.draft.units[${idx}].reserveDuration=this.value" />
+                      <span class="ios-unit-suffix">ساعة</span>
+                    </div>
                   ` : `<div style="font-size:11.5px; color:var(--green); font-weight:600;">مستندات الوحدة جاهزة للحفظ</div>`}
                 </div>`).join("") : `<div class="m-card"><span class="badge purple">لا توجد وحدات قابلة للتصرف — الانتقال للمرفقات</span></div>`}
             ` : `<div class="m-card"><span class="badge purple">الانتقال المباشر إلى مرفقات العقار</span></div>`}
 
-            <div class="ios-sec-label"><span>مرفقات العقار</span></div>
-            <div class="m-card">
-              <div class="row-wrap">
-                ${state.config.attachmentTypes.map((a, idx) => `<button class="chip-btn purple ${d.attachments.includes(a) ? "active" : ""}" onclick="toggleDraftAttachment(${idx})">${esc(a)}</button>`).join("")}
-              </div>
+            <div class="ios-sec-label"><span>مرفقات العقار (إرفاق ملفات)</span><span class="num">${d.attachments.length} / ${state.config.attachmentTypes.length}</span></div>
+            <div class="ios-group">
+              ${state.config.attachmentTypes.map((attType, idx) => {
+                const attached = d.attachments.find(a => attLabel(a) === attType);
+                return `
+                  <div class="ios-row">
+                    <span class="ios-row-lead">
+                      <span class="ios-squircle ${attached ? "purple" : ""}">${I.file}</span>
+                      <span class="ios-row-text">
+                        <strong>${esc(attType)}</strong>
+                        ${attached
+                          ? `<small class="num" style="color:var(--purple); font-weight:600;">${esc(attFile(attached))} • ${esc(attSize(attached))}</small>`
+                          : `<small>ملف PDF أو صورة — لم يُرفق بعد</small>`}
+                      </span>
+                    </span>
+                    ${attached
+                      ? `<button type="button" class="m-btn danger sm" onclick="removeDraftAttachment(${idx})">حذف</button>`
+                      : `<button type="button" class="m-btn secondary sm" onclick="openIosAttachmentSheet(${idx}, null)">+ إرفاق</button>`}
+                  </div>`;
+              }).join("")}
             </div>
 
             <div class="row">
@@ -3277,7 +3486,7 @@
                   <div style="background:var(--canvas); padding:7px 9px; border-radius:9px;"><small style="display:block; font-size:10px; color:var(--ink-muted);">الشوارع</small><strong class="num" style="font-size:12px;">${esc(created.streetsCount)} (${esc(created.streetsWidth)})</strong></div>
                 </div>
                 ${created.units.length ? `<div class="row-wrap" style="margin-bottom:8px;">${created.units.map(u => `<span class="badge ${statusMeta(u.status).cls} num"><span class="dot"></span>وحدة #${u.num} (${esc(u.deal)})</span>`).join("")}</div>` : ""}
-                ${created.attachments.length ? `<div class="row-wrap">${created.attachments.map(a => `<span class="badge purple">${esc(a)}</span>`).join("")}</div>` : ""}
+                ${created.attachments.length ? `<div class="row-wrap">${created.attachments.map(a => `<span class="badge purple">${esc(attLabel(a))}: ${esc(attFile(a))}</span>`).join("")}</div>` : ""}
               </div>
             </div>
 
@@ -3419,15 +3628,6 @@
       renderPhone();
     }
 
-    function toggleDraftAttachment(idx) {
-      const a = state.config.attachmentTypes[idx];
-      if (!a) return;
-      const list = state.draft.attachments;
-      const pos = list.indexOf(a);
-      if (pos >= 0) list.splice(pos, 1); else list.push(a);
-      renderPhone();
-    }
-
     function addDraftPhoto() {
       openIosPhotoPicker("draft", null);
     }
@@ -3446,6 +3646,13 @@
       const d = state.draft;
       const district = (d.district || "").trim() || "النرجس";
       const city = (d.city || "").trim() || "الرياض";
+      const rawArea = (d.area || "").toString().trim();
+      const rawWidth = (d.streetsWidth || "").toString().trim();
+      const formattedUnits = (d.hasUnits && d.disposableMode === "count" ? JSON.parse(JSON.stringify(d.units)) : []).map(u => ({
+        ...u,
+        finance: u.finance && !String(u.finance).includes("ر.س") ? `${u.finance} ر.س` : u.finance,
+        reserveDuration: u.reserveDuration && !String(u.reserveDuration).includes("ساعة") ? `${u.reserveDuration} ساعة` : u.reserveDuration
+      }));
       const newProp = {
         id: Date.now(),
         title: `${d.nature} ${d.deedType} — حي ${district}`,
@@ -3456,17 +3663,17 @@
         city, district,
         street: (d.street || "").trim() || "غير محدد",
         streetsCount: (d.streetsCount || "").toString().trim() || "1",
-        streetsWidth: (d.streetsWidth || "").trim() || "20م",
-        area: (d.area || "").trim() || "—",
+        streetsWidth: rawWidth ? (rawWidth.includes("م") ? rawWidth : `${rawWidth}م`) : "20م",
+        area: rawArea ? (rawArea.includes("م") ? rawArea : `${rawArea} م²`) : "—",
         facade: (d.facade || "").trim() || "—",
         deedType: d.deedType, ownershipDoc: d.ownershipDoc,
         nature: d.nature, purpose: d.purpose, status: "متاح",
         pin: { ...d.pin },
         hasUnits: d.hasUnits,
         totalUnits: d.hasUnits ? d.totalUnits : 0,
-        disposableUnits: d.hasUnits && d.disposableMode === "count" ? d.units.length : 0,
-        units: d.hasUnits && d.disposableMode === "count" ? JSON.parse(JSON.stringify(d.units)) : [],
-        attachments: [...d.attachments],
+        disposableUnits: formattedUnits.length,
+        units: formattedUnits,
+        attachments: JSON.parse(JSON.stringify(d.attachments)),
         linkedClients: [],
         logs: ["إضافة العقار للنظام"]
       };
@@ -3635,7 +3842,7 @@
             <span class="ios-row-lead"><span class="ios-squircle green">${I.userPlus}</span><span class="ios-row-text"><strong>إضافة عميل جديد للعقار</strong><small>تحديد مجلد ← ملء المعلومات ← ربط</small></span></span>
             ${I.chevL}
           </button>
-          <button class="ios-row clickable" onclick="closeModal(); state.selectedPropId=${p.id}; state.propTab='status'; go('propDetail')">
+          <button class="ios-row clickable" onclick="openStatusUpdateSheet(${p.id})">
             <span class="ios-row-lead"><span class="ios-squircle amber">${I.sliders}</span><span class="ios-row-text"><strong>تحديث حالة العقار والوحدات</strong><small>أخضر / أصفر / أحمر</small></span></span>
             ${I.chevL}
           </button>
@@ -3709,10 +3916,24 @@
             <div class="ios-row"><span style="font-size:12.5px; color:var(--ink-muted);">الغرض من الإضافة</span><strong style="font-size:12.5px;">${esc(p.purpose)}</strong></div>
           </div>
 
-          <div class="ios-sec-label"><span>مرفقات العقار</span><span class="num">${p.attachments.length}</span></div>
-          <div class="m-card">
-            <div class="row-wrap">${p.attachments.length ? p.attachments.map(a => `<span class="badge purple">${esc(a)}</span>`).join("") : `<span style="font-size:12px; color:var(--ink-muted);">لا توجد مرفقات</span>`}</div>
+          <div class="ios-sec-label">
+            <span>مرفقات العقار (<span class="num">${p.attachments.length}</span>)</span>
+            <button type="button" class="ios-back-btn" style="font-size:11.5px;" onclick="openPropAttachTypeSheet(${p.id})">+ إرفاق ملف</button>
           </div>
+          ${p.attachments.length ? `
+            <div class="ios-group">
+              ${p.attachments.map((a, ai) => `
+                <div class="ios-row">
+                  <span class="ios-row-lead">
+                    <span class="ios-squircle purple">${I.file}</span>
+                    <span class="ios-row-text">
+                      <strong>${esc(attLabel(a))}</strong>
+                      <small class="num">${esc(attFile(a))} • ${esc(attSize(a))}</small>
+                    </span>
+                  </span>
+                  <button type="button" class="m-btn danger sm" onclick="removePropAttachment(${p.id}, ${ai})">حذف</button>
+                </div>`).join("")}
+            </div>` : `<div class="m-card" style="font-size:12px; color:var(--ink-muted); text-align:center;">لا توجد ملفات مرفقة — اضغط «+ إرفاق ملف» لإضافة مستند</div>`}
 
           <button class="m-btn" onclick="openShareSheet(${p.id})">${I.share} مشاركة وتصدير العقار</button>`;
       } else if (state.propTab === "clients") {
@@ -3736,7 +3957,7 @@
                       <select class="m-select" style="width:auto; flex:1; padding:6px 9px;" onchange="updateLinkedClientStatus(${p.id}, ${i}, this.value)">
                         ${["مهتم", "معاينة مجدولة", "تفاوض", "تم الحجز", "تم الإغلاق"].map(st => `<option ${lc.status === st ? "selected" : ""}>${st}</option>`).join("")}
                       </select>
-                      <button class="m-btn secondary sm" onclick="state.propTab='status'; renderPhone();">تحديث الحالة</button>
+                      <button class="m-btn secondary sm" onclick="openStatusUpdateSheet(${p.id})">تحديث الحالة</button>
                     </div>
                   </div>`;
               }).join("")}
@@ -3752,7 +3973,7 @@
           </div>
           ${p.units.length ? `
             <div class="m-card" style="padding:11px 13px;">
-              <div class="row" style="margin-bottom:6px;"><strong style="font-size:12.5px;">حالة الوحدات (<span class="num">${p.units.length}</span>)</strong><button class="ios-back-btn" style="font-size:11.5px;" onclick="state.propTab='status'; renderPhone();">تعديل</button></div>
+              <div class="row" style="margin-bottom:6px;"><strong style="font-size:12.5px;">حالة الوحدات (<span class="num">${p.units.length}</span>)</strong><button class="ios-back-btn" style="font-size:11.5px;" onclick="openStatusUpdateSheet(${p.id})">تعديل</button></div>
               <div class="row-wrap">
                 <span class="badge green num"><span class="dot"></span>متاح: ${g}</span>
                 <span class="badge amber num"><span class="dot"></span>محجوز: ${a}</span>
@@ -3765,7 +3986,7 @@
           </div>
           <div class="row">
             <button class="m-btn sm" style="flex:1;" onclick="openShareSheet(${p.id})">${I.share} مشاركة وتصدير</button>
-            <button class="m-btn secondary sm" onclick="state.propTab='status'; renderPhone();">تحديث الحالة</button>
+            <button class="m-btn secondary sm" onclick="openStatusUpdateSheet(${p.id})">تحديث الحالة</button>
           </div>`;
       } else if (state.propTab === "status") {
         const propStatuses = ["متاح", "نشط", "محجوز", "مغلق"];
@@ -4063,8 +4284,8 @@
       state.draft.locMethod = info.hasUrl ? "لصق رابط قوقل ماب" : "لصق من الواتساب";
       state.draft.locLabel = `الرياض — حي ${ep.district}`;
       state.draft.district = ep.district;
-      state.draft.area = ep.area;
-      state.draft.streetsWidth = ep.streetWidth;
+      state.draft.area = String(ep.area || "").replace(/[^\d.]/g, "");
+      state.draft.streetsWidth = String(ep.streetWidth || "").replace(/[^\d.]/g, "");
       state.draft.nature = ep.nature;
       state.draft.ownershipDoc = ep.ownershipDoc;
       state.addStep = 2;
@@ -4132,7 +4353,44 @@
       showToast("تم تحديث حالة العميل");
     }
 
-    function setPropOverallStatus(propId, statusIdx) {
+    function openStatusUpdateSheet(propId) {
+      const p = state.properties.find(x => x.id === propId);
+      if (!p) return;
+      const propStatuses = ["متاح", "نشط", "محجوز", "مغلق"];
+      openSheet("تحديث الحالة", `
+        <div class="m-card" style="padding:10px 12px; display:flex; align-items:center; gap:9px;">
+          <img src="${esc((p.photos && p.photos[0]) || PHOTO_POOL[0])}" alt="${esc(p.title)}" style="width:44px; height:44px; border-radius:9px; object-fit:cover; flex-shrink:0;" />
+          <div style="min-width:0;">
+            <strong style="font-size:12.5px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(p.title)}</strong>
+            <small style="font-size:11px; color:var(--ink-muted);">الحالة الحالية: ${esc(p.status)}</small>
+          </div>
+        </div>
+
+        <div class="ios-sec-label"><span>حالة العقار</span></div>
+        <div class="ios-seg">
+          ${propStatuses.map((st, si) => `<button type="button" class="ios-seg-btn ${p.status === st ? "active" : ""}" onclick="setPropOverallStatus(${p.id}, ${si}, true)">${st}</button>`).join("")}
+        </div>
+
+        ${p.units.length ? `
+          <div class="ios-sec-label"><span>حالات الوحدات</span><span class="num">${p.units.length}</span></div>
+          ${p.units.map((u, i) => `
+            <div class="unit-box ${u.status}">
+              <div class="row" style="margin-bottom:8px;">
+                <strong class="num" style="font-size:12.5px;">الوحدة #${u.num} (${esc(u.deal)})</strong>
+                <span class="badge ${statusMeta(u.status).cls}"><span class="dot"></span>${statusMeta(u.status).label}</span>
+              </div>
+              <div class="ios-seg" style="margin-bottom:0; background:rgba(17,18,20,0.06);">
+                <button type="button" class="ios-seg-btn ${u.status === "green" ? "active" : ""}" onclick="changeUnitStatus(${p.id},${i},'green',true)">متاح</button>
+                <button type="button" class="ios-seg-btn ${u.status === "amber" ? "active" : ""}" onclick="changeUnitStatus(${p.id},${i},'amber',true)">محجوز</button>
+                <button type="button" class="ios-seg-btn ${u.status === "red" ? "active" : ""}" onclick="changeUnitStatus(${p.id},${i},'red',true)">${u.deal === "بيع" ? "مباع" : "مؤجر"}</button>
+              </div>
+            </div>`).join("")}` : ""}
+
+        <button type="button" class="m-btn" style="margin-top:6px;" onclick="closeModal(); showToast('تم حفظ تحديثات الحالة');">حفظ وإغلاق</button>
+      `);
+    }
+
+    function setPropOverallStatus(propId, statusIdx, keepSheet) {
       const propStatuses = ["متاح", "نشط", "محجوز", "مغلق"];
       const st = propStatuses[statusIdx];
       const p = state.properties.find(x => x.id === propId);
@@ -4141,9 +4399,10 @@
       p.logs.unshift(`تحديث حالة العقار إلى «${st}»`);
       showToast(`حالة العقار: ${st}`);
       renderPhone();
+      if (keepSheet) openStatusUpdateSheet(propId);
     }
 
-    function changeUnitStatus(propId, idx, st) {
+    function changeUnitStatus(propId, idx, st, keepSheet) {
       const p = state.properties.find(x => x.id === propId);
       if (!p || !p.units[idx]) return;
       p.units[idx].status = st;
@@ -4151,6 +4410,7 @@
       if (st === "amber") pushReserveAlert(p.units[idx], p.title);
       showToast("تم تحديث حالة الوحدة");
       renderPhone();
+      if (keepSheet) openStatusUpdateSheet(propId);
     }
 
     // ==================== 5. CRM + iOS ACTION SHEET + UNIFIED ADD CLIENT FLOW ====================
@@ -4549,7 +4809,7 @@
       } else if (state.reportType === "العملاء") {
         rows = state.clients.map(c => `<div class="ios-row"><span class="ios-row-lead">${clientAvatar(c, "sm")}<span class="ios-row-text"><strong>${esc(c.name)}</strong><small class="num">${esc(c.phone)}</small></span></span><span class="badge ink">${esc(c.folder)}</span></div>`).join("");
       } else if (state.reportType === "المرفقات") {
-        rows = state.properties.map(p => `<div class="ios-row" style="flex-direction:column; align-items:flex-start; gap:6px;"><strong style="font-size:12.5px;">${esc(p.title)}</strong><div class="row-wrap">${p.attachments.map(a => `<span class="badge purple">${esc(a)}</span>`).join("")}</div></div>`).join("");
+        rows = state.properties.map(p => `<div class="ios-row" style="flex-direction:column; align-items:flex-start; gap:6px;"><strong style="font-size:12.5px;">${esc(p.title)}</strong><div class="row-wrap">${p.attachments.map(a => `<span class="badge purple">${esc(attLabel(a))} (${esc(attFile(a))})</span>`).join("") || `<span style="font-size:11.5px; color:var(--ink-muted);">لا توجد مرفقات</span>`}</div></div>`).join("");
       }
 
       return `
@@ -4877,7 +5137,7 @@
       } else if (state.adminReportType === "العملاء") {
         tableHtml = `<thead><tr><th>العميل</th><th>الجوال</th><th>المجلد</th><th>الحالة</th></tr></thead><tbody>${state.clients.map(c => `<tr><td><div style="display:flex; align-items:center; gap:8px;">${clientAvatar(c, "sm")}<span>${esc(c.name)}</span></div></td><td class="num">${esc(c.phone)}</td><td>${esc(c.folder)}</td><td>${esc(c.status)}</td></tr>`).join("")}</tbody>`;
       } else {
-        tableHtml = `<thead><tr><th>العقار</th><th>المرفقات المحفوظة</th></tr></thead><tbody>${state.properties.map(p => `<tr><td>${esc(p.title)}</td><td>${esc(p.attachments.join(" • "))}</td></tr>`).join("")}</tbody>`;
+        tableHtml = `<thead><tr><th>العقار</th><th>المرفقات المحفوظة</th></tr></thead><tbody>${state.properties.map(p => `<tr><td>${esc(p.title)}</td><td>${esc(p.attachments.map(a => `${attLabel(a)} (${attFile(a)})`).join(" • "))}</td></tr>`).join("")}</tbody>`;
       }
 
       return `
