@@ -798,6 +798,92 @@
       flex-shrink: 0;
     }
 
+    /* Native iOS Search Bar + Custom Filters Button */
+    .ios-search-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .ios-search-box {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      padding: 0 10px;
+      height: 38px;
+      color: var(--ink-muted);
+      transition: border-color 140ms var(--ease), box-shadow 140ms var(--ease);
+    }
+    .ios-search-box:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(194, 101, 53, 0.12);
+    }
+    .ios-search-box input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink);
+      outline: none;
+    }
+    .ios-search-box input::placeholder { color: #9aa0a8; font-weight: 400; }
+    .ios-search-clear {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: none;
+      background: var(--layer);
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .ios-filter-btn {
+      height: 38px;
+      padding: 0 11px;
+      border-radius: 12px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      transition: background 140ms var(--ease), border-color 140ms var(--ease);
+    }
+    .ios-filter-btn:hover { background: var(--canvas); }
+    .ios-filter-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .ios-search-row.glass { margin-bottom: 0; }
+    .ios-search-row.glass .ios-search-box,
+    .ios-search-row.glass .ios-filter-btn {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-color: rgba(17, 18, 20, 0.12);
+      box-shadow: 0 4px 12px rgba(17, 18, 20, 0.1);
+      height: 36px;
+    }
+    .ios-search-row.glass .ios-filter-btn.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
     /* Executive Brand Card inside App */
     .broker-hero {
       background: var(--ink);
@@ -2007,6 +2093,7 @@
       clipboard: `<svg class="ic" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>`,
       image: `<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`,
       map: `<svg class="ic ic-sm" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>`,
+      search: `<svg class="ic ic-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
       cards: `<svg class="ic ic-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/></svg>`,
       spark: `<svg class="ic" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>`,
       apple: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/></svg>`,
@@ -2047,10 +2134,14 @@
       lastAddedPropId: null,
       listingView: "map",
       listingFilter: "الكل",
+      listingSearch: "",
+      listingFilters: { nature: "الكل", deedType: "الكل", purpose: "الكل", minArea: "", maxArea: "" },
       selectedPropId: null,
       propTab: "board",
       crmFolder: "الكل",
       reportType: "العقارات",
+      reportSearch: "",
+      reportFilters: { status: "الكل", unitStatus: "الكل", deal: "الكل", folder: "الكل", period: "الكل" },
 
       addClientFlow: {
         step: 1, source: "crm", propId: null,
@@ -3686,18 +3777,154 @@
       renderPhone();
     }
 
-    // ==================== 4. LISTINGS (FULL-SCREEN MAP DEFAULT + SIMPLE CORNER SWITCH TO CARDS) ====================
+    // ==================== 4. LISTINGS (FULL-SCREEN MAP DEFAULT + SEARCH + CUSTOM FILTERS SHEET) ====================
     function setListingFilter(idx) {
       const filters = ["الكل", "متاح", "نشط", "محجوز"];
       state.listingFilter = filters[idx] || "الكل";
       renderPhone();
     }
 
+    function onListingSearch(val) {
+      state.listingSearch = val;
+      renderPhone();
+      const el = document.getElementById("listingSearchInput");
+      if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+    }
+
+    function countListingCustomFilters() {
+      const f = state.listingFilters;
+      let n = 0;
+      if (f.nature !== "الكل") n++;
+      if (f.deedType !== "الكل") n++;
+      if (f.purpose !== "الكل") n++;
+      if (String(f.minArea || "").trim()) n++;
+      if (String(f.maxArea || "").trim()) n++;
+      return n;
+    }
+
+    function parseAreaNum(areaStr) {
+      const m = String(areaStr || "").replace(/,/g, "").match(/[\d.]+/);
+      return m ? Number(m[0]) : 0;
+    }
+
+    function getFilteredListings() {
+      const q = (state.listingSearch || "").trim().toLowerCase();
+      const f = state.listingFilters;
+      const minA = Number(f.minArea) || 0;
+      const maxA = Number(f.maxArea) || 0;
+      return state.properties.filter(p => {
+        if (state.listingFilter !== "الكل" && p.status !== state.listingFilter) return false;
+        if (f.nature !== "الكل" && p.nature !== f.nature) return false;
+        if (f.deedType !== "الكل" && p.deedType !== f.deedType) return false;
+        if (f.purpose !== "الكل" && p.purpose !== f.purpose) return false;
+        const areaVal = parseAreaNum(p.area);
+        if (minA > 0 && areaVal < minA) return false;
+        if (maxA > 0 && areaVal > maxA) return false;
+        if (q) {
+          const hay = `${p.title} ${p.city} ${p.district} ${p.street} ${p.nature} ${p.deedType} ${p.purpose} ${p.area} ${p.status}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function openListingsFilterSheet() {
+      const f = state.listingFilters;
+      const statuses = ["الكل", "متاح", "نشط", "محجوز", "مغلق"];
+      const natures = ["الكل", ...state.config.natures];
+      const deeds = ["الكل", ...state.config.deedTypes];
+      const purposes = ["الكل", ...state.config.purposes];
+      openSheet("فلاتر المعروض المخصصة", `
+        <div class="ios-sec-label"><span>حالة العقار</span></div>
+        <div class="row-wrap" style="margin-bottom:12px;">
+          ${statuses.map((s, i) => `<button type="button" class="chip-btn ${state.listingFilter === s ? "active" : ""}" onclick="setListingSheetFilter('status', ${i})">${s}</button>`).join("")}
+        </div>
+
+        <div class="ios-sec-label"><span>طبيعة العقار</span></div>
+        <div class="row-wrap" style="margin-bottom:12px;">
+          ${natures.map((n, i) => `<button type="button" class="chip-btn ${f.nature === n ? "active" : ""}" onclick="setListingSheetFilter('nature', ${i})">${esc(n)}</button>`).join("")}
+        </div>
+
+        <div class="ios-sec-label"><span>نوع الصك</span></div>
+        <div class="row-wrap" style="margin-bottom:12px;">
+          ${deeds.map((d, i) => `<button type="button" class="chip-btn ${f.deedType === d ? "active" : ""}" onclick="setListingSheetFilter('deedType', ${i})">${esc(d)}</button>`).join("")}
+        </div>
+
+        <div class="ios-sec-label"><span>الغرض من الإضافة</span></div>
+        <div class="row-wrap" style="margin-bottom:12px;">
+          ${purposes.map((pr, i) => `<button type="button" class="chip-btn ${f.purpose === pr ? "active" : ""}" onclick="setListingSheetFilter('purpose', ${i})">${esc(pr)}</button>`).join("")}
+        </div>
+
+        <div class="ios-sec-label"><span>نطاق المساحة</span></div>
+        <div class="ios-group">
+          <div class="ios-field-2col">
+            <div>
+              <label>من</label>
+              <div class="ios-unit-field">
+                <input class="num" type="number" inputmode="decimal" min="0" id="lf_minArea" value="${esc(f.minArea)}" placeholder="300" oninput="state.listingFilters.minArea=this.value" />
+                <span class="ios-unit-suffix">م²</span>
+              </div>
+            </div>
+            <div>
+              <label>إلى</label>
+              <div class="ios-unit-field">
+                <input class="num" type="number" inputmode="decimal" min="0" id="lf_maxArea" value="${esc(f.maxArea)}" placeholder="1200" oninput="state.listingFilters.maxArea=this.value" />
+                <span class="ios-unit-suffix">م²</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <button type="button" class="m-btn secondary sm" onclick="resetListingsFilters()">إعادة ضبط</button>
+          <button type="button" class="m-btn" style="flex:1;" onclick="closeModal(); renderPhone(); showToast('تم تطبيق فلاتر المعروض');">تطبيق الفلاتر</button>
+        </div>
+      `);
+    }
+
+    function setListingSheetFilter(field, idx) {
+      if (field === "status") {
+        const statuses = ["الكل", "متاح", "نشط", "محجوز", "مغلق"];
+        if (statuses[idx]) { state.listingFilter = statuses[idx]; openListingsFilterSheet(); }
+        return;
+      }
+      const pools = {
+        nature: ["الكل", ...state.config.natures],
+        deedType: ["الكل", ...state.config.deedTypes],
+        purpose: ["الكل", ...state.config.purposes]
+      };
+      const val = pools[field] && pools[field][idx];
+      if (val) {
+        state.listingFilters[field] = val;
+        openListingsFilterSheet();
+      }
+    }
+
+    function resetListingsFilters() {
+      state.listingFilter = "الكل";
+      state.listingSearch = "";
+      state.listingFilters = { nature: "الكل", deedType: "الكل", purpose: "الكل", minArea: "", maxArea: "" };
+      closeModal();
+      renderPhone();
+      showToast("تمت إعادة ضبط فلاتر المعروض");
+    }
+
     function viewListings() {
       const filters = ["الكل", "متاح", "نشط", "محجوز"];
-      const filtered = state.listingFilter === "الكل"
-        ? state.properties
-        : state.properties.filter(p => p.status === state.listingFilter);
+      const filtered = getFilteredListings();
+      const activeCustom = countListingCustomFilters();
+      const searchBar = (glass) => `
+        <div class="ios-search-row ${glass ? "glass" : ""}">
+          <div class="ios-search-box">
+            ${I.search}
+            <input id="listingSearchInput" type="search" value="${esc(state.listingSearch)}" placeholder="ابحث بالحي، نوع العقار، أو العنوان..." oninput="onListingSearch(this.value)" />
+            ${state.listingSearch ? `<button type="button" class="ios-search-clear" aria-label="مسح البحث" onclick="onListingSearch('')">×</button>` : ""}
+          </div>
+          <button type="button" class="ios-filter-btn ${activeCustom ? "active" : ""}" onclick="openListingsFilterSheet()">
+            ${I.sliders}
+            <span>فلاتر${activeCustom ? ` (${activeCustom})` : ""}</span>
+          </button>
+        </div>`;
 
       // Default: Full-Screen Map (Google Maps / Hudhud style)
       if (state.listingView === "map") {
@@ -3720,7 +3947,7 @@
                 ${I.pin} ${esc(p.nature)} • ${esc(p.district)}
               </button>`).join("")}
 
-            <!-- Floating Top Controls (Simple Corner Switch Button to Cards) -->
+            <!-- Floating Top Controls (Search + Custom Filters + Corner Switch Button to Cards) -->
             <div class="fs-map-top">
               <div class="fs-bar">
                 <div style="display:flex; gap:6px; align-items:center;">
@@ -3730,8 +3957,10 @@
                 </div>
                 <button type="button" class="fs-pill ink" aria-label="عرض كبطاقات" onclick="state.listingView='cards'; renderPhone();">${I.cards} بطاقات</button>
               </div>
+              ${searchBar(true)}
               <div class="fs-scroll-chips">
                 ${filters.map((fl, idx) => `<button type="button" class="fs-chip ${state.listingFilter === fl ? "active" : ""}" onclick="setListingFilter(${idx})">${fl}</button>`).join("")}
+                ${activeCustom ? `<button type="button" class="fs-chip active" onclick="resetListingsFilters()">مسح الفلاتر ×</button>` : ""}
               </div>
             </div>
 
@@ -3749,8 +3978,11 @@
                     </button>`).join("")}
                 </div>` : `
                 <div class="fs-confirm-card" style="text-align:center;">
-                  <strong style="font-size:13px; display:block; margin-bottom:6px;">لا توجد عقارات مطابقة</strong>
-                  <button type="button" class="m-btn sm" onclick="startAddFlow()">إضافة عقار جديد</button>
+                  <strong style="font-size:13px; display:block; margin-bottom:6px;">لا توجد عقارات مطابقة للبحث أو الفلاتر</strong>
+                  <div class="row" style="justify-content:center;">
+                    ${(state.listingSearch || activeCustom || state.listingFilter !== "الكل") ? `<button type="button" class="m-btn secondary sm" onclick="resetListingsFilters()">إعادة ضبط الفلاتر</button>` : ""}
+                    <button type="button" class="m-btn sm" onclick="startAddFlow()">إضافة عقار جديد</button>
+                  </div>
                 </div>`}
             </div>
           </div>`;
@@ -3759,16 +3991,21 @@
       // Cards View (triggered by simple corner button)
       return `
         <div class="fade-in">
+          ${searchBar(false)}
           <div class="row-wrap" style="margin-bottom:10px;">
             ${filters.map((fl, idx) => `<button class="chip-btn ${state.listingFilter === fl ? "active" : ""}" onclick="setListingFilter(${idx})">${fl}</button>`).join("")}
+            ${activeCustom ? `<button class="chip-btn active" onclick="resetListingsFilters()">مسح الفلاتر ×</button>` : ""}
           </div>
 
           ${filtered.length === 0 ? `
             <div class="empty-state">
               <div class="ios-squircle" style="margin:0 auto;">${I.building}</div>
-              <strong>لا توجد عقارات في المعروض</strong>
-              <p>أضف أول عقار لبدء المتابعة والمشاركة وربط العملاء.</p>
-              <button class="m-btn sm" onclick="startAddFlow()">إضافة عقار جديد</button>
+              <strong>لا توجد عقارات مطابقة</strong>
+              <p>جرّب تعديل البحث أو إعادة ضبط الفلاتر.</p>
+              <div class="row" style="justify-content:center;">
+                ${(state.listingSearch || activeCustom || state.listingFilter !== "الكل") ? `<button class="m-btn secondary sm" onclick="resetListingsFilters()">إعادة ضبط الفلاتر</button>` : ""}
+                <button class="m-btn sm" onclick="startAddFlow()">إضافة عقار جديد</button>
+              </div>
             </div>` : filtered.map(p => `
               <div class="prop-card">
                 <div class="prop-cover" onclick="openProp(${p.id})" style="cursor:pointer;">
@@ -4778,11 +5015,90 @@
       });
     }
 
-    // ==================== 8. REPORTS + NATIVE iOS SHARE SHEET ====================
+    // ==================== 8. REPORTS + SEARCH + CUSTOM FILTERS SHEET + NATIVE iOS SHARE ====================
     const BROKER_REPORTS = ["العقارات", "الوحدات وحالاتها", "الحجوزات", "المستأجرون والمشترون", "العملاء", "المعروض", "المرفقات"];
+    const REPORT_PERIODS = ["الكل", "اليوم", "آخر 7 أيام", "آخر 30 يوماً", "هذا العام"];
+    const REPORT_STATUSES = ["الكل", "متاح", "نشط", "محجوز", "مغلق"];
+    const REPORT_UNIT_STATUSES = [
+      { k: "الكل", l: "الكل" },
+      { k: "green", l: "أخضر: متاح" },
+      { k: "amber", l: "أصفر: محجوز" },
+      { k: "red", l: "أحمر: مؤجر/مباع" }
+    ];
+    const REPORT_DEALS = ["الكل", "بيع", "تأجير"];
 
     function selectBrokerReport(idx) {
       if (BROKER_REPORTS[idx]) { state.reportType = BROKER_REPORTS[idx]; renderPhone(); }
+    }
+
+    function onReportSearch(val) {
+      state.reportSearch = val;
+      renderPhone();
+      const el = document.getElementById("reportSearchInput");
+      if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+    }
+
+    function countReportCustomFilters() {
+      const f = state.reportFilters;
+      return ["status", "unitStatus", "deal", "folder", "period"].filter(k => f[k] !== "الكل").length;
+    }
+
+    function setReportSheetFilter(field, idx) {
+      const pools = {
+        period: REPORT_PERIODS,
+        status: REPORT_STATUSES,
+        unitStatus: REPORT_UNIT_STATUSES.map(x => x.k),
+        deal: REPORT_DEALS,
+        folder: state.folders
+      };
+      const val = pools[field] && pools[field][idx];
+      if (val) {
+        state.reportFilters[field] = val;
+        openReportsFilterSheet();
+      }
+    }
+
+    function resetReportFilters() {
+      state.reportSearch = "";
+      state.reportFilters = { status: "الكل", unitStatus: "الكل", deal: "الكل", folder: "الكل", period: "الكل" };
+      closeModal();
+      renderPhone();
+      showToast("تمت إعادة ضبط فلاتر التقرير");
+    }
+
+    function openReportsFilterSheet() {
+      const f = state.reportFilters;
+      openSheet("فلاتر التقارير المخصصة", `
+        <div class="ios-sec-label"><span>الفترة الزمنية</span></div>
+        <div class="row-wrap" style="margin-bottom:12px;">
+          ${REPORT_PERIODS.map((pr, i) => `<button type="button" class="chip-btn ${f.period === pr ? "active" : ""}" onclick="setReportSheetFilter('period', ${i})">${pr}</button>`).join("")}
+        </div>
+
+        <div class="ios-sec-label"><span>حالة العقار</span></div>
+        <div class="row-wrap" style="margin-bottom:12px;">
+          ${REPORT_STATUSES.map((st, i) => `<button type="button" class="chip-btn ${f.status === st ? "active" : ""}" onclick="setReportSheetFilter('status', ${i})">${st}</button>`).join("")}
+        </div>
+
+        <div class="ios-sec-label"><span>حالة الوحدة (اللون)</span></div>
+        <div class="row-wrap" style="margin-bottom:12px;">
+          ${REPORT_UNIT_STATUSES.map((us, i) => `<button type="button" class="chip-btn ${f.unitStatus === us.k ? "active" : ""}" onclick="setReportSheetFilter('unitStatus', ${i})">${us.l}</button>`).join("")}
+        </div>
+
+        <div class="ios-sec-label"><span>نوع التصرف</span></div>
+        <div class="row-wrap" style="margin-bottom:12px;">
+          ${REPORT_DEALS.map((dl, i) => `<button type="button" class="chip-btn ${f.deal === dl ? "active" : ""}" onclick="setReportSheetFilter('deal', ${i})">${dl}</button>`).join("")}
+        </div>
+
+        <div class="ios-sec-label"><span>مجلد العملاء</span></div>
+        <div class="row-wrap" style="margin-bottom:14px;">
+          ${state.folders.map((fl, i) => `<button type="button" class="chip-btn ${f.folder === fl ? "active" : ""}" onclick="setReportSheetFilter('folder', ${i})">${esc(fl)}</button>`).join("")}
+        </div>
+
+        <div class="row">
+          <button type="button" class="m-btn secondary sm" onclick="resetReportFilters()">إعادة ضبط</button>
+          <button type="button" class="m-btn" style="flex:1;" onclick="closeModal(); renderPhone(); showToast('تم تطبيق فلاتر التقرير');">تطبيق الفلاتر</button>
+        </div>
+      `);
     }
 
     function openReportExportSheet() {
@@ -4791,34 +5107,77 @@
     }
 
     function viewReports() {
+      const q = (state.reportSearch || "").trim().toLowerCase();
+      const rf = state.reportFilters;
+      const matchQ = (str) => !q || String(str || "").toLowerCase().includes(q);
+      const matchProp = (p) => rf.status === "الكل" || p.status === rf.status;
+      const matchUnit = (u) => (rf.unitStatus === "الكل" || u.status === rf.unitStatus) && (rf.deal === "الكل" || u.deal === rf.deal);
+      const activeCustom = countReportCustomFilters();
+
       let rows = "";
+      let count = 0;
       if (state.reportType === "العقارات" || state.reportType === "المعروض") {
-        rows = state.properties.map(p => `<div class="ios-row"><span class="ios-row-text"><strong>${esc(p.title)}</strong><small><span class="num">${esc(p.area)}</span> • ${esc(p.deedType)}</small></span><span class="badge ink">${esc(p.status)}</span></div>`).join("");
+        const list = state.properties.filter(p => matchProp(p) && matchQ(`${p.title} ${p.city} ${p.district} ${p.area} ${p.deedType} ${p.status}`));
+        count = list.length;
+        rows = list.map(p => `<div class="ios-row"><span class="ios-row-text"><strong>${esc(p.title)}</strong><small><span class="num">${esc(p.area)}</span> • ${esc(p.deedType)}</small></span><span class="badge ink">${esc(p.status)}</span></div>`).join("");
       } else if (state.reportType === "الوحدات وحالاتها") {
-        state.properties.forEach(p => p.units.forEach(u => {
+        state.properties.filter(matchProp).forEach(p => p.units.filter(matchUnit).forEach(u => {
+          if (!matchQ(`${p.title} ${p.district} وحدة ${u.num} ${u.deal} ${statusMeta(u.status).label}`)) return;
+          count++;
           rows += `<div class="ios-row"><span class="ios-row-text"><strong>${esc(p.district)} — وحدة <span class="num">#${u.num}</span></strong><small>${esc(u.deal)}</small></span><span class="badge ${statusMeta(u.status).cls}"><span class="dot"></span>${statusMeta(u.status).label}</span></div>`;
         }));
       } else if (state.reportType === "الحجوزات") {
-        state.properties.forEach(p => p.units.filter(u => u.status === "amber").forEach(u => {
+        state.properties.filter(matchProp).forEach(p => p.units.filter(u => u.status === "amber" && matchUnit(u)).forEach(u => {
+          if (!matchQ(`${p.title} ${p.district} ${u.person} ${u.reserveDuration}`)) return;
+          count++;
           rows += `<div class="ios-row"><span class="ios-row-text"><strong>${esc(p.title)} — وحدة <span class="num">#${u.num}</span></strong><small>الحاجز: ${esc(u.person || "غير محدد")}</small></span><span class="badge amber">${esc(u.reserveDuration || "48 ساعة")}</span></div>`;
         }));
       } else if (state.reportType === "المستأجرون والمشترون") {
-        state.properties.forEach(p => p.units.filter(u => u.status === "red").forEach(u => {
+        state.properties.filter(matchProp).forEach(p => p.units.filter(u => u.status === "red" && matchUnit(u)).forEach(u => {
+          if (!matchQ(`${p.title} ${p.district} ${u.person} ${u.deal} ${u.finance}`)) return;
+          count++;
           rows += `<div class="ios-row"><span class="ios-row-text"><strong>${esc(u.person || "مستأجر/مشتري")}</strong><small>${esc(p.district)} — وحدة #${u.num} • ${esc(u.finance)}</small></span><span class="badge red">${esc(u.deal)}</span></div>`;
         }));
       } else if (state.reportType === "العملاء") {
-        rows = state.clients.map(c => `<div class="ios-row"><span class="ios-row-lead">${clientAvatar(c, "sm")}<span class="ios-row-text"><strong>${esc(c.name)}</strong><small class="num">${esc(c.phone)}</small></span></span><span class="badge ink">${esc(c.folder)}</span></div>`).join("");
+        const list = state.clients.filter(c => (rf.folder === "الكل" || c.folder === rf.folder) && matchQ(`${c.name} ${c.phone} ${c.folder} ${c.status}`));
+        count = list.length;
+        rows = list.map(c => `<div class="ios-row"><span class="ios-row-lead">${clientAvatar(c, "sm")}<span class="ios-row-text"><strong>${esc(c.name)}</strong><small class="num">${esc(c.phone)} • ${esc(c.status)}</small></span></span><span class="badge ink">${esc(c.folder)}</span></div>`).join("");
       } else if (state.reportType === "المرفقات") {
-        rows = state.properties.map(p => `<div class="ios-row" style="flex-direction:column; align-items:flex-start; gap:6px;"><strong style="font-size:12.5px;">${esc(p.title)}</strong><div class="row-wrap">${p.attachments.map(a => `<span class="badge purple">${esc(attLabel(a))} (${esc(attFile(a))})</span>`).join("") || `<span style="font-size:11.5px; color:var(--ink-muted);">لا توجد مرفقات</span>`}</div></div>`).join("");
+        const list = state.properties.filter(p => matchProp(p) && matchQ(`${p.title} ${p.attachments.map(a => `${attLabel(a)} ${attFile(a)}`).join(" ")}`));
+        count = list.length;
+        rows = list.map(p => `<div class="ios-row" style="flex-direction:column; align-items:flex-start; gap:6px;"><strong style="font-size:12.5px;">${esc(p.title)}</strong><div class="row-wrap">${p.attachments.map(a => `<span class="badge purple">${esc(attLabel(a))} (${esc(attFile(a))})</span>`).join("") || `<span style="font-size:11.5px; color:var(--ink-muted);">لا توجد مرفقات</span>`}</div></div>`).join("");
       }
 
       return `
         <div class="fade-in">
-          <div class="row-wrap" style="margin-bottom:12px;">
+          <div class="ios-search-row">
+            <div class="ios-search-box">
+              ${I.search}
+              <input id="reportSearchInput" type="search" value="${esc(state.reportSearch)}" placeholder="ابحث في التقرير (عقار، حي، عميل، وحدة)..." oninput="onReportSearch(this.value)" />
+              ${state.reportSearch ? `<button type="button" class="ios-search-clear" aria-label="مسح البحث" onclick="onReportSearch('')">×</button>` : ""}
+            </div>
+            <button type="button" class="ios-filter-btn ${activeCustom ? "active" : ""}" onclick="openReportsFilterSheet()">
+              ${I.sliders}
+              <span>فلاتر${activeCustom ? ` (${activeCustom})` : ""}</span>
+            </button>
+          </div>
+
+          <div class="row-wrap" style="margin-bottom:10px;">
             ${BROKER_REPORTS.map((t, idx) => `<button class="chip-btn ${state.reportType === t ? "active" : ""}" onclick="selectBrokerReport(${idx})">${t}</button>`).join("")}
           </div>
-          <div class="ios-sec-label"><span>تقرير: ${esc(state.reportType)}</span></div>
-          ${rows ? `<div class="ios-group">${rows}</div>` : `<div class="empty-state">${I.chart}<strong>لا توجد سجلات</strong><p>لا توجد بيانات مطابقة حالياً.</p></div>`}
+
+          ${activeCustom ? `
+            <div class="row-wrap" style="margin-bottom:10px;">
+              ${rf.period !== "الكل" ? `<span class="badge accent">${esc(rf.period)}</span>` : ""}
+              ${rf.status !== "الكل" ? `<span class="badge ink">العقار: ${esc(rf.status)}</span>` : ""}
+              ${rf.unitStatus !== "الكل" ? `<span class="badge ${statusMeta(rf.unitStatus).cls}">${statusMeta(rf.unitStatus).label}</span>` : ""}
+              ${rf.deal !== "الكل" ? `<span class="badge ink">${esc(rf.deal)}</span>` : ""}
+              ${rf.folder !== "الكل" ? `<span class="badge ink">مجلد: ${esc(rf.folder)}</span>` : ""}
+              <button type="button" class="chip-btn active" style="padding:3px 9px; font-size:10.5px;" onclick="resetReportFilters()">مسح الفلاتر ×</button>
+            </div>` : ""}
+
+          <div class="ios-sec-label"><span>تقرير: ${esc(state.reportType)}</span><span class="num">${count}</span></div>
+          ${rows ? `<div class="ios-group">${rows}</div>` : `<div class="empty-state">${I.chart}<strong>لا توجد سجلات مطابقة</strong><p>جرّب تعديل كلمة البحث أو إعادة ضبط الفلاتر.</p>${(state.reportSearch || activeCustom) ? `<button class="m-btn secondary sm" onclick="resetReportFilters()">إعادة ضبط الفلاتر</button>` : ""}</div>`}
           <button class="m-btn accent" onclick="openReportExportSheet()">${I.share} تصدير التقرير</button>
         </div>`;
     }
