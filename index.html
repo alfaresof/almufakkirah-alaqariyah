@@ -3437,10 +3437,7 @@
         },
         propDetail: {
           top: `<button class="ios-back-btn" onclick="go('listings')">${I.chevR} المعروض</button>
-                <div style="display:flex; gap:6px;">
-                  <button class="ios-circle-btn" aria-label="مشاركة وتصدير" onclick="openShareSheet(${state.selectedPropId || (state.properties[0] && state.properties[0].id) || 0})">${I.share}</button>
-                  <button class="ios-circle-btn" aria-label="خيارات العقار" onclick="openPropActionsSheet(${state.selectedPropId || (state.properties[0] && state.properties[0].id) || 0})">${I.more}</button>
-                </div>`,
+                <button class="ios-circle-btn" aria-label="إعدادات العقار" onclick="openPropActionsSheet(${state.selectedPropId || (state.properties[0] && state.properties[0].id) || 0})">${I.more}</button>`,
           large: "تفاصيل العقار"
         },
         crm: {
@@ -3464,7 +3461,7 @@
         },
         reports: {
           top: `<span style="font-size:12px; color:var(--ink-muted); font-weight:600;">تقارير شاملة</span>
-                <button class="ios-circle-btn" aria-label="تصدير التقرير" onclick="openReportExportSheet()">${I.share}</button>`,
+                <button class="fs-pill ink" style="padding:5px 11px; box-shadow:none;" aria-label="تصدير التقرير" onclick="openReportExportSheet()">${I.share} تصدير</button>`,
           large: "التقارير"
         }
       };
@@ -6166,7 +6163,6 @@
 
           <div class="ios-sec-label"><span>تقرير: ${esc(state.reportType)}</span><span class="num">${count}</span></div>
           ${rows ? `<div class="ios-group">${rows}</div>` : `<div class="empty-state">${I.chart}<strong>لا توجد سجلات مطابقة</strong><p>جرّب تعديل كلمة البحث أو إعادة ضبط الفلاتر.</p>${(state.reportSearch || activeCustom) ? `<button class="m-btn secondary sm" onclick="resetReportFilters()">إعادة ضبط الفلاتر</button>` : ""}</div>`}
-          <button class="m-btn accent" onclick="openReportExportSheet()">${I.share} تصدير التقرير</button>
         </div>`;
     }
 
