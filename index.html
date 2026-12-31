@@ -3408,7 +3408,7 @@
 
       const navConfigs = {
         onboarding: {
-          top: `<img src="assets/logo.png" alt="المفكرة العقارية" style="height:24px; width:auto;" /><button class="ios-back-btn" onclick="go('dashboard')">تخطي</button>`,
+          top: `<img src="assets/logo.png" alt="المفكرة العقارية" style="height:24px; width:auto;" />`,
           large: ""
         },
         login: {
@@ -3599,8 +3599,23 @@
     ];
 
     function viewOnboarding() {
+      if (state.obSlide >= OB_SLIDES.length) {
+        return `
+          <div class="ob-wrap fade-in">
+            <div style="margin:auto 0; text-align:center; padding:12px 6px;">
+              <img src="assets/logo.png" alt="المفكرة العقارية" style="height:56px; width:auto; margin:0 auto 20px; display:block;" />
+              <h2 style="font-size:21px; font-weight:700; color:var(--ink); margin-bottom:8px; line-height:1.35;">ابدأ مع المفكرة العقارية</h2>
+              <p style="font-size:13px; color:var(--ink-2); line-height:1.7;">أنشئ حسابك الجديد أو سجّل دخولك لإدارة عقاراتك وعملائك وعروضك.</p>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <button class="m-btn" onclick="state.regStep=1; go('register');">إنشاء حساب جديد</button>
+              <button class="m-btn secondary" onclick="state.loginStep=1; go('login');">تسجيل الدخول</button>
+            </div>
+          </div>`;
+      }
+
       const s = OB_SLIDES[state.obSlide] || OB_SLIDES[0];
-      const isLast = state.obSlide === OB_SLIDES.length - 1;
       return `
         <div class="ob-wrap fade-in">
           <div>
@@ -3622,10 +3637,9 @@
             </div>
           </div>
 
-          <div style="display:flex; flex-direction:column; gap:8px;">
-            ${!isLast ? `<button class="m-btn secondary" onclick="state.obSlide++; renderPhone();">التالي</button>` : ""}
-            <button class="m-btn" onclick="state.regStep=1; go('register');">إنشاء حساب جديد</button>
-            <button class="m-btn secondary" onclick="state.loginStep=1; go('login');">تسجيل الدخول</button>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <button class="m-btn" onclick="state.obSlide++; renderPhone();">التالي</button>
+            <button class="m-btn secondary" style="background:transparent; color:var(--ink-muted);" onclick="state.obSlide=${OB_SLIDES.length}; renderPhone();">تخطي</button>
           </div>
         </div>`;
     }
