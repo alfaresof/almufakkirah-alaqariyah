@@ -944,6 +944,51 @@
       box-shadow: 0 8px 20px rgba(17, 18, 20, 0.2);
     }
 
+    /* Export-Ready PDF Report Cards */
+    .report-pdf-head {
+      background: var(--surface);
+      border: 0.5px solid var(--line-strong);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .report-cards { display: flex; flex-direction: column; gap: 9px; }
+    .report-card {
+      background: var(--surface);
+      border: 0.5px solid var(--line);
+      border-radius: 15px;
+      padding: 12px;
+      box-shadow: 0 1px 2px rgba(17, 18, 20, 0.04);
+      transition: border-color 140ms var(--ease);
+    }
+    .report-card.clickable { cursor: pointer; text-align: right; width: 100%; font-family: inherit; }
+    .report-card.clickable:hover { border-color: var(--line-strong); }
+    .report-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .report-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 0.5px solid var(--line);
+    }
+    .report-meta-cell {
+      background: var(--canvas);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+    .report-meta-cell small { display: block; font-size: 10px; color: var(--ink-muted); margin-bottom: 1px; }
+    .report-meta-cell strong { font-size: 11.5px; color: var(--ink); display: block; }
+
     /* Executive Brand Card inside App */
     .broker-hero {
       background: var(--ink);
@@ -2651,7 +2696,7 @@
 
       addClientFlow: {
         step: 1, source: "crm", propId: null,
-        folder: "مشترون", name: "", phone: "", status: "مهتم", notes: "", reminder: "",
+        folder: "الكل", name: "", phone: "", status: "مهتم", notes: "", reminder: "",
         avatar: CLIENT_AVATARS[3]
       },
       loginPhoneInput: "0551234567",
@@ -5559,7 +5604,7 @@
     function startAddClientFlow(source, propId) {
       state.addClientFlow = {
         step: 1, source: source || "crm", propId: propId || null,
-        folder: defaultClientFolder(), name: "", phone: "", status: "مهتم", notes: "", reminder: "",
+        folder: "الكل", name: "", phone: "", status: "مهتم", notes: "", reminder: "",
         avatar: CLIENT_AVATARS[state.clients.length % CLIENT_AVATARS.length]
       };
       go("addClient");
@@ -5606,8 +5651,7 @@
     }
 
     function selectClientFlowFolder(idx) {
-      const selectable = state.folders.filter(x => x !== "الكل");
-      if (selectable[idx]) { state.addClientFlow.folder = selectable[idx]; renderPhone(); }
+      if (state.folders[idx]) { state.addClientFlow.folder = state.folders[idx]; renderPhone(); }
     }
 
     function viewAddClientFlow() {
@@ -5627,12 +5671,11 @@
       const sourceLabel = f.source === "crm" ? "من العملاء" : (prop ? `من المعروض (${prop.district})` : "من المعروض");
 
       if (f.step === 1) {
-        const selectable = state.folders.filter(x => x !== "الكل");
         return bar + `
           <div class="fade-in">
             <div class="ios-sec-label"><span>اختر مجلد العميل</span><span class="badge accent">${esc(sourceLabel)}</span></div>
             <div class="ios-group">
-              ${selectable.map((fl, idx) => `
+              ${state.folders.map((fl, idx) => `
                 <button class="ios-row clickable" onclick="selectClientFlowFolder(${idx})">
                   <span class="ios-row-lead"><span class="ios-squircle ${f.folder === fl ? "ink" : ""}">${I.folder}</span><span class="ios-row-text"><strong>${esc(fl)}</strong></span></span>
                   ${f.folder === fl ? `<span class="badge green">مختار</span>` : I.chevL}
@@ -5825,7 +5868,6 @@
       const c = state.clients.find(x => x.id === clientId);
       if (!c) return;
       _editClientAvatar = c.avatar || CLIENT_AVATARS[0];
-      const selectable = state.folders.filter(f => f !== "الكل");
       openSheet("تعديل بيانات العميل", `
         <div class="ios-group">
           <div class="ios-field">
@@ -5836,7 +5878,7 @@
           </div>
           <div class="ios-field"><label>اسم العميل</label><input id="ec_name" value="${esc(c.name)}" placeholder="اسم العميل" /></div>
           <div class="ios-field"><label>رقم الجوال</label><input class="num" type="tel" id="ec_phone" value="${esc(c.phone)}" placeholder="05xxxxxxxx" /></div>
-          <div class="ios-field"><label>المجلد</label><select id="ec_folder">${selectable.map(fl => `<option ${c.folder === fl ? "selected" : ""}>${esc(fl)}</option>`).join("")}</select></div>
+          <div class="ios-field"><label>المجلد</label><select id="ec_folder">${state.folders.map(fl => `<option ${c.folder === fl ? "selected" : ""}>${esc(fl)}</option>`).join("")}</select></div>
           <div class="ios-field"><label>الحالة</label><select id="ec_status">${["جديد", "مهتم", "معاينة مجدولة", "تفاوض", "تم الحجز", "تم الإغلاق"].map(st => `<option ${c.status === st ? "selected" : ""}>${st}</option>`).join("")}</select></div>
         </div>
         <div class="row">
@@ -6113,38 +6155,111 @@
       const matchUnit = (u) => (rf.unitStatus === "الكل" || u.status === rf.unitStatus) && (rf.deal === "الكل" || u.deal === rf.deal);
       const activeCustom = countReportCustomFilters();
 
-      let rows = "";
+      let cards = "";
       let count = 0;
       if (state.reportType === "العقارات" || state.reportType === "المعروض") {
         const list = state.properties.filter(p => matchProp(p) && matchQ(`${p.title} ${p.city} ${p.district} ${p.area} ${p.deedType} ${p.status}`));
         count = list.length;
-        rows = list.map(p => `<div class="ios-row"><span class="ios-row-text"><strong>${esc(p.title)}</strong><small><span class="num">${esc(p.area)}</span> • ${esc(p.deedType)}</small></span><span class="badge ink">${esc(p.status)}</span></div>`).join("");
+        cards = list.map(p => `
+          <button type="button" class="report-card clickable" onclick="openProp(${p.id})">
+            <div class="report-card-top">
+              <span class="ios-row-lead">
+                <img src="${esc((p.photos && p.photos[0]) || PHOTO_POOL[0])}" alt="${esc(p.title)}" style="width:46px; height:38px; border-radius:8px; object-fit:cover; flex-shrink:0;" />
+                <span class="ios-row-text"><strong>${esc(p.title)}</strong><small>${esc(p.city)} — حي ${esc(p.district)}</small></span>
+              </span>
+              <span class="badge ${p.status === "متاح" || p.status === "نشط" ? "green" : (p.status === "محجوز" ? "amber" : "red")}">${esc(p.status)}</span>
+            </div>
+            <div class="report-meta-grid">
+              <div class="report-meta-cell"><small>المساحة والواجهة</small><strong class="num">${esc(p.area)} • ${esc(p.facade)}</strong></div>
+              <div class="report-meta-cell"><small>الصك والملكية</small><strong>${esc(p.deedType)} • ${esc(p.ownershipDoc)}</strong></div>
+              <div class="report-meta-cell"><small>الوحدات</small><strong class="num">${p.units.length ? p.units.length + " وحدات" : "بدون وحدات"}</strong></div>
+              <div class="report-meta-cell"><small>المرفقات</small><strong class="num">${p.attachments.length} ملفات</strong></div>
+            </div>
+          </button>`).join("");
       } else if (state.reportType === "الوحدات وحالاتها") {
         state.properties.filter(matchProp).forEach(p => p.units.filter(matchUnit).forEach(u => {
           if (!matchQ(`${p.title} ${p.district} وحدة ${u.num} ${u.deal} ${statusMeta(u.status).label}`)) return;
           count++;
-          rows += `<div class="ios-row"><span class="ios-row-text"><strong>${esc(p.district)} — وحدة <span class="num">#${u.num}</span></strong><small>${esc(u.deal)}</small></span><span class="badge ${statusMeta(u.status).cls}"><span class="dot"></span>${statusMeta(u.status).label}</span></div>`;
+          cards += `
+            <div class="report-card">
+              <div class="report-card-top">
+                <div><strong style="font-size:13px;">وحدة <span class="num">#${u.num}</span> — ${esc(p.district)}</strong><small style="display:block; font-size:11px; color:var(--ink-muted);">${esc(p.title)}</small></div>
+                <span class="badge ${statusMeta(u.status).cls}"><span class="dot"></span>${statusMeta(u.status).label}</span>
+              </div>
+              <div class="report-meta-grid">
+                <div class="report-meta-cell"><small>نوع التصرف</small><strong>${esc(u.deal)}</strong></div>
+                <div class="report-meta-cell"><small>${u.status === "amber" ? "الحاجز / المدة" : (u.status === "red" ? "المستأجر / المشتري" : "الحالة")}</small><strong>${esc(u.person || (u.status === "green" ? "جاهزة للعرض" : "غير محدد"))}</strong></div>
+              </div>
+            </div>`;
         }));
       } else if (state.reportType === "الحجوزات") {
         state.properties.filter(matchProp).forEach(p => p.units.filter(u => u.status === "amber" && matchUnit(u)).forEach(u => {
           if (!matchQ(`${p.title} ${p.district} ${u.person} ${u.reserveDuration}`)) return;
           count++;
-          rows += `<div class="ios-row"><span class="ios-row-text"><strong>${esc(p.title)} — وحدة <span class="num">#${u.num}</span></strong><small>الحاجز: ${esc(u.person || "غير محدد")}</small></span><span class="badge amber">${esc(u.reserveDuration || "48 ساعة")}</span></div>`;
+          cards += `
+            <div class="report-card" style="border-color:var(--amber-bd);">
+              <div class="report-card-top">
+                <div><strong style="font-size:13px;">${esc(p.title)}</strong><small class="num" style="display:block; font-size:11px; color:var(--ink-muted);">الوحدة #${u.num} • ${esc(u.deal)}</small></div>
+                <span class="badge amber">${esc(u.reserveDuration || "48 ساعة")}</span>
+              </div>
+              <div class="report-meta-grid">
+                <div class="report-meta-cell"><small>الشخص الحاجز</small><strong>${esc(u.person || "غير محدد")}</strong></div>
+                <div class="report-meta-cell"><small>العربون / المبلغ</small><strong class="num">${esc(u.finance || "—")}</strong></div>
+              </div>
+            </div>`;
         }));
       } else if (state.reportType === "المستأجرون والمشترون") {
         state.properties.filter(matchProp).forEach(p => p.units.filter(u => u.status === "red" && matchUnit(u)).forEach(u => {
           if (!matchQ(`${p.title} ${p.district} ${u.person} ${u.deal} ${u.finance}`)) return;
           count++;
-          rows += `<div class="ios-row"><span class="ios-row-text"><strong>${esc(u.person || "مستأجر/مشتري")}</strong><small>${esc(p.district)} — وحدة #${u.num} • ${esc(u.finance)}</small></span><span class="badge red">${esc(u.deal)}</span></div>`;
+          cards += `
+            <div class="report-card" style="border-color:var(--red-bd);">
+              <div class="report-card-top">
+                <div><strong style="font-size:13px;">${esc(u.person || "مستأجر / مشتري")}</strong><small style="display:block; font-size:11px; color:var(--ink-muted);">${esc(p.title)} — وحدة <span class="num">#${u.num}</span></small></div>
+                <span class="badge red">${esc(u.deal)}</span>
+              </div>
+              <div class="report-meta-grid">
+                <div class="report-meta-cell"><small>المعلومات المالية</small><strong class="num">${esc(u.finance || "—")}</strong></div>
+                <div class="report-meta-cell"><small>المستندات</small><strong>${esc(u.docs || "عقد موثق")}</strong></div>
+              </div>
+            </div>`;
         }));
       } else if (state.reportType === "العملاء") {
         const list = state.clients.filter(c => (rf.folder === "الكل" || c.folder === rf.folder) && matchQ(`${c.name} ${c.phone} ${c.folder} ${c.status}`));
         count = list.length;
-        rows = list.map(c => `<button type="button" class="ios-row clickable" onclick="openClientDetailSheet(${c.id})"><span class="ios-row-lead">${clientAvatar(c, "sm")}<span class="ios-row-text"><strong>${esc(c.name)}</strong><small class="num">${esc(c.phone)} • ${esc(c.status)}</small></span></span><span class="badge ink">${esc(c.folder)}</span></button>`).join("");
+        cards = list.map(c => {
+          const linkedCount = state.properties.filter(p => p.linkedClients.some(lc => lc.clientId === c.id)).length;
+          return `
+            <button type="button" class="report-card clickable" onclick="openClientDetailSheet(${c.id})">
+              <div class="report-card-top">
+                <span class="ios-row-lead">
+                  ${clientAvatar(c)}
+                  <span class="ios-row-text"><strong>${esc(c.name)}</strong><small class="num">${esc(c.phone)}</small></span>
+                </span>
+                <span class="badge ink">${esc(c.folder)}</span>
+              </div>
+              <div class="report-meta-grid">
+                <div class="report-meta-cell"><small>الحالة</small><strong>${esc(c.status)}</strong></div>
+                <div class="report-meta-cell"><small>العقارات المرتبطة</small><strong class="num">${linkedCount} عقار</strong></div>
+              </div>
+            </button>`;
+        }).join("");
       } else if (state.reportType === "المرفقات") {
         const list = state.properties.filter(p => matchProp(p) && matchQ(`${p.title} ${p.attachments.map(a => `${attLabel(a)} ${attFile(a)}`).join(" ")}`));
         count = list.length;
-        rows = list.map(p => `<div class="ios-row" style="flex-direction:column; align-items:flex-start; gap:6px;"><strong style="font-size:12.5px;">${esc(p.title)}</strong><div class="row-wrap">${p.attachments.map(a => `<span class="badge purple">${esc(attLabel(a))} (${esc(attFile(a))})</span>`).join("") || `<span style="font-size:11.5px; color:var(--ink-muted);">لا توجد مرفقات</span>`}</div></div>`).join("");
+        cards = list.map(p => `
+          <div class="report-card">
+            <div class="report-card-top">
+              <span class="ios-row-lead">
+                <img src="${esc((p.photos && p.photos[0]) || PHOTO_POOL[0])}" alt="${esc(p.title)}" style="width:40px; height:32px; border-radius:7px; object-fit:cover; flex-shrink:0;" />
+                <span class="ios-row-text"><strong>${esc(p.title)}</strong><small>${esc(p.city)} — ${esc(p.district)}</small></span>
+              </span>
+              <span class="badge purple num">${p.attachments.length} ملفات</span>
+            </div>
+            <div class="row-wrap" style="padding-top:6px; border-top:0.5px solid var(--line);">
+              ${p.attachments.map(a => `<span class="badge purple">${esc(attLabel(a))}: ${esc(attFile(a))}</span>`).join("") || `<span style="font-size:11.5px; color:var(--ink-muted);">لا توجد مرفقات</span>`}
+            </div>
+          </div>`).join("");
       }
 
       return `
@@ -6175,8 +6290,15 @@
               <button type="button" class="chip-btn active" style="padding:3px 9px; font-size:10.5px;" onclick="resetReportFilters()">مسح الفلاتر ×</button>
             </div>` : ""}
 
-          <div class="ios-sec-label"><span>تقرير: ${esc(state.reportType)}</span><span class="num">${count}</span></div>
-          ${rows ? `<div class="ios-group">${rows}</div>` : `<div class="empty-state">${I.chart}<strong>لا توجد سجلات مطابقة</strong><p>جرّب تعديل كلمة البحث أو إعادة ضبط الفلاتر.</p>${(state.reportSearch || activeCustom) ? `<button class="m-btn secondary sm" onclick="resetReportFilters()">إعادة ضبط الفلاتر</button>` : ""}</div>`}
+          <div class="report-pdf-head">
+            <div>
+              <strong style="font-size:12px; display:block;">تقرير: ${esc(state.reportType)} (<span class="num">${count}</span>)</strong>
+              <small style="font-size:10.5px; color:var(--ink-muted);">${esc(state.broker.entity)} • جاهز للتصدير PDF</small>
+            </div>
+            <img src="assets/logo.png" alt="المفكرة العقارية" style="height:20px; width:auto;" />
+          </div>
+
+          ${cards ? `<div class="report-cards">${cards}</div>` : `<div class="empty-state">${I.chart}<strong>لا توجد سجلات مطابقة</strong><p>جرّب تعديل كلمة البحث أو إعادة ضبط الفلاتر.</p>${(state.reportSearch || activeCustom) ? `<button class="m-btn secondary sm" onclick="resetReportFilters()">إعادة ضبط الفلاتر</button>` : ""}</div>`}
         </div>`;
     }
 
@@ -6606,7 +6728,7 @@
           <div class="a-detail-item"><small>الحالة</small><strong>${esc(c.status)}</strong></div>
           <div class="a-detail-item"><small>المجلد</small>
             <select class="m-select" style="padding:4px 8px; margin-top:2px;" onchange="adminMoveClientFolder(${c.id}, this.value)">
-              ${selectable.map(fl => `<option ${c.folder === fl ? "selected" : ""}>${esc(fl)}</option>`).join("")}
+              ${state.folders.map(fl => `<option ${c.folder === fl ? "selected" : ""}>${esc(fl)}</option>`).join("")}
             </select>
           </div>
         </div>
