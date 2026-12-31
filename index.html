@@ -2382,6 +2382,7 @@
       <button class="mode-btn" id="modeLandingBtn" role="tab" aria-selected="false" onclick="switchMode('landing')">
         <svg class="ic ic-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
         الموقع التعريفي
+        <span class="badge accent" style="padding:1px 7px; font-size:10px;">قريباً</span>
       </button>
       <button class="mode-btn active" id="modeBrokerBtn" role="tab" aria-selected="true" onclick="switchMode('broker')">
         <svg class="ic ic-sm" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
@@ -2400,128 +2401,22 @@
   </header>
 
   <main class="workspace" id="mainWorkspace">
-    <!-- ==================== LANDING PAGE (3 CONCISE SECTIONS) ==================== -->
+    <!-- ==================== LANDING PAGE (COMING SOON) ==================== -->
     <div class="landing-shell" id="landingShell">
-      <div class="lp-wrap">
-        <!-- Section 1: Hero -->
-        <section class="lp-hero">
-          <div>
-            <span class="lp-eyebrow"><span class="lp-eyebrow-dot"></span>للوسيط العقاري ومكتبه</span>
-            <h1 class="lp-h1">دفترُ الوسيط العقاري،<br />كما ينبغي له أن يكون</h1>
-            <p class="lp-lead">
-              تجمع «المفكرة العقارية» عقاراتك ووحداتك وعملاءك في موضعٍ واحد؛ تحفظ العقار من موقعه على الخريطة، وتضبط حال وحداته باللون، وتُخرج عروضك بهوية مكتبك.
-            </p>
-            <div class="lp-actions">
-              <button type="button" class="lp-btn primary" onclick="switchMode('broker')">جرّب التطبيق</button>
-              <button type="button" class="lp-btn outline" onclick="switchMode('admin')">استعرض لوحة الإدارة</button>
-              <a class="lp-btn outline" href="specs.html">وثيقة الخصائص</a>
-            </div>
-            <div class="lp-proof">
-              <div><strong class="num">4 مراحل</strong><span>لتقييد العقار من الخريطة</span></div>
-              <div><strong class="num">3 ألوان</strong><span>تُبيّن حال كل وحدةٍ فوراً</span></div>
-              <div><strong class="num">PDF + رابط</strong><span>عرضٌ جاهزٌ بهوية مكتبك</span></div>
-            </div>
+      <div class="lp-wrap" style="min-height:calc(100vh - 120px); display:grid; place-items:center;">
+        <div class="m-card fade-in" style="max-width:520px; width:100%; text-align:center; padding:44px 28px; border-radius:24px;">
+          <img src="assets/logo.png" alt="المفكرة العقارية" style="height:46px; width:auto; margin:0 auto 18px; display:block;" />
+          <span class="lp-eyebrow" style="margin-bottom:14px;"><span class="lp-eyebrow-dot"></span>قريباً</span>
+          <h1 style="font-size:26px; font-weight:700; color:var(--ink); margin-bottom:10px; line-height:1.35;">الموقع التعريفي للمفكرة العقارية</h1>
+          <p style="font-size:14px; color:var(--ink-2); line-height:1.75; margin-bottom:24px;">
+            نُعدّ الموقع التعريفي حالياً؛ ويمكنك معاينة التطبيق ولوحة التحكم ووثيقة الخصائص الآن.
+          </p>
+          <div class="lp-actions" style="justify-content:center; margin-bottom:0;">
+            <button type="button" class="lp-btn primary" onclick="switchMode('broker')">جرّب التطبيق</button>
+            <button type="button" class="lp-btn outline" onclick="switchMode('admin')">لوحة تحكم الأدمن</button>
+            <a class="lp-btn outline" href="specs.html">وثيقة الخصائص</a>
           </div>
-
-          <div class="lp-stage" aria-label="معاينة حيّة للمفكرة العقارية">
-            <div class="lp-stage-photo">
-              <img src="assets/prop-building.jpg" alt="عمارة تجارية سكنية — حي الياسمين" />
-              <div class="lp-stage-overlay">
-                <div>
-                  <strong style="font-size:13px; display:block;">عمارة تجارية سكنية — حي الياسمين</strong>
-                  <small style="font-size:11px; color:var(--ink-muted);">الرياض • <span class="num">900 م²</span> • صك إلكتروني</small>
-                </div>
-                <span class="badge green"><span class="dot"></span>نشط</span>
-              </div>
-            </div>
-            <div class="lp-stage-grid">
-              <div class="lp-mini-stat"><small>الوحدات المتاحة</small><strong class="num" style="color:var(--green);">وحدة متاحة</strong></div>
-              <div class="lp-mini-stat"><small>تحت الحجز</small><strong class="num" style="color:var(--amber);">تنبيه قبل الانتهاء</strong></div>
-              <div class="lp-mini-stat"><small>التصدير الفوري</small><strong>ملف PDF بالمطبوعات</strong></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Section 2: Three Core Pillars -->
-        <section class="lp-section">
-          <div class="lp-sec-head">
-            <h2>ثلاثُ ركائز تغنيك عن الدفاتر والرسائل المبعثرة</h2>
-            <p>صُمّمت المفكرة لتوافق عمل الوسيط في الميدان؛ بلا تعقيدٍ في النماذج ولا تشتّتٍ بين التطبيقات.</p>
-          </div>
-          <div class="lp-bento">
-            <article class="lp-card">
-              <span class="ios-squircle ink" style="width:40px; height:40px; border-radius:12px;">
-                <svg class="ic" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-              </span>
-              <h3>عقارٌ يُقيّد من موقعه</h3>
-              <p>حدّد الموقع على الخريطة أو الصق رابط قوقل ماب أو رسالة واتساب، فتجتمع بيانات العقار وتُرتّب وحداته بين متاحٍ ومحجوزٍ ومؤجّر، مع حفظ صكوكه ومخططاته.</p>
-            </article>
-            <article class="lp-card">
-              <span class="ios-squircle accent" style="width:40px; height:40px; border-radius:12px;">
-                <svg class="ic" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              </span>
-              <h3>عملاءٌ في مجلداتٍ وتذكيرٌ في أوانه</h3>
-              <p>قسّم عملاءك إلى مجلداتٍ واضحة، واستوردهم من الملاحظات أو إكسل، واربط كل عميلٍ بعقاره ليأتيك تذكير المتابعة وتنبيه قرب انتهاء الحجز في حينه.</p>
-            </article>
-            <article class="lp-card">
-              <span class="ios-squircle green" style="width:40px; height:40px; border-radius:12px;">
-                <svg class="ic" viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
-              </span>
-              <h3>عرضٌ بهوية مكتبك ومشاركةٌ حاضرة</h3>
-              <p>أصدر ملف PDF يحمل ترويسة مكتبك وشعارك، وشاركه من الآيفون مباشرةً أو برابط صفحة العقار، مع تقارير شاملة وبحثٍ وفلاتر تبلغ بها ما تطلب فوراً.</p>
-            </article>
-          </div>
-        </section>
-
-        <!-- Section 3: How It Works + Final CTA -->
-        <section class="lp-section">
-          <div class="lp-sec-head">
-            <h2>من الميدان إلى الإغلاق في أربع خطوات</h2>
-            <p>خطواتٌ واضحة تبدأ من الخريطة وتنتهي بعرضٍ مُحكم ومتابعةٍ منتظمة.</p>
-          </div>
-          <div class="lp-steps">
-            <div class="lp-step">
-              <span class="lp-step-num num">1</span>
-              <h4>حدّد الموقع</h4>
-              <p>ضع دبوساً على الخريطة أو الصق الموقع من واتساب أو قوقل ماب.</p>
-            </div>
-            <div class="lp-step">
-              <span class="lp-step-num num">2</span>
-              <h4>استكمل البيانات</h4>
-              <p>أضف الصور والمساحة والصك وطبيعة العقار والغرض منه.</p>
-            </div>
-            <div class="lp-step">
-              <span class="lp-step-num num">3</span>
-              <h4>اضبط الوحدات والمرفقات</h4>
-              <p>عيّن حال كل وحدةٍ باللون، وأرفق الصك والمخطط والقرار المساحي.</p>
-            </div>
-            <div class="lp-step">
-              <span class="lp-step-num num">4</span>
-              <h4>شارك وتابع</h4>
-              <p>اربط العملاء المهتمين وشارك العرض بملف PDF أو رابطٍ مباشر.</p>
-            </div>
-          </div>
-
-          <div class="lp-cta-banner">
-            <div>
-              <img src="assets/logo-white.png" alt="المفكرة العقارية" style="height:26px; width:auto;" />
-              <h2>عاين التطبيق ولوحة الإدارة الآن</h2>
-              <p>جرّب مسار الوسيط العقاري على الآيفون، وتفحّص إدارة الوسطاء والعقارات والتقارير من لوحة التحكم.</p>
-            </div>
-            <div class="lp-actions" style="margin-bottom:0;">
-              <button type="button" class="lp-btn accent" onclick="switchMode('broker')">افتح تطبيق الوسيط</button>
-              <button type="button" class="lp-btn outline" style="background:rgba(255,255,255,0.1); color:#fff; border-color:rgba(255,255,255,0.22);" onclick="switchMode('admin')">افتح لوحة الإدارة</button>
-            </div>
-          </div>
-
-          <footer class="lp-foot">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <img src="assets/logo.png" alt="المفكرة العقارية" style="height:22px; width:auto;" />
-              <span>المفكرة العقارية — رفيق الوسيط العقاري في الميدان</span>
-            </div>
-            <a class="a-link-btn" style="color:var(--ink-2);" href="specs.html">استعراض وثيقة الخصائص الكاملة</a>
-          </footer>
-        </section>
+        </div>
       </div>
     </div>
 
